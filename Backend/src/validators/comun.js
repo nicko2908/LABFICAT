@@ -17,6 +17,8 @@ const REGEX_ID_MONGO = /^[a-f0-9]{24}$/i;
 const REGEX_DOCUMENTO = /^\d{6,15}$/;
 const REGEX_TELEFONO = /^\d{10}$/;
 const REGEX_NOMBRES = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/u;
+const REGEX_CODIGO_DEPARTAMENTO = /^\d{2}$/;
+const REGEX_CODIGO_MUNICIPIO = /^\d{5}$/;
 
 function estaVacio(valor) {
   return (
@@ -212,24 +214,63 @@ function crearValidador() {
   return new Validador();
 }
 
+/**
+ * Valida el par departamento_codigo / municipio_codigo.
+ *
+ * - Si `requerido` es true, ambos son obligatorios.
+ * - Si es false, se permite que ambos falten; si viene uno, exige el otro.
+ * - Los codigos son strings DANE: 2 y 5 digitos.
+ */
+function validarParUbicacion(v, body = {}, { requerido = false } = {}) {
+  const departamento = body.departamento_codigo;
+  const municipio = body.municipio_codigo;
+  const depVacio =
+    departamento === undefined ||
+    departamento === null ||
+    String(departamento).trim() === '';
+  const munVacio =
+    municipio === undefined ||
+    municipio === null ||
+    String(municipio).trim() === '';
+
+  if (!requerido && depVacio && munVacio) return;
+
+  v.texto('departamento_codigo', departamento, {
+    requerido: true,
+    regex: REGEX_CODIGO_DEPARTAMENTO,
+    mensaje: 'debe tener 2 digitos (codigo DANE)',
+  });
+  v.texto('municipio_codigo', municipio, {
+    requerido: true,
+    regex: REGEX_CODIGO_MUNICIPIO,
+    mensaje: 'debe tener 5 digitos (codigo DANE)',
+  });
+}
+
 export {
   crearValidador,
   Validador,
   estaVacio,
+  validarParUbicacion,
   REGEX_CORREO,
   REGEX_ID_MONGO,
   REGEX_DOCUMENTO,
   REGEX_TELEFONO,
   REGEX_NOMBRES,
+  REGEX_CODIGO_DEPARTAMENTO,
+  REGEX_CODIGO_MUNICIPIO,
 };
 
 export default {
   crearValidador,
   Validador,
   estaVacio,
+  validarParUbicacion,
   REGEX_CORREO,
   REGEX_ID_MONGO,
   REGEX_DOCUMENTO,
   REGEX_TELEFONO,
   REGEX_NOMBRES,
+  REGEX_CODIGO_DEPARTAMENTO,
+  REGEX_CODIGO_MUNICIPIO,
 };

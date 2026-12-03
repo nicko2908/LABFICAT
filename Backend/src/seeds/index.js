@@ -34,6 +34,7 @@ import {
   ANALISIS_SEMILLA,
   PRECIO_ANALISIS,
 } from './catalogos.js';
+import { sembrarDivipola } from './divipola.js';
 
 // ---------------------------------------------------------------------------
 // Datos
@@ -320,6 +321,7 @@ async function seed() {
     await sembrarParametros();
     await sembrarSiVacio(EtapaProceso, ETAPAS_SEMILLA, 'Etapas de proceso');
     await sembrarAnalisis();
+    await sembrarDivipola();
 
     // 4. Usuario de prueba (coordinador)
     const rolCoordinador = await Rol.findOne({ nombre: ROLES.COORDINADOR });

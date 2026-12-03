@@ -11,6 +11,8 @@ import TokenRecuperacion from './seguridad/TokenRecuperacion.js';
 
 // Clientes
 import TipologiaPoblacional from './clientes/TipologiaPoblacional.js';
+import Departamento from './clientes/Departamento.js';
+import Municipio from './clientes/Municipio.js';
 import Cliente from './clientes/Cliente.js';
 
 // Laboratorio
@@ -47,6 +49,8 @@ export {
   Auditoria,
   TokenRecuperacion,
   TipologiaPoblacional,
+  Departamento,
+  Municipio,
   Cliente,
   TipoMuestra,
   Parametro,

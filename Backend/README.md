@@ -147,6 +147,7 @@ npm run migrar:catalogos   # 16 tipologias, tipos de muestra, parametro Resultad
 npm run migrar:plan        # version/items/codigos/snapshot, muestras, clientes e indices
 npm run migrar:peticiones  # pagos sin archivo y revision de evidencias legadas
 npm run migrar:indices     # indices unicos de correo, documento, usuario y NIT
+npm run migrar:divipola    # 33 departamentos y 1.122 municipios (DIVIPOLA/DANE)
 npm run migrar:tipologia   # legado: solo si aun no existe el catalogo nuevo
 ```
 
@@ -160,6 +161,18 @@ se regeneran con `npm run plantillas:preparar`.
 
 - `GET /api/v1/cotizaciones/:id/excel` — Oferta de servicios (`NNNN-AAAAV#`).
 - `GET /api/v1/muestras/:id/acta-recepcion` — Acta de recepcion (`NNNN-AAAA`).
+
+### Ubicaciones (DIVIPOLA)
+
+- `GET /api/v1/catalogos/departamentos` — 33 departamentos.
+- `GET /api/v1/catalogos/departamentos/:codigo/municipios` — municipios del departamento.
+- Los codigos son strings DANE: departamento de 2 digitos, municipio de 5.
+- `Cliente` y `Muestra` guardan `departamento_codigo` y `municipio_codigo`.
+- Los nombres (`departamento`, `ciudad`, `departamento_recoleccion`,
+  `municipio_recoleccion`) se derivan del catalogo y se conservan como snapshot
+  para PDFs, Excel y datos historicos.
+- Si se envia un codigo, se exige el otro y el municipio debe pertenecer al
+  departamento.
 
 La plantilla de cotizacion imprime un solo bloque de item (hasta 3 ensayos),
 igual que el formato oficial. Si la cotizacion tiene varios items, el endpoint

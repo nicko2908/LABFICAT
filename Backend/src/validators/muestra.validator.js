@@ -8,7 +8,7 @@ import {
   ESTADO_RECEPCION_MUESTRA,
   OBSERVACIONES_RECEPCION,
 } from '../config/constants.js';
-import { crearValidador } from './comun.js';
+import { crearValidador, validarParUbicacion } from './comun.js';
 
 const ESTADOS_RECEPCION = Object.values(ESTADO_RECEPCION_MUESTRA);
 const UNIDADES_MEDIDA = ['ml', 'gr'];
@@ -24,6 +24,8 @@ const CAMPOS_ACTUALIZABLES = [
   'fecha_recepcion',
   'unidad_medida',
   'matriz',
+  'departamento_codigo',
+  'municipio_codigo',
   'municipio_recoleccion',
   'direccion_toma',
   'lugar_toma',
@@ -79,6 +81,8 @@ function validarDatosRecepcion(v, body) {
       });
     }
   }
+
+  validarParUbicacion(v, body, { requerido: false });
 }
 
 function crear(body = {}) {

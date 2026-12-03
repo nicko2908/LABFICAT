@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { crearValidador, estaVacio } from '../src/validators/comun.js';
+import { crearValidador, estaVacio, validarParUbicacion } from '../src/validators/comun.js';
 import authValidator from '../src/validators/auth.validator.js';
 import clienteValidator from '../src/validators/cliente.validator.js';
 import solicitudValidator from '../src/validators/solicitud.validator.js';
@@ -49,6 +49,33 @@ test('comun: valida correo, ObjectId, enum, arreglo y al menos uno', () => {
     'estado',
     'items',
     'a',
+  ]);
+});
+
+test('comun: valida el par de codigos DANE de ubicacion', () => {
+  const valido = crearValidador();
+  validarParUbicacion(valido, {
+    departamento_codigo: '68',
+    municipio_codigo: '68001',
+  });
+  assert.deepEqual(valido.resultado(), []);
+
+  const opcional = crearValidador();
+  validarParUbicacion(opcional, {});
+  assert.deepEqual(opcional.resultado(), []);
+
+  const incompleto = crearValidador();
+  validarParUbicacion(incompleto, { departamento_codigo: '68' });
+  assert.ok(campos(incompleto.resultado()).includes('municipio_codigo'));
+
+  const formato = crearValidador();
+  validarParUbicacion(formato, {
+    departamento_codigo: '6',
+    municipio_codigo: '6801',
+  });
+  assert.deepEqual(campos(formato.resultado()), [
+    'departamento_codigo',
+    'municipio_codigo',
   ]);
 });
 
@@ -146,7 +173,7 @@ test('cliente.crear exige datos de identidad y valida opcionales', () => {
 
 test('cliente.actualizar exige al menos un campo permitido', () => {
   assert.deepEqual(clienteValidator.actualizar({}), [
-    { campo: 'telefono', mensaje: 'debe enviar al menos uno de: telefono, razon_social, nit, tipologia, direccion, ciudad, departamento, cargo, persona_contacto' },
+    { campo: 'telefono', mensaje: 'debe enviar al menos uno de: telefono, razon_social, nit, tipologia, direccion, ciudad, departamento, departamento_codigo, municipio_codigo, cargo, persona_contacto' },
   ]);
   assert.deepEqual(clienteValidator.actualizar({ ciudad: 'Medellin' }), []);
 });

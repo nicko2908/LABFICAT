@@ -8,6 +8,7 @@
 import { TIPOS_DOCUMENTO_LISTA } from '../config/constants.js';
 import {
   crearValidador,
+  validarParUbicacion,
   REGEX_DOCUMENTO,
   REGEX_NOMBRES,
   REGEX_TELEFONO,
@@ -56,6 +57,7 @@ function registro(body = {}) {
   v.texto('departamento', body.departamento, { max: 100 });
   v.texto('cargo', body.cargo, { max: 100 });
   v.texto('persona_contacto', body.persona_contacto, { max: 150 });
+  validarParUbicacion(v, body, { requerido: false });
 
   v.booleano('acepta_tratamiento_datos', body.acepta_tratamiento_datos, {
     requerido: true,

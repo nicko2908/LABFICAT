@@ -10,6 +10,7 @@
 import { ROLES, SEGURIDAD } from '../config/constants.js';
 import { firmar } from '../utils/jwt.js';
 import { resolverTipologia, tipoClienteDeTipologia } from '../utils/tipologias.js';
+import { resolverUbicacion } from '../utils/ubicacion.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
 import ApiError from '../utils/ApiError.js';
 import Rol from '../models/seguridad/Rol.js';
@@ -41,6 +42,8 @@ async function registrar(datos = {}) {
     direccion,
     ciudad,
     departamento,
+    departamento_codigo,
+    municipio_codigo,
     cargo,
     persona_contacto,
     acepta_tratamiento_datos,
@@ -71,6 +74,10 @@ async function registrar(datos = {}) {
 
   // Politica hibrida: el autorregistro exige tipologia (RF-01).
   const tipologiaDoc = await resolverTipologia(tipologia);
+  const ubicacion = await resolverUbicacion({
+    departamentoCodigo: departamento_codigo,
+    municipioCodigo: municipio_codigo,
+  });
 
   const usuario = new Usuario({
     rol: rolCliente._id,
@@ -93,8 +100,10 @@ async function registrar(datos = {}) {
       razon_social: razon_social || null,
       nit: nit || null,
       direccion: direccion || null,
-      ciudad: ciudad || null,
-      departamento: departamento || null,
+      ciudad: ubicacion.municipio || ciudad || null,
+      departamento: ubicacion.departamento || departamento || null,
+      departamento_codigo: ubicacion.departamento_codigo,
+      municipio_codigo: ubicacion.municipio_codigo,
       cargo: cargo || null,
       persona_contacto: persona_contacto || null,
       acepta_tratamiento_datos: true,

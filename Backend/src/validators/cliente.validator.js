@@ -8,6 +8,7 @@
 import { TIPOS_DOCUMENTO_LISTA } from '../config/constants.js';
 import {
   crearValidador,
+  validarParUbicacion,
   REGEX_DOCUMENTO,
   REGEX_NOMBRES,
   REGEX_TELEFONO,
@@ -21,6 +22,8 @@ const CAMPOS_ACTUALIZABLES = [
   'direccion',
   'ciudad',
   'departamento',
+  'departamento_codigo',
+  'municipio_codigo',
   'cargo',
   'persona_contacto',
 ];
@@ -70,6 +73,7 @@ function crear(body = {}) {
   }
 
   validarPerfil(v, body);
+  validarParUbicacion(v, body, { requerido: false });
 
   return v.resultado();
 }
@@ -84,6 +88,7 @@ function actualizar(body = {}) {
   }
 
   validarPerfil(v, body);
+  validarParUbicacion(v, body, { requerido: false });
 
   return v.resultado();
 }

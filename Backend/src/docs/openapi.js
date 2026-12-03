@@ -159,6 +159,23 @@ const openapi = {
           telefono: { type: 'string', nullable: true },
           razon_social: { type: 'string', nullable: true },
           nit: { type: 'string', nullable: true },
+          direccion: { type: 'string', nullable: true },
+          departamento_codigo: {
+            type: 'string',
+            pattern: '^\\d{2}$',
+            nullable: true,
+            description: 'Codigo DANE del departamento (string para conservar ceros).',
+          },
+          municipio_codigo: {
+            type: 'string',
+            pattern: '^\\d{5}$',
+            nullable: true,
+            description: 'Codigo DANE del municipio; debe pertenecer al departamento.',
+          },
+          ciudad: { type: 'string', nullable: true, description: 'Snapshot del municipio.' },
+          departamento: { type: 'string', nullable: true, description: 'Snapshot del departamento.' },
+          cargo: { type: 'string', nullable: true },
+          persona_contacto: { type: 'string', nullable: true },
           acepta_tratamiento_datos: { type: 'boolean', example: true },
         },
       },
@@ -297,6 +314,23 @@ const openapi = {
           { name: 'soloActivas', in: 'query', schema: { type: 'boolean' } },
         ],
         responses: { 200: ok(), ...errores },
+      },
+    },
+    '/api/v1/catalogos/departamentos': {
+      get: {
+        tags: ['Catalogos'],
+        summary: 'Listar departamentos de Colombia (DIVIPOLA)',
+        security: [],
+        responses: { 200: ok('Departamentos con codigo y nombre'), ...errores },
+      },
+    },
+    '/api/v1/catalogos/departamentos/{codigo}/municipios': {
+      get: {
+        tags: ['Catalogos'],
+        summary: 'Listar municipios de un departamento',
+        security: [],
+        parameters: [idParam('codigo', 'Codigo DANE de 2 digitos')],
+        responses: { 200: ok('Municipios con codigo y nombre'), ...errores },
       },
     },
     '/api/v1/catalogos/tipos-muestra': {
@@ -478,7 +512,43 @@ const openapi = {
     '/api/v1/muestras': {
       get: op('Muestras', 'Listar muestras'),
       post: op('Muestras', 'Registrar muestra', {
-        requestBody: jsonBody({ type: 'object' }),
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['solicitud', 'tipo_muestra', 'fecha_recepcion', 'estado_recepcion'],
+          properties: {
+            solicitud: { type: 'string' },
+            tipo_muestra: { type: 'string' },
+            fecha_recepcion: { type: 'string', format: 'date-time' },
+            estado_recepcion: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA'] },
+            matriz: { type: 'string', nullable: true },
+            departamento_codigo: {
+              type: 'string',
+              pattern: '^\\d{2}$',
+              nullable: true,
+              description: 'Codigo DANE del departamento donde se recolecto la muestra.',
+            },
+            municipio_codigo: {
+              type: 'string',
+              pattern: '^\\d{5}$',
+              nullable: true,
+              description: 'Codigo DANE del municipio de recoleccion.',
+            },
+            municipio_recoleccion: {
+              type: 'string',
+              nullable: true,
+              description: 'Snapshot del municipio; se deriva del codigo si se envia.',
+            },
+            direccion_toma: { type: 'string', nullable: true },
+            lugar_toma: { type: 'string', nullable: true },
+            recolectada_por: { type: 'string', nullable: true },
+            procedimiento_muestreo: { type: 'string', nullable: true },
+            fecha_hora_recoleccion: { type: 'string', format: 'date-time', nullable: true },
+            observaciones_predefinidas: {
+              type: 'array',
+              items: { type: 'integer', minimum: 1, maximum: 7 },
+            },
+          },
+        }),
         responses: { ...created(), ...errores },
       }),
     },

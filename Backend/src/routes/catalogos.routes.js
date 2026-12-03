@@ -19,6 +19,12 @@ const router = Router();
 // ---------------------------------------------------------------------------
 // Publico: el formulario de registro (RF-01) necesita la lista antes de autenticarse.
 router.get('/tipologias', ctrl.listarTipologias);
+
+// ---------------------------------------------------------------------------
+// DIVIPOLA - departamentos y municipios (publico para el registro)
+// ---------------------------------------------------------------------------
+router.get('/departamentos', ctrl.listarDepartamentos);
+router.get('/departamentos/:codigo/municipios', ctrl.listarMunicipiosPorDepartamento);
 router.post('/tipologias', autenticar, permitir('coordinador'), ctrl.crearTipologia);
 router.put('/tipologias/:id', autenticar, permitir('coordinador'), ctrl.actualizarTipologia);
 router.patch('/tipologias/:id/estado', autenticar, permitir('coordinador'), ctrl.cambiarEstadoTipologia);
