@@ -263,3 +263,40 @@ test('clientes: CRUD de coordinador, filtros y permisos', async () => {
   const prohibido = await pedir('/clientes', { token: tokenCliente });
   assert.equal(prohibido.status, 403);
 });
+
+test('clientes: NIT duplicado devuelve 409 con mensaje claro', async () => {
+  const { token } = await crearCoordinador();
+
+  const base = {
+    tipo_documento: 'CC',
+    tipologia: String(tipologiaExterna._id),
+    nit: '900123456',
+  };
+
+  const primero = await pedir('/clientes', {
+    method: 'POST',
+    token,
+    body: {
+      ...base,
+      nombres: 'Empresa',
+      apellidos: 'Uno',
+      numero_documento: '400000001',
+      correo: 'empresa1@test.local',
+    },
+  });
+  assert.equal(primero.status, 201);
+
+  const segundo = await pedir('/clientes', {
+    method: 'POST',
+    token,
+    body: {
+      ...base,
+      nombres: 'Empresa',
+      apellidos: 'Dos',
+      numero_documento: '400000002',
+      correo: 'empresa2@test.local',
+    },
+  });
+  assert.equal(segundo.status, 409);
+  assert.match(segundo.json.mensaje, /NIT/i);
+});

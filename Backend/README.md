@@ -59,7 +59,11 @@ rutas no-API responden 404 JSON. En desarrollo se recomienda seguir usando Vite
   La vigencia del cupon se lee al arrancar: **un cambio requiere reiniciar el proceso**.
 - **Correo (opcional hasta Fase 3):** `MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`.
   Si falta configuracion real, el backend arranca y solo advierte; las
-  notificaciones por correo no se envian.
+  notificaciones por correo no se envian. Para pruebas sin SMTP: `MAIL_TRANSPORT=json`.
+- **Recuperacion de contrasena:** el codigo es numerico de 6 digitos, vence en
+  `TOKEN_RECUPERACION_MINUTOS`, se bloquea a los `CODIGO_RECUPERACION_INTENTOS`
+  fallos y no se reenvia antes de `CODIGO_RECUPERACION_REENVIO_SEGUNDOS`.
+  `RECOVERY_CODE_SECRET` es opcional; si no se define, se usa `JWT_SECRET`.
 
 ## Estado de implementacion
 
@@ -142,6 +146,7 @@ npm run seed:qa
 npm run migrar:catalogos   # 16 tipologias, tipos de muestra, parametro Resultado y 35 ensayos
 npm run migrar:plan        # version/items/codigos/snapshot, muestras, clientes e indices
 npm run migrar:peticiones  # pagos sin archivo y revision de evidencias legadas
+npm run migrar:indices     # indices unicos de correo, documento, usuario y NIT
 npm run migrar:tipologia   # legado: solo si aun no existe el catalogo nuevo
 ```
 

@@ -192,6 +192,34 @@ const openapi = {
           },
         },
       },
+      RecuperacionSolicitarRequest: {
+        type: 'object',
+        required: ['correo'],
+        properties: {
+          correo: { type: 'string', format: 'email' },
+        },
+      },
+      RecuperacionConsumirRequest: {
+        type: 'object',
+        required: ['nueva'],
+        properties: {
+          codigo: {
+            type: 'string',
+            pattern: '^\\d{6,8}$',
+            description: 'Codigo numerico enviado al correo.',
+          },
+          token: {
+            type: 'string',
+            description: 'Campo legado. Se acepta para compatibilidad con el frontend actual.',
+          },
+          correo: {
+            type: 'string',
+            format: 'email',
+            description: 'Opcional. Si se envia, cuenta los intentos fallidos por usuario.',
+          },
+          nueva: { type: 'string', minLength: 8 },
+        },
+      },
     },
   },
   security: [{ bearerAuth: [] }],
@@ -236,6 +264,28 @@ const openapi = {
           },
         }),
       }),
+    },
+    '/api/v1/auth/recuperacion/solicitar': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Solicitar codigo de recuperacion (6 digitos)',
+        security: [],
+        requestBody: jsonBody({
+          $ref: '#/components/schemas/RecuperacionSolicitarRequest',
+        }),
+        responses: { 202: ok('Respuesta generica'), ...errores },
+      },
+    },
+    '/api/v1/auth/recuperacion/consumir': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Restablecer contrasena con codigo de recuperacion',
+        security: [],
+        requestBody: jsonBody({
+          $ref: '#/components/schemas/RecuperacionConsumirRequest',
+        }),
+        responses: { 200: ok('Contrasena restablecida'), ...errores },
+      },
     },
 
     '/api/v1/catalogos/tipologias': {
@@ -608,29 +658,22 @@ const openapi = {
     },
     '/api/v1/auditoria/recuperacion/solicitar': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Solicitar recuperacion de contrasena',
+        tags: ['Auth'],
+        summary: 'Alias legado: solicitar codigo de recuperacion',
         security: [],
         requestBody: jsonBody({
-          type: 'object',
-          required: ['correo'],
-          properties: { correo: { type: 'string', format: 'email' } },
+          $ref: '#/components/schemas/RecuperacionSolicitarRequest',
         }),
         responses: { 202: ok('Respuesta generica'), ...errores },
       },
     },
     '/api/v1/auditoria/recuperacion/consumir': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Consumir token de recuperacion',
+        tags: ['Auth'],
+        summary: 'Alias legado: consumir codigo de recuperacion',
         security: [],
         requestBody: jsonBody({
-          type: 'object',
-          required: ['token', 'nueva'],
-          properties: {
-            token: { type: 'string' },
-            nueva: { type: 'string', minLength: 8 },
-          },
+          $ref: '#/components/schemas/RecuperacionConsumirRequest',
         }),
         responses: { 200: ok('Contrasena restablecida'), ...errores },
       },

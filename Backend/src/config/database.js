@@ -5,7 +5,7 @@
 import mongoose from 'mongoose';
 import env from './env.js';
 
-async function connectDB() {
+async function connectDB({ autoIndex = env.nodeEnv !== 'production' } = {}) {
   if (!env.mongoUri) {
     throw new Error('Falta la variable MONGO_URI en el archivo .env');
   }
@@ -21,7 +21,7 @@ async function connectDB() {
   });
 
   await mongoose.connect(env.mongoUri, {
-    autoIndex: env.nodeEnv !== 'production',
+    autoIndex,
   });
 
   return mongoose.connection;

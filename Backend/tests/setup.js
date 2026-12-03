@@ -44,7 +44,12 @@ process.env.R2_REGION = 'auto';
 process.env.R2_PRESIGN_EXPIRES = '300';
 
 // CORS fijo para pruebas y correo deshabilitado (nunca se envia SMTP real).
+// jsonTransport de Nodemailer permite probar el flujo de recuperacion sin red.
 process.env.CORS_ORIGIN = 'http://localhost:5173';
+process.env.MAIL_TRANSPORT = 'json';
 process.env.MAIL_HOST = '';
 process.env.MAIL_USER = '';
 process.env.MAIL_PASS = '';
+
+// Secreto dedicado para los codigos de recuperacion en pruebas.
+process.env.RECOVERY_CODE_SECRET = 'test-recovery-secret-labficat-1234567890';
