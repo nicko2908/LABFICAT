@@ -26,6 +26,11 @@ router.post(
 router.get('/mias', permitir('cliente'), ctrl.listarMias);
 router.get('/', permitir('coordinador'), ctrl.listar);
 router.get('/:id/historial', permitir('cliente', 'coordinador'), ctrl.obtenerHistorial);
+router.get(
+  '/:id/resumen',
+  permitir('cliente', 'coordinador', 'analista'),
+  ctrl.resumen
+);
 router.get('/:id', permitir('cliente', 'coordinador'), ctrl.obtenerPorId);
 router.put(
   '/:id',

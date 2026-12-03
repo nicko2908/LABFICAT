@@ -59,6 +59,7 @@ const env = {
 
   jwtSecret,
   jwtExpiresIn: texto('JWT_EXPIRES_IN') || '8h',
+  jobsEnabled: texto('JOBS_ENABLED') === 'true',
 
   // Secreto para HMAC de codigos de recuperacion. Si no se define, se usa el
   // JWT_SECRET para no agregar una variable obligatoria mas.

@@ -367,7 +367,31 @@ GET /solicitudes/:id/historial
 GET /trazabilidad/muestra/:muestraId
 ```
 
-## 7. Dónde entrar en el frontend
+## 7. Notificaciones e inicio
+
+```http
+GET   /notificaciones
+GET   /notificaciones/resumen
+PATCH /notificaciones/:id/leida
+PATCH /notificaciones/leer-todas
+GET   /inicio
+GET   /solicitudes/:id/resumen
+```
+
+Eventos que generan notificacion y correo:
+
+- Cupón generado.
+- Pago reportado, aprobado o rechazado.
+- Cambio de estado de solicitud.
+- Muestra recibida.
+- Informe disponible.
+- Encuesta respondida.
+- Reclamación creada o resuelta.
+
+`GET /inicio` devuelve los pasos del proceso del cliente y las notificaciones
+no leídas. El frontend puede hacer polling cada 45–60 segundos.
+
+## 8. Dónde entrar en el frontend
 
 Rutas actuales del router (`Frontend/src/router/index.js`):
 
@@ -403,7 +427,7 @@ documento.
 La gestión de usuarios (`/usuarios`) todavía no tiene vista en el frontend;
 se prueba desde Swagger con un token de administrador.
 
-## 8. Orden recomendado para probar
+## 9. Orden recomendado para probar
 
 1. `npm run seed` y `npm run seed:qa`.
 2. Login con el cliente externo.

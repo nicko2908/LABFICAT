@@ -10,7 +10,9 @@
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';
 import { permitir } from '../middlewares/role.middleware.js';
+import validar from '../middlewares/validate.middleware.js';
 import ctrl from '../controllers/cotizaciones.controller.js';
+import cotizacionValidator from '../validators/cotizacion.validator.js';
 
 const router = Router();
 
@@ -21,9 +23,19 @@ router.get('/', permitir('coordinador'), ctrl.listar);
 router.get('/:id/firma', permitir('coordinador'), ctrl.descargarFirma);
 router.get('/:id/excel', permitir('cliente', 'coordinador'), ctrl.exportarExcel);
 router.get('/:id', permitir('cliente', 'coordinador'), ctrl.obtenerPorId);
-router.post('/', permitir('coordinador'), ctrl.crear);
+router.post('/', permitir('coordinador'), validar(cotizacionValidator.crear), ctrl.crear);
 router.post('/:id/nueva-version', permitir('coordinador'), ctrl.nuevaVersion);
-router.put('/:id', permitir('coordinador'), ctrl.actualizar);
-router.patch('/:id/decision', permitir('cliente'), ctrl.decidir);
+router.put(
+  '/:id',
+  permitir('coordinador'),
+  validar(cotizacionValidator.actualizar),
+  ctrl.actualizar
+);
+router.patch(
+  '/:id/decision',
+  permitir('cliente'),
+  validar(cotizacionValidator.decidir),
+  ctrl.decidir
+);
 
 export default router;

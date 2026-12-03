@@ -42,6 +42,7 @@ import Reclamacion from './calidad/Reclamacion.js';
 // Sistema
 import ConfiguracionSistema from './sistema/ConfiguracionSistema.js';
 import Contador from './sistema/Contador.js';
+import Notificacion from './sistema/Notificacion.js';
 
 export {
   Rol,
@@ -72,4 +73,5 @@ export {
   Reclamacion,
   ConfiguracionSistema,
   Contador,
+  Notificacion,
 };

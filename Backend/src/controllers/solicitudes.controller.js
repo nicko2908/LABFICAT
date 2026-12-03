@@ -20,8 +20,10 @@ import {
   cambiarEstado as cambiarEstadoSolicitud,
   desistirSolicitud,
 } from '../services/solicitud.service.js';
+import { resumenSolicitud } from '../services/inicio.service.js';
 import {
   esCoordinador,
+  esPersonalLaboratorio,
   obtenerClienteDelUsuario,
   verificarPropietarioSolicitud,
 } from '../utils/propietario.js';
@@ -148,6 +150,19 @@ async function desistir(req, res, next) {
   }
 }
 
+/** GET /solicitudes/:id/resumen — inicio consolidado de una solicitud. */
+async function resumen(req, res, next) {
+  try {
+    const datos = await resumenSolicitud(req.params.id);
+    if (!esPersonalLaboratorio(req.usuario)) {
+      await verificarPropietarioSolicitud(datos.solicitud, req.usuario);
+    }
+    res.json(new ApiResponse(datos, 'Resumen de la solicitud'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
+  }
+}
+
 export {
   listar,
   listarMias,
@@ -157,6 +172,7 @@ export {
   cambiarEstado,
   obtenerHistorial,
   desistir,
+  resumen,
 };
 export default {
   listar,
@@ -167,4 +183,5 @@ export default {
   cambiarEstado,
   obtenerHistorial,
   desistir,
+  resumen,
 };

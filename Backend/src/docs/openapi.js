@@ -89,6 +89,8 @@ const openapi = {
   tags: [
     { name: 'Auth' },
     { name: 'Usuarios' },
+    { name: 'Notificaciones' },
+    { name: 'Inicio' },
     { name: 'Catalogos' },
     { name: 'Clientes' },
     { name: 'Solicitudes' },
@@ -400,6 +402,35 @@ const openapi = {
         }),
       }),
     },
+    '/api/v1/notificaciones': {
+      get: op('Notificaciones', 'Listar notificaciones del usuario', {
+        parameters: [
+          { name: 'leida', in: 'query', schema: { type: 'boolean' } },
+          {
+            name: 'tipo',
+            in: 'query',
+            schema: {
+              type: 'string',
+              enum: ['CUPON', 'PAGO', 'SOLICITUD', 'INFORME', 'ENCUESTA', 'RECLAMACION', 'SISTEMA'],
+            },
+          },
+        ],
+      }),
+    },
+    '/api/v1/notificaciones/resumen': {
+      get: op('Notificaciones', 'No leidas y ultimas cinco'),
+    },
+    '/api/v1/notificaciones/leer-todas': {
+      patch: op('Notificaciones', 'Marcar todas como leidas'),
+    },
+    '/api/v1/notificaciones/{id}/leida': {
+      patch: op('Notificaciones', 'Marcar una notificacion como leida', {
+        parameters: [idParam('id')],
+      }),
+    },
+    '/api/v1/inicio': {
+      get: op('Inicio', 'Resumen del inicio: solicitud activa, pasos y notificaciones'),
+    },
 
     '/api/v1/catalogos/tipologias': {
       get: {
@@ -487,6 +518,11 @@ const openapi = {
     },
     '/api/v1/solicitudes/{id}/historial': {
       get: op('Solicitudes', 'Historial de estados', {
+        parameters: [idParam('id')],
+      }),
+    },
+    '/api/v1/solicitudes/{id}/resumen': {
+      get: op('Solicitudes', 'Resumen consolidado: estado, pasos, historial y documentos', {
         parameters: [idParam('id')],
       }),
     },

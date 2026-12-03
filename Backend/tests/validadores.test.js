@@ -14,6 +14,12 @@ import solicitudValidator from '../src/validators/solicitud.validator.js';
 import cuponValidator from '../src/validators/cupon.validator.js';
 import pagoValidator from '../src/validators/pago.validator.js';
 import muestraValidator from '../src/validators/muestra.validator.js';
+import cotizacionValidator from '../src/validators/cotizacion.validator.js';
+import ordenValidator from '../src/validators/orden.validator.js';
+import informeValidator from '../src/validators/informe.validator.js';
+import encuestaValidator from '../src/validators/encuesta.validator.js';
+import reclamacionValidator from '../src/validators/reclamacion.validator.js';
+import catalogoValidator from '../src/validators/catalogo.validator.js';
 
 const ID = '507f1f77bcf86cd799439011';
 
@@ -258,4 +264,139 @@ test('muestra.crear exige solicitud, tipo, fecha y estado', () => {
   assert.ok(encontrados.includes('tipo_muestra'));
   assert.ok(encontrados.includes('fecha_recepcion'));
   assert.ok(encontrados.includes('estado_recepcion'));
+});
+
+test('cotizacion valida estructura y decision', () => {
+  assert.deepEqual(
+    cotizacionValidator.crear({
+      solicitud: ID,
+      detalle: [{ analisis: ID }],
+    }),
+    []
+  );
+  assert.ok(campos(cotizacionValidator.crear({ solicitud: ID })).includes('items'));
+
+  assert.deepEqual(
+    campos(cotizacionValidator.decidir({ decision: 'ACEPTADA' })),
+    ['firma_base64']
+  );
+  assert.deepEqual(
+    campos(cotizacionValidator.decidir({ decision: 'RECHAZADA' })),
+    ['motivo_rechazo']
+  );
+  assert.deepEqual(
+    cotizacionValidator.decidir({
+      decision: 'RECHAZADA',
+      motivo_rechazo: 'Precio alto',
+    }),
+    []
+  );
+});
+
+test('orden valida creacion, estado y resultados', () => {
+  assert.deepEqual(
+    ordenValidator.crear({ muestra: ID, analisis: ID }),
+    []
+  );
+  assert.deepEqual(campos(ordenValidator.crear({})), ['muestra', 'analisis']);
+  assert.deepEqual(
+    campos(ordenValidator.cambiarEstado({ estado: 'OTRO' })),
+    ['estado']
+  );
+  assert.deepEqual(
+    ordenValidator.resultados({
+      resultados: [{ parametro: ID, valor: 0 }],
+    }),
+    []
+  );
+  assert.ok(
+    campos(
+      ordenValidator.resultados({
+        resultados: [{ parametro: 'no-id', valor: 'x' }],
+      })
+    ).includes('resultados[0].parametro')
+  );
+});
+
+test('informe, encuesta y reclamacion validan sus cuerpos', () => {
+  assert.deepEqual(campos(informeValidator.generar({})), ['muestra']);
+
+  const encuestaValida = {
+    solicitud: ID,
+    satisfaccion_general: 5,
+    tiempo_entrega: 4,
+    atencion_personal: 5,
+    claridad_informe: 4,
+    recomendaria_servicio: true,
+    comentarios: 'Bien',
+  };
+  assert.deepEqual(encuestaValidator.responder(encuestaValida), []);
+  assert.ok(
+    campos(
+      encuestaValidator.responder({
+        ...encuestaValida,
+        satisfaccion_general: 9,
+        recomendaria_servicio: 'si',
+      })
+    ).includes('satisfaccion_general')
+  );
+
+  assert.deepEqual(
+    reclamacionValidator.crear({ solicitud: ID, motivo: 'Motivo' }),
+    []
+  );
+  assert.deepEqual(
+    campos(reclamacionValidator.crear({ solicitud: ID, motivo: '' })),
+    ['motivo']
+  );
+  assert.ok(
+    campos(
+      reclamacionValidator.crear({
+        solicitud: ID,
+        motivo: 'Motivo',
+        evidencias: [],
+      })
+    ).includes('evidencias')
+  );
+});
+
+test('catalogo valida creacion y actualizacion parcial', () => {
+  assert.deepEqual(catalogoValidator.tipologiaCrear({ nombre: 'Empresa' }), []);
+  assert.deepEqual(
+    campos(catalogoValidator.tipologiaCrear({ nombre: '' })),
+    ['nombre']
+  );
+  assert.deepEqual(
+    catalogoValidator.tipologiaActualizar({ descripcion: 'Nueva' }),
+    []
+  );
+
+  assert.deepEqual(
+    catalogoValidator.tipoMuestraCrear({
+      nombre: 'Agua',
+      estado_fisico: 'LIQUIDO',
+    }),
+    []
+  );
+  assert.deepEqual(
+    catalogoValidator.tipoMuestraActualizar({ estado_fisico: 'SOLIDO' }),
+    []
+  );
+
+  assert.deepEqual(
+    catalogoValidator.analisisCrear({
+      nombre: 'Humedad',
+      tarifa_externo: 1000,
+    }),
+    []
+  );
+  assert.deepEqual(
+    catalogoValidator.analisisActualizar({ tarifa_externo: 2000 }),
+    []
+  );
+  assert.deepEqual(catalogoValidator.estado({ activo: false }), []);
+  assert.deepEqual(catalogoValidator.configuracion({ valor: '5' }), []);
+  assert.deepEqual(campos(catalogoValidator.configuracion({ valor: '' })), [
+    'valor',
+  ]);
 });

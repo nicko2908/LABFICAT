@@ -5,15 +5,21 @@
 import app from './app.js';
 import env from './config/env.js';
 import { connectDB, disconnectDB } from './config/database.js';
+import { start as startRecordatorioCupon } from './jobs/recordatorioCupon.job.js';
+import { start as startVencimientoCupon } from './jobs/vencimientoCupon.job.js';
+import { start as startLimpiezaTokens } from './jobs/limpiezaTokens.job.js';
 
 async function iniciar() {
   try {
     await connectDB();
 
-    // Tareas programadas (node-cron). Se implementan en src/jobs.
-    // import { start as startRecordatorioCupon } from './jobs/recordatorioCupon.job.js';
-    // import { start as startVencimientoCupon } from './jobs/vencimientoCupon.job.js';
-    // import { start as startLimpiezaTokens } from './jobs/limpiezaTokens.job.js';
+    // Tareas programadas (node-cron). Se activan con JOBS_ENABLED=true.
+    if (env.jobsEnabled && env.nodeEnv !== 'test') {
+      startRecordatorioCupon();
+      startVencimientoCupon();
+      startLimpiezaTokens();
+      console.log('[jobs] Tareas programadas activas');
+    }
 
     const server = app.listen(env.port, () => {
       console.log(`[http] LABFICAT backend escuchando en http://localhost:${env.port}${env.apiPrefix}`);

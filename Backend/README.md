@@ -148,6 +148,7 @@ npm run migrar:plan        # version/items/codigos/snapshot, muestras, clientes 
 npm run migrar:peticiones  # pagos sin archivo y revision de evidencias legadas
 npm run migrar:indices     # indices unicos de correo, documento, usuario y NIT
 npm run migrar:divipola    # 33 departamentos y 1.122 municipios (DIVIPOLA/DANE)
+npm run migrar:notificaciones # indices de la bandeja de notificaciones
 npm run migrar:tipologia   # legado: solo si aun no existe el catalogo nuevo
 ```
 
@@ -184,6 +185,19 @@ se regeneran con `npm run plantillas:preparar`.
 - El administrador hereda los permisos del coordinador.
 - Un cliente solo puede tener una solicitud activa; puede desistir en estados
   tempranos con `PATCH /solicitudes/:id/desistir`.
+
+### Notificaciones, inicio y jobs
+
+- `GET /notificaciones`, `GET /notificaciones/resumen`,
+  `PATCH /notificaciones/:id/leida` y `PATCH /notificaciones/leer-todas`.
+- `GET /inicio` devuelve la solicitud activa del cliente, sus pasos y las
+  notificaciones no leidas.
+- `GET /solicitudes/:id/resumen` consolida estado, pasos, historial y
+  documentos.
+- Jobs con `node-cron`, activados por `JOBS_ENABLED=true`:
+  recordatorio de cupones, vencimiento de cupones y limpieza de tokens.
+- El correo es un canal adicional: si SMTP falla, la notificacion en base de
+  datos se conserva.
 
 La plantilla de cotizacion imprime un solo bloque de item (hasta 3 ensayos),
 igual que el formato oficial. Si la cotizacion tiene varios items, el endpoint

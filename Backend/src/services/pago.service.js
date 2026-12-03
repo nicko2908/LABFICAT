@@ -18,12 +18,21 @@ import {
   ESTADO_SOLICITUD,
   ESTADO_SOPORTE_PAGO,
   ESTADO_SOPORTE_PAGO_LISTA,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import CuponPago from '../models/servicios/CuponPago.js';
 import SoportePago from '../models/servicios/SoportePago.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import {
+  notificarClienteSolicitud,
+  notificarCoordinadores,
+} from './notificacion.service.js';
+import {
+  correoPagoReportado,
+  correoPagoValidado,
+} from './notificacion/pago.notificacion.js';
 
 function normalizarReferencia(referenciaExterna) {
   const valor = String(referenciaExterna || '').trim();
@@ -47,6 +56,84 @@ function validarVigenciaCupon(cupon) {
   if (cupon.fecha_vencimiento && cupon.fecha_vencimiento.getTime() < Date.now()) {
     throw ApiError.conflict('El cupon esta vencido');
   }
+}
+
+async function datosNotificacionPago(soporte) {
+  const cupon = await CuponPago.findById(soporte.cupon)
+    .select('codigo_cupon valor cotizacion')
+    .lean();
+  if (!cupon) return null;
+
+  const cotizacion = await Cotizacion.findById(cupon.cotizacion)
+    .select('solicitud')
+    .lean();
+  if (!cotizacion) return null;
+
+  return { cupon, solicitudId: cotizacion.solicitud };
+}
+
+async function notificarPagoReportado(soporte) {
+  const datos = await datosNotificacionPago(soporte);
+  if (!datos) return;
+
+  const referencia = { modelo: 'SoportePago', id: soporte._id };
+
+  await notificarCoordinadores({
+    tipo: TIPO_NOTIFICACION.PAGO,
+    titulo: 'Pago reportado por el cliente',
+    mensaje: `El cliente reporto el pago del cupon ${datos.cupon.codigo_cupon || 'sin codigo'}.`,
+    referencia,
+    correoBuilder: (usuario) =>
+      correoPagoReportado({
+        coordinador: usuario,
+        codigoCupon: datos.cupon.codigo_cupon,
+      }),
+  });
+
+  await notificarClienteSolicitud(datos.solicitudId, {
+    tipo: TIPO_NOTIFICACION.PAGO,
+    titulo: 'Pago reportado',
+    mensaje: 'Su pago quedo pendiente de verificacion por el laboratorio.',
+    referencia,
+  });
+}
+
+async function notificarPagoValidado(soporte, decision) {
+  const datos = await datosNotificacionPago(soporte);
+  if (!datos) return;
+
+  await notificarClienteSolicitud(datos.solicitudId, {
+    tipo: TIPO_NOTIFICACION.PAGO,
+    titulo: decision === 'APROBADO' ? 'Pago aprobado' : 'Pago rechazado',
+    mensaje:
+      decision === 'APROBADO'
+        ? `El pago del cupon ${datos.cupon.codigo_cupon || ''} fue aprobado.`
+        : `El pago del cupon ${datos.cupon.codigo_cupon || ''} fue rechazado. Puede reenviar la referencia.`,
+    referencia: { modelo: 'SoportePago', id: soporte._id },
+    correoBuilder: (usuario) =>
+      correoPagoValidado({
+        usuario,
+        decision,
+        codigoCupon: datos.cupon.codigo_cupon,
+      }),
+  });
+}
+
+async function notificarPagoReenviado(soporte) {
+  const datos = await datosNotificacionPago(soporte);
+  if (!datos) return;
+
+  await notificarCoordinadores({
+    tipo: TIPO_NOTIFICACION.PAGO,
+    titulo: 'Pago reenviado',
+    mensaje: `El cliente reenvio el soporte del cupon ${datos.cupon.codigo_cupon || 'sin codigo'}.`,
+    referencia: { modelo: 'SoportePago', id: soporte._id },
+    correoBuilder: (usuario) =>
+      correoPagoReportado({
+        coordinador: usuario,
+        codigoCupon: datos.cupon.codigo_cupon,
+      }),
+  });
 }
 
 async function obtenerCotizacionDeCupon(cupon, session) {
@@ -80,7 +167,7 @@ async function cargarSoportePago({
   const referencia = normalizarReferencia(referenciaExterna);
   const observacion = normalizarObservaciones(observaciones);
 
-  return conTransaccion(async (session) => {
+  const soporte = await conTransaccion(async (session) => {
     const cupon = await CuponPago.findById(cuponId).session(session);
     if (!cupon) throw ApiError.badRequest('El cupon indicado no existe');
 
@@ -123,6 +210,14 @@ async function cargarSoportePago({
 
     return soporte;
   });
+
+  try {
+    await notificarPagoReportado(soporte);
+  } catch (error) {
+    console.error('[pago] No se pudo notificar el reporte:', error.message);
+  }
+
+  return soporte;
 }
 
 /**
@@ -152,7 +247,7 @@ async function validarSoportePago({
 
   const observacion = observaciones ? String(observaciones).trim() : null;
 
-  return conTransaccion(async (session) => {
+  const actualizado = await conTransaccion(async (session) => {
     const soporte = await SoportePago.findById(soporteId).session(session);
     if (!soporte) throw ApiError.notFound('Soporte no encontrado');
 
@@ -219,6 +314,14 @@ async function validarSoportePago({
 
     return actualizado;
   });
+
+  try {
+    await notificarPagoValidado(actualizado, decision);
+  } catch (error) {
+    console.error('[pago] No se pudo notificar la validacion:', error.message);
+  }
+
+  return actualizado;
 }
 
 /**
@@ -244,7 +347,7 @@ async function reenviarSoportePago({
   const referencia = normalizarReferencia(referenciaExterna);
   const observacion = normalizarObservaciones(observaciones);
 
-  return conTransaccion(async (session) => {
+  const actualizado = await conTransaccion(async (session) => {
     const soporte = await SoportePago.findById(soporteId).session(session);
     if (!soporte) throw ApiError.notFound('Soporte no encontrado');
 
@@ -292,6 +395,14 @@ async function reenviarSoportePago({
 
     return actualizado;
   });
+
+  try {
+    await notificarPagoReenviado(actualizado);
+  } catch (error) {
+    console.error('[pago] No se pudo notificar el reenvio:', error.message);
+  }
+
+  return actualizado;
 }
 
 const POPULATE_SOPORTE = [

@@ -6,7 +6,7 @@
 import ApiError from '../utils/ApiError.js';
 import { crearRegexBusqueda } from '../utils/regex.js';
 import { paginacion } from '../utils/paginacion.js';
-import { ESTADO_SOLICITUD, ESTADO_SOLICITUD_LISTA, ESTADO_CUPON } from '../config/constants.js';
+import { ESTADO_SOLICITUD, ESTADO_SOLICITUD_LISTA, ESTADO_CUPON, TIPO_NOTIFICACION } from '../config/constants.js';
 import { ESTADOS_SOLICITUD_NO_ACTIVA } from '../config/estados.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import HistorialEstadoSolicitud from '../models/servicios/HistorialEstadoSolicitud.js';
@@ -15,6 +15,10 @@ import CuponPago from '../models/servicios/CuponPago.js';
 import Cliente from '../models/clientes/Cliente.js';
 import Analisis from '../models/laboratorio/Analisis.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import {
+  notificarClienteSolicitud,
+  notificarCoordinadores,
+} from './notificacion.service.js';
 
 const POPULATE_SOLICITUD = [
   { path: 'cliente', select: 'tipo_cliente telefono razon_social nit usuario' },
@@ -53,7 +57,7 @@ async function crearSolicitud({
 }) {
   const ids = normalizarAnalisis(analisis);
 
-  return conTransaccion(async (session) => {
+  const creada = await conTransaccion(async (session) => {
     const cliente = await Cliente.findById(clienteId).session(session);
     if (!cliente) {
       throw ApiError.badRequest('El cliente indicado no existe');
@@ -114,6 +118,19 @@ async function crearSolicitud({
 
     return solicitud;
   });
+
+  try {
+    await notificarCoordinadores({
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: 'Nueva solicitud registrada',
+      mensaje: `Se registro la solicitud ${creada.codigo_solicitud}.`,
+      referencia: { modelo: 'Solicitud', id: creada._id },
+    });
+  } catch (error) {
+    console.error('[solicitud] No se pudo notificar:', error.message);
+  }
+
+  return creada;
 }
 
 /**
@@ -244,11 +261,25 @@ async function obtenerHistorial(id) {
  */
 async function cambiarEstado(id, { estado, usuario = null, observacion = null, motivoDesistimiento = null } = {}) {
   if (!estado) throw ApiError.badRequest('estado es obligatorio');
-  return transicionarSolicitud(id, estado, {
+
+  const actualizada = await transicionarSolicitud(id, estado, {
     usuario,
     observacion: observacion || null,
     motivoDesistimiento: motivoDesistimiento || null,
   });
+
+  try {
+    await notificarClienteSolicitud(id, {
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: `Solicitud ${estado}`,
+      mensaje: `Su solicitud ${actualizada.codigo_solicitud} cambio al estado "${estado}".`,
+      referencia: { modelo: 'Solicitud', id: actualizada._id },
+    });
+  } catch (error) {
+    console.error('[solicitud] No se pudo notificar el cambio de estado:', error.message);
+  }
+
+  return actualizada;
 }
 
 /**
@@ -270,7 +301,7 @@ async function desistirSolicitud({ solicitudId, usuarioId, motivo }) {
     throw ApiError.badRequest('El motivo del desistimiento es obligatorio');
   }
 
-  return conTransaccion(async (session) => {
+  const desistida = await conTransaccion(async (session) => {
     const solicitud = await Solicitud.findById(solicitudId).session(session);
     if (!solicitud) throw ApiError.notFound('Solicitud no encontrada');
 
@@ -304,6 +335,19 @@ async function desistirSolicitud({ solicitudId, usuarioId, motivo }) {
       motivoDesistimiento: String(motivo).trim(),
     });
   });
+
+  try {
+    await notificarCoordinadores({
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: 'Solicitud desistida por el cliente',
+      mensaje: `El cliente desistio de la solicitud ${desistida.codigo_solicitud}. Motivo: ${String(motivo).trim()}`,
+      referencia: { modelo: 'Solicitud', id: desistida._id },
+    });
+  } catch (error) {
+    console.error('[solicitud] No se pudo notificar el desistimiento:', error.message);
+  }
+
+  return desistida;
 }
 
 export {

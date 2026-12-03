@@ -1,6 +1,10 @@
 ﻿/**
- * Notificacion por correo: portafolio
- * Arma el HTML desde templates/email y usa config/mailer.enviarCorreo().
- * TODO: implementar.
+ * Correos de notificacion generales del portafolio de servicios.
  */
-export default {};
+import { correoParaUsuario } from './plantilla.js';
+
+export function correoPortafolio({ usuario, titulo, mensaje, accion = null }) {
+  return correoParaUsuario({ usuario, titulo, mensaje, accion });
+}
+
+export default { correoPortafolio };

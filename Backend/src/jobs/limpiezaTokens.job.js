@@ -1,10 +1,38 @@
 ﻿/**
- * Job programado (node-cron): RF-27: elimina tokens de recuperacion vencidos o usados.
- * TODO: implementar start() y registrar la expresion cron.
+ * Job: limpieza de tokens de recuperacion.
+ *
+ * Elimina tokens vencidos y tokens usados con mas de 7 dias de antiguedad.
  */
-function start() {
-  // import cron from 'node-cron';
-  // cron.schedule('0 6 * * *', async () => { /* ... */ });
+import cron from 'node-cron';
+import TokenRecuperacion from '../models/seguridad/TokenRecuperacion.js';
+
+const DIAS_RETENCION_USADOS = 7;
+
+async function ejecutar({ ahora = new Date() } = {}) {
+  const limiteUsados = new Date(ahora);
+  limiteUsados.setDate(limiteUsados.getDate() - DIAS_RETENCION_USADOS);
+
+  const resultado = await TokenRecuperacion.deleteMany({
+    $or: [
+      { fecha_expiracion: { $lt: ahora } },
+      { usado: true, updatedAt: { $lt: limiteUsados } },
+    ],
+  });
+
+  return { eliminados: resultado.deletedCount || 0 };
 }
 
-export { start };
+function start() {
+  return cron.schedule(
+    '0 3 * * *',
+    () => {
+      ejecutar().catch((error) =>
+        console.error('[job:limpiezaTokens] Error:', error.message)
+      );
+    },
+    { timezone: 'America/Bogota' }
+  );
+}
+
+export { ejecutar, start };
+export default { ejecutar, start };

@@ -22,6 +22,7 @@ import {
   ESTADO_SOLICITUD,
   OBSERVACIONES_RECEPCION,
   TIPO_CLIENTE,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import Muestra from '../models/laboratorio/Muestra.js';
 import Rotulo from '../models/laboratorio/Rotulo.js';
@@ -33,6 +34,7 @@ import Cotizacion from '../models/servicios/Cotizacion.js';
 import Cliente from '../models/clientes/Cliente.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
 import { resolverUbicacion, tieneCodigosUbicacion } from '../utils/ubicacion.js';
+import { notificarClienteSolicitud } from './notificacion.service.js';
 
 const POPULATE_MUESTRA = [
   { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
@@ -186,7 +188,7 @@ async function crearMuestra({
     );
   }
 
-  return conTransaccion(async (session) => {
+  const creada = await conTransaccion(async (session) => {
     const ubicacion = await resolverUbicacion({
       departamentoCodigo,
       municipioCodigo,
@@ -374,6 +376,19 @@ async function crearMuestra({
 
     return muestra;
   });
+
+  try {
+    await notificarClienteSolicitud(creada.solicitud, {
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: 'Muestra recibida',
+      mensaje: `La muestra ${creada.codigo_muestra} fue recibida y paso a analisis.`,
+      referencia: { modelo: 'Muestra', id: creada._id },
+    });
+  } catch (error) {
+    console.error('[muestra] No se pudo notificar:', error.message);
+  }
+
+  return creada;
 }
 
 /** Popula la muestra con sus referencias. */
