@@ -5,6 +5,7 @@
 import { Router } from 'express';
 
 import authRoutes from './auth.routes.js';
+import usuariosRoutes from './usuarios.routes.js';
 import clientesRoutes from './clientes.routes.js';
 import solicitudesRoutes from './solicitudes.routes.js';
 import cotizacionesRoutes from './cotizaciones.routes.js';
@@ -23,6 +24,7 @@ import auditoriaRoutes from './auditoria.routes.js';
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/usuarios', usuariosRoutes);
 router.use('/clientes', clientesRoutes);
 router.use('/solicitudes', solicitudesRoutes);
 router.use('/cotizaciones', cotizacionesRoutes);

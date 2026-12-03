@@ -13,6 +13,7 @@ Después de `npm run seed` y `npm run seed:qa`:
 
 | Rol | Correo | Contraseña |
 |---|---|---|
+| Administrador | `admin@sena.edu.co` | `Admin123*` |
 | Coordinador | `coordinador@sena.edu.co` | `Labficat123*` |
 | Cliente interno | `cliente.qa@labficat.test` | `ClienteQA123*` |
 | Cliente externo | `cliente.externo.qa@labficat.test` | `ClienteExternoQA123*` |
@@ -82,7 +83,41 @@ Registro con ubicación:
 
 El backend guarda `departamento: "Santander"` y `ciudad: "Bucaramanga"`.
 
-## 4. Flujo principal
+## 4. Gestión de usuarios (solo administrador)
+
+```http
+GET   /usuarios
+GET   /usuarios/:id
+POST  /usuarios
+PATCH /usuarios/:id
+PATCH /usuarios/:id/estado
+PATCH /usuarios/:id/rol
+PATCH /usuarios/:id/contrasena
+```
+
+Crear un coordinador:
+
+```json
+{
+  "nombres": "Laura",
+  "apellidos": "Gomez",
+  "tipo_documento": "CC",
+  "numero_documento": "1000000002",
+  "correo": "laura@sena.edu.co",
+  "rol": "coordinador"
+}
+```
+
+Si no se envía `contrasena`, el API genera una temporal y la devuelve **una sola vez** en `datos.contrasena_temporal`. El usuario debe cambiarla en el primer inicio de sesión.
+
+Reglas:
+
+- Solo `administrador` puede usar este módulo.
+- No puede desactivarse ni cambiarse el rol a sí mismo.
+- Siempre debe quedar al menos un administrador activo.
+- Los clientes se gestionan por `/clientes`, no por `/usuarios`.
+
+## 5. Flujo principal
 
 | Paso | Quién | Endpoint | Resultado |
 |---|---|---|---|
@@ -297,12 +332,12 @@ PATCH /informes/:id/envio
 Authorization: Bearer <TOKEN_COORDINADOR>
 ```
 
-## 5. CRUD y consultas por recurso
+## 6. CRUD y consultas por recurso
 
 | Recurso | Crear | Listar | Detalle | Actualizar | Estado / acción |
 |---|---|---|---|---|---|
 | Clientes | `POST /clientes` | `GET /clientes` | `GET /clientes/:id` | `PUT /clientes/:id` | `PATCH /clientes/:id/desactivar` |
-| Solicitudes | `POST /solicitudes` | `GET /solicitudes/mias` o `GET /solicitudes` | `GET /solicitudes/:id` | `PUT /solicitudes/:id` (solo `Registrada`) | `PATCH /solicitudes/:id/estado` |
+| Solicitudes | `POST /solicitudes` | `GET /solicitudes/mias` o `GET /solicitudes` | `GET /solicitudes/:id` | `PUT /solicitudes/:id` (solo `Registrada`) | `PATCH /solicitudes/:id/estado`, `PATCH /solicitudes/:id/desistir` |
 | Cotizaciones | `POST /cotizaciones` | `GET /cotizaciones/mias` o `GET /cotizaciones` | `GET /cotizaciones/:id` | `PUT /cotizaciones/:id` | `PATCH /cotizaciones/:id/decision`, `POST /cotizaciones/:id/nueva-version` |
 | Cupones | `POST /cupones` | `GET /cupones/mios` o `GET /cupones` | `GET /cupones/:id` | — | `PATCH /cupones/:id/generar`, `PATCH /cupones/:id/estado` |
 | Pagos | `POST /pagos` | `GET /pagos/mios` o `GET /pagos` | `GET /pagos/:id` | `PUT /pagos/:id/reenviar` | `PATCH /pagos/:id/validar` |
@@ -314,8 +349,16 @@ Authorization: Bearer <TOKEN_COORDINADOR>
 | Reclamaciones | `POST /reclamaciones` | `GET /reclamaciones/mias` o `GET /reclamaciones` | `GET /reclamaciones/:id` | — | `PATCH /reclamaciones/:id/estado`, `POST /reclamaciones/:id/evidencias` |
 
 > No hay borrado físico de solicitudes. El cierre se hace con estados
-> (`Desistida`, `Cerrada`, `Finalizada`). El endpoint de desistimiento por parte
-> del cliente queda para la Fase 4.
+> (`Desistida`, `Cerrada`, `Finalizada`). El cliente puede desistir en estados
+> tempranos; después del pago aprobado o del trabajo de laboratorio, la
+> cancelación la gestiona el coordinador.
+
+> **Una sola solicitud activa:** si el cliente ya tiene una solicitud que no
+> está `Finalizada`, `Cerrada` o `Desistida`, `POST /solicitudes` responde
+> `409` con el código de la solicitud activa.
+
+> **Encuestas:** el cliente solo ve `respondida` y `fecha_respuesta`. Los
+> puntajes y comentarios quedan para coordinador, analistas y reportes.
 
 Historial y línea de tiempo:
 
@@ -324,7 +367,7 @@ GET /solicitudes/:id/historial
 GET /trazabilidad/muestra/:muestraId
 ```
 
-## 6. Dónde entrar en el frontend
+## 7. Dónde entrar en el frontend
 
 Rutas actuales del router (`Frontend/src/router/index.js`):
 
@@ -357,7 +400,10 @@ Muchas de esas vistas todavía están en `EnConstruccionView`; para probar la AP
 mientras el frontend avanza, usa Swagger en `/api/docs` o los `curl` de este
 documento.
 
-## 7. Orden recomendado para probar
+La gestión de usuarios (`/usuarios`) todavía no tiene vista en el frontend;
+se prueba desde Swagger con un token de administrador.
+
+## 8. Orden recomendado para probar
 
 1. `npm run seed` y `npm run seed:qa`.
 2. Login con el cliente externo.

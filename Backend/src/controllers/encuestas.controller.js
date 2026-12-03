@@ -7,6 +7,7 @@
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
+import { ROLES } from '../config/constants.js';
 import {
   responderEncuesta,
   poblarEncuesta,
@@ -17,11 +18,31 @@ import {
   resumen as resumenEncuestas,
 } from '../services/encuesta.service.js';
 import {
-  esCoordinador,
+  esPersonalLaboratorio,
   obtenerClienteDelUsuario,
   verificarPropietarioEncuesta,
   verificarPropietarioSolicitud,
 } from '../utils/propietario.js';
+
+/**
+ * Vista reducida para el cliente: confirma que respondio, pero no expone
+ * puntajes ni comentarios. Esa informacion queda para analistas, coordinador
+ * y reportes del SENA.
+ */
+function encuestaParaCliente(doc) {
+  if (!doc) return doc;
+  const obj = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  return {
+    _id: obj._id,
+    solicitud: obj.solicitud,
+    respondida: true,
+    fecha_respuesta: obj.fecha_respuesta || obj.createdAt || null,
+  };
+}
+
+function esCliente(req) {
+  return req.usuario?.rol === ROLES.CLIENTE;
+}
 
 /** GET /encuestas */
 async function listar(req, res, next) {
@@ -38,7 +59,15 @@ async function listarMias(req, res, next) {
   try {
     const cliente = await obtenerClienteDelUsuario(req.usuarioId);
     const datos = await listarEncuestasMias(cliente._id, req.query);
-    res.json(new ApiResponse(datos, 'Mis encuestas listadas'));
+    res.json(
+      new ApiResponse(
+        {
+          ...datos,
+          items: datos.items.map(encuestaParaCliente),
+        },
+        'Mis encuestas listadas'
+      )
+    );
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'encuesta', femenino: true }));
   }
@@ -48,10 +77,11 @@ async function listarMias(req, res, next) {
 async function obtenerPorId(req, res, next) {
   try {
     const doc = await obtenerEncuesta(req.params.id);
-    if (!esCoordinador(req.usuario)) {
+    if (!esPersonalLaboratorio(req.usuario)) {
       await verificarPropietarioEncuesta(doc, req.usuario);
     }
-    res.json(new ApiResponse(doc, 'Encuesta obtenida'));
+    const datos = esCliente(req) ? encuestaParaCliente(doc) : doc;
+    res.json(new ApiResponse(datos, 'Encuesta obtenida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'encuesta', femenino: true }));
   }
@@ -72,7 +102,8 @@ async function responder(req, res, next) {
     });
 
     await poblarEncuesta(doc);
-    res.status(201).json(new ApiResponse(doc, 'Encuesta registrada'));
+    const datos = esCliente(req) ? encuestaParaCliente(doc) : doc;
+    res.status(201).json(new ApiResponse(datos, 'Encuesta registrada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'encuesta', femenino: true }));
   }

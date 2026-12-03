@@ -60,5 +60,11 @@ function cambiarEstado(body = {}) {
   return v.resultado();
 }
 
-export { crear, actualizar, cambiarEstado };
-export default { crear, actualizar, cambiarEstado };
+function desistir(body = {}) {
+  const v = crearValidador();
+  v.texto('motivo', body.motivo, { requerido: true, max: 500 });
+  return v.resultado();
+}
+
+export { crear, actualizar, cambiarEstado, desistir };
+export default { crear, actualizar, cambiarEstado, desistir };

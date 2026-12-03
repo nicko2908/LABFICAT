@@ -65,6 +65,14 @@ const ESTADOS_TERMINALES_SOLICITUD = [
   ESTADO_SOLICITUD.CERRADA,
 ];
 
+// Estados que liberan al cliente para crear otra solicitud.
+// Finalizada entra aqui aunque aun pueda pasar a Cerrada.
+const ESTADOS_SOLICITUD_NO_ACTIVA = [
+  ESTADO_SOLICITUD.FINALIZADA,
+  ESTADO_SOLICITUD.CERRADA,
+  ESTADO_SOLICITUD.DESISTIDA,
+];
+
 const TRANSICIONES_COTIZACION = {
   [ESTADO_COTIZACION.PENDIENTE]: [
     ESTADO_COTIZACION.ACEPTADA,
@@ -164,6 +172,7 @@ export {
   TRANSICIONES_SOPORTE_PAGO,
   TRANSICIONES_ORDEN,
   ESTADOS_TERMINALES_SOLICITUD,
+  ESTADOS_SOLICITUD_NO_ACTIVA,
   puedeTransicionar,
   estadosSiguientes,
   puedeTransicionarSolicitud,
@@ -182,6 +191,7 @@ export default {
   TRANSICIONES_SOPORTE_PAGO,
   TRANSICIONES_ORDEN,
   ESTADOS_TERMINALES_SOLICITUD,
+  ESTADOS_SOLICITUD_NO_ACTIVA,
   puedeTransicionar,
   estadosSiguientes,
   puedeTransicionarSolicitud,

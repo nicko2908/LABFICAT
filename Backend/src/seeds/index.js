@@ -40,6 +40,32 @@ import { sembrarDivipola } from './divipola.js';
 // Datos
 // ---------------------------------------------------------------------------
 
+const PERMISOS_COORDINADOR = [
+  { nombre: PERMISOS.GESTIONAR_CLIENTES, modulos: [MODULOS.CLIENTES] },
+  { nombre: PERMISOS.GESTIONAR_TIPOLOGIAS, modulos: [MODULOS.TIPOLOGIAS] },
+  { nombre: PERMISOS.GESTIONAR_CATALOGO, modulos: [MODULOS.CATALOGO] },
+  { nombre: PERMISOS.GESTIONAR_SOLICITUDES, modulos: [MODULOS.SOLICITUDES] },
+  { nombre: PERMISOS.GESTIONAR_CUPONES, modulos: [MODULOS.CUPONES] },
+  { nombre: PERMISOS.VALIDAR_PAGOS, modulos: [MODULOS.PAGOS] },
+  { nombre: PERMISOS.RECIBIR_MUESTRAS, modulos: [MODULOS.MUESTRAS] },
+  { nombre: PERMISOS.ASIGNAR_CODIGO_ROTULAR, modulos: [MODULOS.MUESTRAS, MODULOS.ROTULOS] },
+  { nombre: PERMISOS.PRIORIZAR_MUESTRAS, modulos: [MODULOS.MUESTRAS] },
+  { nombre: PERMISOS.VALIDAR_RESULTADOS, modulos: [MODULOS.ORDENES] },
+  { nombre: PERMISOS.REPETIR_ANALISIS, modulos: [MODULOS.ORDENES] },
+  { nombre: PERMISOS.GENERAR_INFORMES, modulos: [MODULOS.INFORMES] },
+  { nombre: PERMISOS.ENVIAR_INFORMES, modulos: [MODULOS.INFORMES] },
+  { nombre: PERMISOS.GESTIONAR_RECLAMACIONES, modulos: [MODULOS.RECLAMACIONES] },
+  { nombre: PERMISOS.GENERAR_REPORTES, modulos: [MODULOS.REPORTES] },
+  { nombre: PERMISOS.PARAMETRIZAR_SISTEMA, modulos: [MODULOS.PARAMETRIZACION] },
+];
+
+const PERMISOS_ADMINISTRADOR = [
+  ...PERMISOS_COORDINADOR,
+  { nombre: PERMISOS.GESTIONAR_USUARIOS, modulos: [MODULOS.USUARIOS] },
+  { nombre: PERMISOS.ASIGNAR_ROLES, modulos: [MODULOS.USUARIOS, MODULOS.ROLES] },
+  { nombre: PERMISOS.VER_AUDITORIA, modulos: [MODULOS.USUARIOS] },
+];
+
 const ROLES_SEMILLA = [
   {
     nombre: ROLES.CLIENTE,
@@ -65,25 +91,13 @@ const ROLES_SEMILLA = [
   },
   {
     nombre: ROLES.COORDINADOR,
-    descripcion: 'Coordinador / administrador del laboratorio',
-    permisos: [
-      { nombre: PERMISOS.GESTIONAR_CLIENTES, modulos: [MODULOS.CLIENTES] },
-      { nombre: PERMISOS.GESTIONAR_TIPOLOGIAS, modulos: [MODULOS.TIPOLOGIAS] },
-      { nombre: PERMISOS.GESTIONAR_CATALOGO, modulos: [MODULOS.CATALOGO] },
-      { nombre: PERMISOS.GESTIONAR_SOLICITUDES, modulos: [MODULOS.SOLICITUDES] },
-      { nombre: PERMISOS.GESTIONAR_CUPONES, modulos: [MODULOS.CUPONES] },
-      { nombre: PERMISOS.VALIDAR_PAGOS, modulos: [MODULOS.PAGOS] },
-      { nombre: PERMISOS.RECIBIR_MUESTRAS, modulos: [MODULOS.MUESTRAS] },
-      { nombre: PERMISOS.ASIGNAR_CODIGO_ROTULAR, modulos: [MODULOS.MUESTRAS, MODULOS.ROTULOS] },
-      { nombre: PERMISOS.PRIORIZAR_MUESTRAS, modulos: [MODULOS.MUESTRAS] },
-      { nombre: PERMISOS.VALIDAR_RESULTADOS, modulos: [MODULOS.ORDENES] },
-      { nombre: PERMISOS.REPETIR_ANALISIS, modulos: [MODULOS.ORDENES] },
-      { nombre: PERMISOS.GENERAR_INFORMES, modulos: [MODULOS.INFORMES] },
-      { nombre: PERMISOS.ENVIAR_INFORMES, modulos: [MODULOS.INFORMES] },
-      { nombre: PERMISOS.GESTIONAR_RECLAMACIONES, modulos: [MODULOS.RECLAMACIONES] },
-      { nombre: PERMISOS.GENERAR_REPORTES, modulos: [MODULOS.REPORTES] },
-      { nombre: PERMISOS.PARAMETRIZAR_SISTEMA, modulos: [MODULOS.PARAMETRIZACION] },
-    ],
+    descripcion: 'Coordinador operativo del laboratorio',
+    permisos: PERMISOS_COORDINADOR,
+  },
+  {
+    nombre: ROLES.ADMINISTRADOR,
+    descripcion: 'Administrador del sistema y de los usuarios',
+    permisos: PERMISOS_ADMINISTRADOR,
   },
 ];
 
@@ -151,6 +165,19 @@ const USUARIO_PRUEBA = {
   numero_documento: '1000000000',
   correo: 'coordinador@sena.edu.co',
   contrasena: 'Labficat123*',
+};
+
+// Administrador inicial. En produccion se exige configurarlo por entorno.
+const ES_PRODUCCION = process.env.NODE_ENV === 'production';
+const ADMIN_PRUEBA = {
+  nombres: process.env.ADMIN_NOMBRES || 'Administrador',
+  apellidos: process.env.ADMIN_APELLIDOS || 'LABFICAT',
+  tipo_documento: TIPOS_DOCUMENTO.CC,
+  numero_documento: process.env.ADMIN_DOCUMENTO || '1000000001',
+  correo:
+    process.env.ADMIN_CORREO || (ES_PRODUCCION ? null : 'admin@sena.edu.co'),
+  contrasena:
+    process.env.ADMIN_CONTRASENA || (ES_PRODUCCION ? null : 'Admin123*'),
 };
 
 // ---------------------------------------------------------------------------
@@ -294,6 +321,54 @@ async function sembrarAnalisis() {
 // Proceso principal
 // ---------------------------------------------------------------------------
 
+async function sembrarAdministrador() {
+  if (!ADMIN_PRUEBA.correo || !ADMIN_PRUEBA.contrasena) {
+    console.warn(
+      '[seed] Administrador no creado: defina ADMIN_CORREO y ADMIN_CONTRASENA'
+    );
+    return;
+  }
+
+  const rolAdmin = await Rol.findOne({ nombre: ROLES.ADMINISTRADOR });
+  if (!rolAdmin) {
+    console.warn('[seed] Rol administrador no encontrado; no se crea el usuario.');
+    return;
+  }
+
+  const existente = await Usuario.findOne({ correo: ADMIN_PRUEBA.correo })
+    .select('+contrasena_hash');
+
+  if (!existente) {
+    const usuario = new Usuario({
+      rol: rolAdmin._id,
+      nombres: ADMIN_PRUEBA.nombres,
+      apellidos: ADMIN_PRUEBA.apellidos,
+      tipo_documento: ADMIN_PRUEBA.tipo_documento,
+      numero_documento: ADMIN_PRUEBA.numero_documento,
+      correo: ADMIN_PRUEBA.correo,
+      activo: true,
+      debe_cambiar_contrasena: false,
+    });
+    await usuario.establecerContrasena(ADMIN_PRUEBA.contrasena);
+    await usuario.save();
+  } else {
+    existente.rol = rolAdmin._id;
+    existente.nombres = ADMIN_PRUEBA.nombres;
+    existente.apellidos = ADMIN_PRUEBA.apellidos;
+    existente.tipo_documento = ADMIN_PRUEBA.tipo_documento;
+    existente.numero_documento = ADMIN_PRUEBA.numero_documento;
+    existente.activo = true;
+    if (!existente.contrasena_hash) {
+      await existente.establecerContrasena(ADMIN_PRUEBA.contrasena);
+    }
+    await existente.save();
+  }
+
+  console.log(
+    `[seed] Administrador: ${ADMIN_PRUEBA.correo} / ${ADMIN_PRUEBA.contrasena}`
+  );
+}
+
 async function seed() {
   try {
     await connectDB();
@@ -357,6 +432,9 @@ async function seed() {
 
       console.log(`[seed] Usuario de prueba: ${USUARIO_PRUEBA.correo} / ${USUARIO_PRUEBA.contrasena}`);
     }
+
+    // 5. Administrador inicial
+    await sembrarAdministrador();
 
     console.log('[seed] Completado.');
   } catch (error) {

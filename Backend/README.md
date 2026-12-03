@@ -174,6 +174,17 @@ se regeneran con `npm run plantillas:preparar`.
 - Si se envia un codigo, se exige el otro y el municipio debe pertenecer al
   departamento.
 
+### Roles y usuarios
+
+- Roles: `cliente`, `analista`, `coordinador`, `administrador`.
+- Solo el administrador gestiona `/usuarios` (crear administrador, coordinador
+  o analista, cambiar rol/estado y resetear contrasena).
+- Los usuarios creados reciben contrasena temporal y deben cambiarla en el
+  primer inicio de sesion.
+- El administrador hereda los permisos del coordinador.
+- Un cliente solo puede tener una solicitud activa; puede desistir en estados
+  tempranos con `PATCH /solicitudes/:id/desistir`.
+
 La plantilla de cotizacion imprime un solo bloque de item (hasta 3 ensayos),
 igual que el formato oficial. Si la cotizacion tiene varios items, el endpoint
 devuelve el primero y agrega el header `X-Advertencia`.

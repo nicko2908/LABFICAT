@@ -18,6 +18,7 @@ import {
   actualizar as actualizarSolicitud,
   obtenerHistorial as obtenerHistorialSolicitud,
   cambiarEstado as cambiarEstadoSolicitud,
+  desistirSolicitud,
 } from '../services/solicitud.service.js';
 import {
   esCoordinador,
@@ -127,6 +128,26 @@ async function obtenerHistorial(req, res, next) {
   }
 }
 
+/** PATCH /solicitudes/:id/desistir — el cliente cierra su solicitud. */
+async function desistir(req, res, next) {
+  try {
+    const { motivo } = req.body || {};
+    const solicitud = await obtenerSolicitud(req.params.id);
+    await verificarPropietarioSolicitud(solicitud, req.usuario);
+
+    const doc = await desistirSolicitud({
+      solicitudId: req.params.id,
+      usuarioId: actorId(req),
+      motivo,
+    });
+
+    await poblarSolicitud(doc);
+    res.json(new ApiResponse(doc, 'Solicitud desistida'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
+  }
+}
+
 export {
   listar,
   listarMias,
@@ -135,6 +156,7 @@ export {
   actualizar,
   cambiarEstado,
   obtenerHistorial,
+  desistir,
 };
 export default {
   listar,
@@ -144,4 +166,5 @@ export default {
   actualizar,
   cambiarEstado,
   obtenerHistorial,
+  desistir,
 };

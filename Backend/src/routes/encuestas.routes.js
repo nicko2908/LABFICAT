@@ -16,8 +16,8 @@ router.use(autenticar);
 
 router.get('/resumen/global', permitir('coordinador'), ctrl.resumen);
 router.get('/mias', permitir('cliente'), ctrl.listarMias);
-router.get('/', permitir('coordinador'), ctrl.listar);
-router.get('/:id', permitir('cliente', 'coordinador'), ctrl.obtenerPorId);
+router.get('/', permitir('coordinador', 'analista'), ctrl.listar);
+router.get('/:id', permitir('cliente', 'coordinador', 'analista'), ctrl.obtenerPorId);
 router.post('/', permitir('cliente'), ctrl.responder);
 
 export default router;

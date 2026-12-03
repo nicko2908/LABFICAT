@@ -39,5 +39,11 @@ router.patch(
   validar(solicitudValidator.cambiarEstado),
   ctrl.cambiarEstado
 );
+router.patch(
+  '/:id/desistir',
+  permitir('cliente'),
+  validar(solicitudValidator.desistir),
+  ctrl.desistir
+);
 
 export default router;

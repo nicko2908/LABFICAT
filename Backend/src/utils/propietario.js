@@ -17,13 +17,22 @@ import Informe from '../models/calidad/Informe.js';
 import Encuesta from '../models/calidad/Encuesta.js';
 
 function esCoordinador(usuario) {
-  return Boolean(usuario && usuario.rol === ROLES.COORDINADOR);
+  return Boolean(
+    usuario &&
+      (usuario.rol === ROLES.COORDINADOR || usuario.rol === ROLES.ADMINISTRADOR)
+  );
+}
+
+function esAdministrador(usuario) {
+  return Boolean(usuario && usuario.rol === ROLES.ADMINISTRADOR);
 }
 
 function esPersonalLaboratorio(usuario) {
   return Boolean(
     usuario &&
-      (usuario.rol === ROLES.COORDINADOR || usuario.rol === ROLES.ANALISTA)
+      (usuario.rol === ROLES.COORDINADOR ||
+        usuario.rol === ROLES.ADMINISTRADOR ||
+        usuario.rol === ROLES.ANALISTA)
   );
 }
 
@@ -288,6 +297,7 @@ async function verificarPropietarioSoportePago(soporte, usuario, { session } = {
 
 export {
   esCoordinador,
+  esAdministrador,
   esPersonalLaboratorio,
   idDe,
   obtenerClienteDelUsuario,
@@ -304,6 +314,7 @@ export {
 
 export default {
   esCoordinador,
+  esAdministrador,
   esPersonalLaboratorio,
   idDe,
   obtenerClienteDelUsuario,

@@ -7,6 +7,7 @@ const ROLES = {
   CLIENTE: 'cliente',
   ANALISTA: 'analista',
   COORDINADOR: 'coordinador',
+  ADMINISTRADOR: 'administrador',
 };
 
 // Lista de roles validos (se usa como enum de Mongoose).
@@ -42,6 +43,8 @@ const MODULOS = {
   TRAZABILIDAD: 'trazabilidad',
   CATALOGO: 'catalogo',
   PARAMETRIZACION: 'parametrizacion',
+  USUARIOS: 'usuarios',
+  ROLES: 'roles',
 };
 
 // Catalogo de codigos de permiso validos. Evita typos al construir un rol.
@@ -75,6 +78,10 @@ const PERMISOS = {
   GESTIONAR_RECLAMACIONES: 'gestionar_reclamaciones',
   GENERAR_REPORTES: 'generar_reportes',
   PARAMETRIZAR_SISTEMA: 'parametrizar_sistema',
+  // Administrador
+  GESTIONAR_USUARIOS: 'gestionar_usuarios',
+  ASIGNAR_ROLES: 'asignar_roles',
+  VER_AUDITORIA: 'ver_auditoria',
 };
 
 // Claves de la coleccion ConfiguracionSistema (parametrizacion, RF-24).

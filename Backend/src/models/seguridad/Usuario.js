@@ -73,6 +73,9 @@ const usuarioSchema = new mongoose.Schema(
 
     activo: { type: Boolean, default: true },
 
+    // Usuarios creados por un administrador con contrasena temporal.
+    debe_cambiar_contrasena: { type: Boolean, default: false },
+
     // --- Seguridad de la cuenta (RF-27) ---
     intentosFallidos: { type: Number, default: 0, min: 0 },
     bloqueadoHasta: { type: Date, default: null },

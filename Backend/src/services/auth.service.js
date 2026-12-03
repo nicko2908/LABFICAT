@@ -164,7 +164,11 @@ async function login({ correo, contrasena } = {}) {
 
   const token = firmarToken(usuario);
   usuario.contrasena_hash = undefined;
-  return { token, usuario };
+  return {
+    token,
+    usuario,
+    debe_cambiar_contrasena: Boolean(usuario.debe_cambiar_contrasena),
+  };
 }
 
 /**
@@ -199,6 +203,7 @@ async function cambiarContrasena({ usuarioId, actual, nueva } = {}) {
   if (!ok) throw ApiError.unauthorized('La contrasena actual no es correcta');
 
   await usuario.establecerContrasena(String(nueva));
+  usuario.debe_cambiar_contrasena = false;
   await usuario.save();
   return null;
 }

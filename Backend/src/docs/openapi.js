@@ -88,6 +88,7 @@ const openapi = {
   servers: [{ url: '/', description: 'Servidor actual' }],
   tags: [
     { name: 'Auth' },
+    { name: 'Usuarios' },
     { name: 'Catalogos' },
     { name: 'Clientes' },
     { name: 'Solicitudes' },
@@ -237,6 +238,52 @@ const openapi = {
           nueva: { type: 'string', minLength: 8 },
         },
       },
+      UsuarioRequest: {
+        type: 'object',
+        required: [
+          'nombres',
+          'apellidos',
+          'tipo_documento',
+          'numero_documento',
+          'correo',
+          'rol',
+        ],
+        properties: {
+          nombres: { type: 'string' },
+          apellidos: { type: 'string' },
+          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI', 'RC'] },
+          numero_documento: { type: 'string' },
+          correo: { type: 'string', format: 'email' },
+          rol: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] },
+          contrasena: {
+            type: 'string',
+            minLength: 8,
+            description: 'Opcional. Si se omite, el API genera una contrasena temporal.',
+          },
+        },
+      },
+      UsuarioUpdateRequest: {
+        type: 'object',
+        properties: {
+          nombres: { type: 'string' },
+          apellidos: { type: 'string' },
+          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI', 'RC'] },
+          numero_documento: { type: 'string' },
+          correo: { type: 'string', format: 'email' },
+        },
+      },
+      EstadoUsuarioRequest: {
+        type: 'object',
+        required: ['activo'],
+        properties: { activo: { type: 'boolean' } },
+      },
+      RolUsuarioRequest: {
+        type: 'object',
+        required: ['rol'],
+        properties: {
+          rol: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] },
+        },
+      },
     },
   },
   security: [{ bearerAuth: [] }],
@@ -303,6 +350,55 @@ const openapi = {
         }),
         responses: { 200: ok('Contrasena restablecida'), ...errores },
       },
+    },
+    '/api/v1/usuarios': {
+      get: op('Usuarios', 'Listar personal (solo administrador)', {
+        parameters: [
+          { name: 'rol', in: 'query', schema: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] } },
+          { name: 'activo', in: 'query', schema: { type: 'boolean' } },
+          { name: 'search', in: 'query', schema: { type: 'string' } },
+        ],
+      }),
+      post: op('Usuarios', 'Crear administrador, coordinador o analista', {
+        requestBody: jsonBody({ $ref: '#/components/schemas/UsuarioRequest' }),
+        responses: { ...created(), ...errores },
+      }),
+    },
+    '/api/v1/usuarios/{id}': {
+      get: op('Usuarios', 'Detalle de un usuario del personal', {
+        parameters: [idParam('id')],
+      }),
+      patch: op('Usuarios', 'Actualizar datos de un usuario del personal', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/UsuarioUpdateRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/estado': {
+      patch: op('Usuarios', 'Activar o desactivar un usuario', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/EstadoUsuarioRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/rol': {
+      patch: op('Usuarios', 'Cambiar el rol de un usuario', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/RolUsuarioRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/contrasena': {
+      patch: op('Usuarios', 'Asignar contrasena temporal', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({
+          type: 'object',
+          properties: {
+            contrasena: {
+              type: 'string',
+              minLength: 8,
+              description: 'Opcional. Si se omite, se genera una temporal.',
+            },
+          },
+        }),
+      }),
     },
 
     '/api/v1/catalogos/tipologias': {
@@ -402,6 +498,18 @@ const openapi = {
           properties: {
             estado: { type: 'string' },
             observacion: { type: 'string', nullable: true },
+          },
+        }),
+      }),
+    },
+    '/api/v1/solicitudes/{id}/desistir': {
+      patch: op('Solicitudes', 'El cliente desiste de su solicitud', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['motivo'],
+          properties: {
+            motivo: { type: 'string', maxLength: 500 },
           },
         }),
       }),
