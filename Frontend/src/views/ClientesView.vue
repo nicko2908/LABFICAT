@@ -63,7 +63,7 @@ const columnas = [
   { name: "tipo", label: "Tipo", field: "tipo_cliente", align: "left" },
   {
     name: "tipologia",
-    label: "Tipologia",
+    label: "Tipología",
     field: (fila) => fila.tipologia?.nombre || "-",
     align: "left",
   },
@@ -94,10 +94,13 @@ function clienteInicial() {
     razon_social: "",
     nit: "",
     direccion: "",
-    ciudad: "",
-    departamento: "",
+    ciudad: "",       // Legacy: texto libre
+    departamento: "", // Legacy: texto libre
     cargo: "",
     persona_contacto: "",
+    // Campos DIVIPOLA (códigos DANE)
+    departamento_codigo: "",
+    municipio_codigo: "",
   };
 }
 
@@ -105,10 +108,23 @@ onMounted(async () => {
   await cargar();
   try {
     await catalogos.cargarTipologias();
+    await catalogos.cargarDepartamentos();
   } catch (err) {
     notificarError(err);
   }
 });
+
+const municipiosSeleccionados = ref([]);
+
+async function onDepartamentoSeleccionado(codigo) {
+  // Al cambiar de departamento se limpia el municipio elegido
+  formulario.value.municipio_codigo = "";
+  if (!codigo) {
+    municipiosSeleccionados.value = [];
+    return;
+  }
+  municipiosSeleccionados.value = (await catalogos.cargarMunicipios(codigo)) || [];
+}
 
 function aplicarFiltros() {
   paginacion.page = 1;
@@ -133,6 +149,18 @@ async function guardar() {
   const datos = normalizarCampos(formulario.value, CAMPOS_TEXTO.cliente);
   datos.correo = normalizarCorreo(datos.correo);
 
+  // Mapear códigos DIVIPOLA
+  if (formulario.value.departamento_codigo) {
+    datos.departamento_codigo = String(formulario.value.departamento_codigo).padStart(2, "0");
+  }
+  if (formulario.value.municipio_codigo) {
+    datos.municipio_codigo = String(formulario.value.municipio_codigo).padStart(5, "0");
+  }
+  // Legacy: enviar ciudad/departamento como texto adicional
+  if (formulario.value.departamento) {
+    datos.departamento = formulario.value.departamento;
+  }
+
   const errores = validarCliente(datos);
   if (errores.length > 0) {
     notificarAdvertencia(errores[0]);
@@ -143,7 +171,7 @@ async function guardar() {
   try {
     const respuesta = await crear(datos);
     dialogo.value = false;
-    notificarOk("Cliente creado. El cliente debera registrarse para obtener acceso.");
+    notificarOk("Cliente creado. El cliente deberá registrarse para obtener acceso.");
     router.push({ name: "cliente-detalle", params: { id: respuesta.datos._id } });
   } catch (err) {
     notificarError(err);
@@ -158,7 +186,6 @@ async function guardar() {
     <EncabezadoPagina
       titulo="Clientes"
       subtitulo="Clientes internos y externos del laboratorio"
-      icono="groups"
     >
       <template #acciones>
         <q-btn
@@ -243,7 +270,7 @@ async function guardar() {
         <q-card-section>
           <div class="text-h6">Nuevo cliente</div>
           <div class="text-caption texto-suave">
-            Se crea como prospecto sin contrasena; el cliente debera registrarse para acceder.
+            Se crea como prospecto sin contraseña; el cliente deberá registrarse para acceder.
           </div>
         </q-card-section>
 
@@ -284,7 +311,7 @@ async function guardar() {
               <q-input
                 v-model="formulario.numero_documento"
                 outlined
-                label="Numero de documento *"
+                label="Número de documento *"
                 :maxlength="LONGITUDES.usuario.documentoMax"
                 :rules="[requerido('El documento'), documento()]"
               />
@@ -293,7 +320,7 @@ async function guardar() {
               <q-input
                 v-model="formulario.telefono"
                 outlined
-                label="Telefono"
+                label="Teléfono"
                 mask="##########"
                 hint="10 digitos"
                 :rules="[telefono()]"
@@ -319,7 +346,7 @@ async function guardar() {
                 map-options
                 outlined
                 clearable
-                label="Tipologia"
+                label="Tipología"
                 hint="Si no se conoce, se asigna Persona natural"
               />
             </div>
@@ -345,28 +372,42 @@ async function guardar() {
               <q-input
                 v-model="formulario.direccion"
                 outlined
-                label="Direccion"
+                label="Dirección"
                 :maxlength="LONGITUDES.cliente.direccion"
-                :rules="[maximo(LONGITUDES.cliente.direccion, 'La direccion')]"
+                :rules="[maximo(LONGITUDES.cliente.direccion, 'La dirección')]"
               />
             </div>
             <div class="col-12 col-md-6">
-              <q-input
-                v-model="formulario.ciudad"
-                outlined
-                label="Ciudad"
-                :maxlength="LONGITUDES.cliente.ciudad"
-                :rules="[maximo(LONGITUDES.cliente.ciudad, 'La ciudad')]"
-              />
-            </div>
-            <div class="col-12 col-md-6">
-              <q-input
-                v-model="formulario.departamento"
+              <q-select
+                v-model="formulario.departamento_codigo"
+                :options="catalogos.departamentos"
+                option-label="nombre"
+                option-value="codigo"
+                emit-value
+                map-options
                 outlined
                 label="Departamento"
-                :maxlength="LONGITUDES.cliente.departamento"
-                :rules="[maximo(LONGITUDES.cliente.departamento, 'El departamento')]"
-              />
+                @update:model-value="onDepartamentoSeleccionado"
+              >
+                <template #prepend>
+                  <q-icon name="map" />
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12 col-md-6">
+              <q-select
+                v-model="formulario.municipio_codigo"
+                :options="municipiosSeleccionados"
+                option-label="nombre"
+                option-value="codigo"
+                outlined
+                label="Municipio"
+                :disable="!formulario.departamento_codigo"
+              >
+                <template #prepend>
+                  <q-icon name="location_city" />
+                </template>
+              </q-select>
             </div>
             <div class="col-12 col-md-6">
               <q-input

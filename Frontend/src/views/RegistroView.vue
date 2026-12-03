@@ -49,6 +49,9 @@ const formulario = ref({
   departamento: "",
   cargo: "",
   persona_contacto: "",
+  // Campos DIVIPOLA (códigos DANE)
+  departamento_codigo: "",
+  municipio_codigo: "",
   acepta_tratamiento_datos: false,
 });
 
@@ -58,10 +61,23 @@ const formularioRef = ref(null);
 onMounted(async () => {
   try {
     await catalogos.cargarTipologias();
+    await catalogos.cargarDepartamentos();
   } catch (error) {
     notificarError(error);
   }
 });
+
+const municipiosSeleccionados = ref([]);
+
+async function onDepartamentoSeleccionado(codigo) {
+  // Al cambiar de departamento se limpia el municipio elegido
+  formulario.value.municipio_codigo = "";
+  if (!codigo) {
+    municipiosSeleccionados.value = [];
+    return;
+  }
+  municipiosSeleccionados.value = (await catalogos.cargarMunicipios(codigo)) || [];
+}
 
 async function crearCuenta() {
   if (!formulario.value.acepta_tratamiento_datos) {
@@ -72,8 +88,23 @@ async function crearCuenta() {
   cargando.value = true;
   try {
     const { confirmacion, ...resto } = formulario.value;
+
+    // Construir payload con DIVIPOLA o fallback legacy
     const datos = normalizarCampos(resto, CAMPOS_TEXTO.registro);
     datos.correo = normalizarCorreo(datos.correo);
+
+    // Enviar códigos DANE y/o datos legacy (ciudad/departamento)
+    if (formulario.value.departamento_codigo) {
+      datos.departamento_codigo = String(formulario.value.departamento_codigo).padStart(2, "0");
+    }
+    if (formulario.value.municipio_codigo) {
+      datos.municipio_codigo = String(formulario.value.municipio_codigo).padStart(5, "0");
+    }
+    // Legacy: enviar ciudad/departamento como fallback para compatibilidad
+    if (formulario.value.departamento) {
+      datos.departamento = formulario.value.departamento;
+    }
+
     const respuesta = await registrar(datos);
 
     auth.guardarSesion(respuesta.datos);
@@ -94,7 +125,7 @@ async function crearCuenta() {
         <MarcaLogo variante="icono" :alto="40" />
         <div class="marca-encabezado__texto">
           <div class="marca-encabezado__nombre">LABFICAT</div>
-          <div class="marca-encabezado__detalle">Gestion de laboratorio</div>
+            <div class="marca-encabezado__detalle">Gestión de laboratorio</div>
         </div>
       </div>
 
@@ -103,7 +134,7 @@ async function crearCuenta() {
         <div>
           <h1 class="auth-titulo">Crear cuenta de cliente</h1>
           <p class="texto-suave q-mb-none">
-            Registra tus datos para solicitar analisis al laboratorio.
+            Registra tus datos para solicitar análisis al laboratorio.
           </p>
         </div>
       </div>
@@ -149,7 +180,7 @@ async function crearCuenta() {
               <q-input
                 v-model="formulario.numero_documento"
                 outlined
-                label="Numero de documento *"
+                label="Número de documento *"
                 :maxlength="LONGITUDES.usuario.documentoMax"
                 :rules="[requerido('El documento'), documento()]"
                 lazy-rules
@@ -159,7 +190,7 @@ async function crearCuenta() {
               <q-input
                 v-model="formulario.telefono"
                 outlined
-                label="Telefono"
+                label="Teléfono"
                 mask="##########"
                 hint="10 digitos"
                 :rules="[telefono()]"
@@ -183,16 +214,16 @@ async function crearCuenta() {
                 v-model="formulario.tipologia"
                 :options="catalogos.tipologiasActivas"
                 outlined
-                label="Tipologia *"
+                label="Tipología *"
                 option-value="_id"
                 option-label="nombre"
                 emit-value
                 map-options
-                :rules="[seleccionRequerida('la tipologia')]"
+                :rules="[seleccionRequerida('la tipología')]"
                 lazy-rules
               >
                 <template #hint>
-                  Las tipologias internas liquidan al 0 %.
+                  Las tipologías internas liquidan al 0 %.
                 </template>
               </q-select>
             </div>
@@ -218,28 +249,44 @@ async function crearCuenta() {
               <q-input
                 v-model="formulario.direccion"
                 outlined
-                label="Direccion"
+                label="Dirección"
                 :maxlength="LONGITUDES.cliente.direccion"
-                :rules="[maximo(LONGITUDES.cliente.direccion, 'La direccion')]"
+                :rules="[maximo(LONGITUDES.cliente.direccion, 'La dirección')]"
               />
             </div>
             <div class="col-12 col-md-6">
-              <q-input
-                v-model="formulario.ciudad"
-                outlined
-                label="Ciudad"
-                :maxlength="LONGITUDES.cliente.ciudad"
-                :rules="[maximo(LONGITUDES.cliente.ciudad, 'La ciudad')]"
-              />
-            </div>
-            <div class="col-12 col-md-6">
-              <q-input
-                v-model="formulario.departamento"
+              <q-select
+                v-model="formulario.departamento_codigo"
+                :options="catalogos.departamentos"
+                option-label="nombre"
+                option-value="codigo"
+                emit-value
+                map-options
                 outlined
                 label="Departamento"
-                :maxlength="LONGITUDES.cliente.departamento"
-                :rules="[maximo(LONGITUDES.cliente.departamento, 'El departamento')]"
-              />
+                :rules="[seleccionRequerida('el departamento')]"
+                @update:model-value="onDepartamentoSeleccionado"
+              >
+                <template #prepend>
+                  <q-icon name="map" />
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12 col-md-6">
+              <q-select
+                v-model="formulario.municipio_codigo"
+                :options="municipiosSeleccionados"
+                option-label="nombre"
+                option-value="codigo"
+                outlined
+                label="Municipio"
+                :rules="[seleccionRequerida('el municipio')]"
+                :disable="!formulario.departamento_codigo"
+              >
+                <template #prepend>
+                  <q-icon name="location_city" />
+                </template>
+              </q-select>
             </div>
             <div class="col-12 col-md-6">
               <q-input
@@ -269,9 +316,9 @@ async function crearCuenta() {
                 v-model="formulario.contrasena"
                 outlined
                 type="password"
-                label="Contrasena *"
+                label="Contraseña *"
                 autocomplete="new-password"
-                :rules="[requerido('La contrasena'), minimo(LIMITES.contrasenaMinima, 'La contrasena')]"
+                :rules="[requerido('La contraseña'), minimo(LIMITES.contrasenaMinima, 'La contraseña')]"
                 lazy-rules
               />
             </div>
@@ -280,9 +327,9 @@ async function crearCuenta() {
                 v-model="formulario.confirmacion"
                 outlined
                 type="password"
-                label="Confirmar contrasena *"
+                label="Confirmar contraseña *"
                 autocomplete="new-password"
-                :rules="[requerido('La confirmacion'), igualA(() => formulario.contrasena)]"
+                :rules="[requerido('La confirmación'), igualA(() => formulario.contrasena)]"
                 lazy-rules
               />
             </div>
