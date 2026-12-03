@@ -18,6 +18,7 @@ import {
   ESTADO_ORDEN,
   ESTADO_RECEPCION_MUESTRA,
   ESTADO_SOLICITUD,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import Informe from '../models/calidad/Informe.js';
 import Encuesta from '../models/calidad/Encuesta.js';
@@ -34,6 +35,7 @@ import {
   descargarArchivo,
   eliminarArchivo,
 } from './storage.service.js';
+import { notificarClienteSolicitud } from './notificacion.service.js';
 
 const POPULATE_INFORME = [
   { path: 'muestra', select: 'codigo_muestra estado_recepcion solicitud' },
@@ -216,8 +218,9 @@ async function generarInforme({ muestraId, usuarioId }) {
     metadata: { muestra: muestra.codigo_muestra },
   });
 
+  let informe;
   try {
-    return await conTransaccion(async (session) => {
+    informe = await conTransaccion(async (session) => {
       const previoTx = await Informe.findOne({ muestra: muestra._id }).session(session);
       if (previoTx) throw ApiError.conflict('La muestra ya tiene informe');
 
@@ -271,6 +274,19 @@ async function generarInforme({ muestraId, usuarioId }) {
     await eliminarArchivo(key).catch(() => {});
     throw error;
   }
+
+  try {
+    await notificarClienteSolicitud(solicitud._id, {
+      tipo: TIPO_NOTIFICACION.INFORME,
+      titulo: 'Informe de resultados disponible',
+      mensaje: `El informe de la muestra ${muestra.codigo_muestra} esta listo. Responda la encuesta para descargarlo.`,
+      referencia: { modelo: 'Informe', id: informe._id },
+    });
+  } catch (error) {
+    console.error('[informe] No se pudo notificar:', error.message);
+  }
+
+  return informe;
 }
 
 /**

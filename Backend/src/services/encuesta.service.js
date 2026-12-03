@@ -9,10 +9,11 @@
  */
 import ApiError from '../utils/ApiError.js';
 import { paginacion } from '../utils/paginacion.js';
-import { ESTADO_SOLICITUD } from '../config/constants.js';
+import { ESTADO_SOLICITUD, TIPO_NOTIFICACION } from '../config/constants.js';
 import { parseBoolean } from '../utils/booleanos.js';
 import Encuesta from '../models/calidad/Encuesta.js';
 import Solicitud from '../models/servicios/Solicitud.js';
+import { notificarCoordinadores } from './notificacion.service.js';
 
 const POPULATE_ENCUESTA = [{ path: 'solicitud', select: 'codigo_solicitud estado cliente' }];
 
@@ -80,6 +81,17 @@ async function responderEncuesta({ solicitudId, datos = {} }) {
       comentarios,
     },
   ]);
+
+  try {
+    await notificarCoordinadores({
+      tipo: TIPO_NOTIFICACION.ENCUESTA,
+      titulo: 'Encuesta respondida',
+      mensaje: `El cliente respondio la encuesta de la solicitud ${solicitud.codigo_solicitud}.`,
+      referencia: { modelo: 'Encuesta', id: encuesta._id },
+    });
+  } catch (error) {
+    console.error('[encuesta] No se pudo notificar:', error.message);
+  }
 
   return encuesta;
 }

@@ -7,14 +7,17 @@ import nodemailer from 'nodemailer';
 import env from './env.js';
 import ApiError from '../utils/ApiError.js';
 
-const transporter = nodemailer.createTransport({
-  host: env.mail.host,
-  port: env.mail.port,
-  secure: env.mail.secure,
-  auth: env.mail.user
-    ? { user: env.mail.user, pass: env.mail.pass }
-    : undefined,
-});
+const transporter =
+  env.mail.transport === 'json'
+    ? nodemailer.createTransport({ jsonTransport: true })
+    : nodemailer.createTransport({
+        host: env.mail.host,
+        port: env.mail.port,
+        secure: env.mail.secure,
+        auth: env.mail.user
+          ? { user: env.mail.user, pass: env.mail.pass }
+          : undefined,
+      });
 
 /**
  * @param {Object} opciones

@@ -8,14 +8,27 @@
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';
 import { permitir } from '../middlewares/role.middleware.js';
+import validar from '../middlewares/validate.middleware.js';
 import { recuperacionLimiter } from '../middlewares/security.middleware.js';
+import authValidator from '../validators/auth.validator.js';
 import ctrl from '../controllers/auditoria.controller.js';
 
 const router = Router();
 
 // Publicas (RF-27): el usuario que olvido la contrasena no puede autenticarse.
-router.post('/recuperacion/solicitar', recuperacionLimiter, ctrl.solicitarRecuperacion);
-router.post('/recuperacion/consumir', recuperacionLimiter, ctrl.consumirRecuperacion);
+// Alias legado de /auth/recuperacion/*; se conserva por compatibilidad.
+router.post(
+  '/recuperacion/solicitar',
+  recuperacionLimiter,
+  validar(authValidator.solicitarRecuperacion),
+  ctrl.solicitarRecuperacion
+);
+router.post(
+  '/recuperacion/consumir',
+  recuperacionLimiter,
+  validar(authValidator.consumirRecuperacion),
+  ctrl.consumirRecuperacion
+);
 
 // Bitacora (RNF-03): solo coordinador.
 router.get('/', autenticar, permitir('coordinador'), ctrl.listar);

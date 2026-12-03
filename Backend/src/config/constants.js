@@ -7,6 +7,7 @@ const ROLES = {
   CLIENTE: 'cliente',
   ANALISTA: 'analista',
   COORDINADOR: 'coordinador',
+  ADMINISTRADOR: 'administrador',
 };
 
 // Lista de roles validos (se usa como enum de Mongoose).
@@ -42,6 +43,8 @@ const MODULOS = {
   TRAZABILIDAD: 'trazabilidad',
   CATALOGO: 'catalogo',
   PARAMETRIZACION: 'parametrizacion',
+  USUARIOS: 'usuarios',
+  ROLES: 'roles',
 };
 
 // Catalogo de codigos de permiso validos. Evita typos al construir un rol.
@@ -75,6 +78,10 @@ const PERMISOS = {
   GESTIONAR_RECLAMACIONES: 'gestionar_reclamaciones',
   GENERAR_REPORTES: 'generar_reportes',
   PARAMETRIZAR_SISTEMA: 'parametrizar_sistema',
+  // Administrador
+  GESTIONAR_USUARIOS: 'gestionar_usuarios',
+  ASIGNAR_ROLES: 'asignar_roles',
+  VER_AUDITORIA: 'ver_auditoria',
 };
 
 // Claves de la coleccion ConfiguracionSistema (parametrizacion, RF-24).
@@ -91,6 +98,19 @@ const CONFIGURACION_CLAVES = {
 const SEGURIDAD = {
   MAX_INTENTOS_FALLIDOS: 5,
 };
+
+// Tipos de notificacion en la campana web y en los correos.
+const TIPO_NOTIFICACION = {
+  CUPON: 'CUPON',
+  PAGO: 'PAGO',
+  SOLICITUD: 'SOLICITUD',
+  INFORME: 'INFORME',
+  ENCUESTA: 'ENCUESTA',
+  RECLAMACION: 'RECLAMACION',
+  SISTEMA: 'SISTEMA',
+};
+
+const TIPO_NOTIFICACION_LISTA = Object.values(TIPO_NOTIFICACION);
 
 const TIPO_CLIENTE = {
   INTERNO: 'INTERNO',
@@ -215,6 +235,8 @@ export {
   PERMISOS,
   CONFIGURACION_CLAVES,
   SEGURIDAD,
+  TIPO_NOTIFICACION,
+  TIPO_NOTIFICACION_LISTA,
   TIPO_CLIENTE,
   TIPOLOGIA_CODIGO,
   TIPOLOGIA_NINGUNA_NOMBRE,

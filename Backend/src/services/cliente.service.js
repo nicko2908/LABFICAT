@@ -11,6 +11,7 @@ import { TIPO_CLIENTE, ROLES } from '../config/constants.js';
 import { parseBoolean } from '../utils/booleanos.js';
 import { crearRegexBusqueda } from '../utils/regex.js';
 import { resolverTipologia, tipoClienteDeTipologia } from '../utils/tipologias.js';
+import { resolverUbicacion, tieneCodigosUbicacion } from '../utils/ubicacion.js';
 import { paginacion } from '../utils/paginacion.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
 import ApiError from '../utils/ApiError.js';
@@ -101,6 +102,8 @@ async function crear(datos = {}) {
     direccion,
     ciudad,
     departamento,
+    departamento_codigo,
+    municipio_codigo,
     cargo,
     persona_contacto,
   } = datos;
@@ -108,6 +111,11 @@ async function crear(datos = {}) {
   if (!nombres || !apellidos || !tipo_documento || !numero_documento || !correo) {
     throw ApiError.badRequest('nombres, apellidos, tipo_documento, numero_documento y correo son obligatorios');
   }
+
+  const ubicacion = await resolverUbicacion({
+    departamentoCodigo: departamento_codigo,
+    municipioCodigo: municipio_codigo,
+  });
 
   const correoNorm = String(correo).toLowerCase().trim();
   const duplicado = await Usuario.findOne({
@@ -144,8 +152,10 @@ async function crear(datos = {}) {
       razon_social: razon_social || null,
       nit: nit || null,
       direccion: direccion || null,
-      ciudad: ciudad || null,
-      departamento: departamento || null,
+      ciudad: ubicacion.municipio || ciudad || null,
+      departamento: ubicacion.departamento || departamento || null,
+      departamento_codigo: ubicacion.departamento_codigo,
+      municipio_codigo: ubicacion.municipio_codigo,
       cargo: cargo || null,
       persona_contacto: persona_contacto || null,
       acepta_tratamiento_datos: false,
@@ -178,6 +188,8 @@ async function actualizar(id, body = {}) {
     'direccion',
     'ciudad',
     'departamento',
+    'departamento_codigo',
+    'municipio_codigo',
     'cargo',
     'persona_contacto',
   ];
@@ -187,6 +199,17 @@ async function actualizar(id, body = {}) {
   }
   if (Object.keys(cambios).length === 0) {
     throw ApiError.badRequest('No hay campos validos para actualizar');
+  }
+
+  if (tieneCodigosUbicacion(body)) {
+    const ubicacion = await resolverUbicacion({
+      departamentoCodigo: body.departamento_codigo,
+      municipioCodigo: body.municipio_codigo,
+    });
+    cambios.departamento_codigo = ubicacion.departamento_codigo;
+    cambios.municipio_codigo = ubicacion.municipio_codigo;
+    if (ubicacion.departamento) cambios.departamento = ubicacion.departamento;
+    if (ubicacion.municipio) cambios.ciudad = ubicacion.municipio;
   }
 
   if (cambios.tipologia !== undefined) {

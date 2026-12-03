@@ -529,7 +529,6 @@ test('20 codigos de muestra concurrentes son unicos', async () => {
 
 test('20 solicitudes concurrentes no duplican codigos', async () => {
   const tipologia = await crearTipologia({ nombre: 'Empresas', codigo: 'EMPRESAS' });
-  const { usuario, cliente } = await crearCliente({ tipologia });
   const parametro = await Parametro.create({ nombre: 'Resultado concurrencia', unidad_medida: 'unidades' });
   const analisis = await crearAnalisis({ nombre: 'Humedad', codigo: 41, parametro });
 
@@ -538,8 +537,16 @@ test('20 solicitudes concurrentes no duplican codigos', async () => {
     valor: 0,
   });
 
-  const solicitudes = await Promise.all(
+  // Una solicitud activa por cliente: se usan 20 clientes distintos para
+  // seguir probando la atomicidad del consecutivo.
+  const clientes = await Promise.all(
     Array.from({ length: 20 }, () =>
+      crearCliente({ tipologia, extra: { nit: null } })
+    )
+  );
+
+  const solicitudes = await Promise.all(
+    clientes.map(({ usuario, cliente }) =>
       crearSolicitud({
         clienteId: cliente._id,
         analisis: [analisis._id],

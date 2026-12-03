@@ -88,6 +88,9 @@ const openapi = {
   servers: [{ url: '/', description: 'Servidor actual' }],
   tags: [
     { name: 'Auth' },
+    { name: 'Usuarios' },
+    { name: 'Notificaciones' },
+    { name: 'Inicio' },
     { name: 'Catalogos' },
     { name: 'Clientes' },
     { name: 'Solicitudes' },
@@ -159,6 +162,23 @@ const openapi = {
           telefono: { type: 'string', nullable: true },
           razon_social: { type: 'string', nullable: true },
           nit: { type: 'string', nullable: true },
+          direccion: { type: 'string', nullable: true },
+          departamento_codigo: {
+            type: 'string',
+            pattern: '^\\d{2}$',
+            nullable: true,
+            description: 'Codigo DANE del departamento (string para conservar ceros).',
+          },
+          municipio_codigo: {
+            type: 'string',
+            pattern: '^\\d{5}$',
+            nullable: true,
+            description: 'Codigo DANE del municipio; debe pertenecer al departamento.',
+          },
+          ciudad: { type: 'string', nullable: true, description: 'Snapshot del municipio.' },
+          departamento: { type: 'string', nullable: true, description: 'Snapshot del departamento.' },
+          cargo: { type: 'string', nullable: true },
+          persona_contacto: { type: 'string', nullable: true },
           acepta_tratamiento_datos: { type: 'boolean', example: true },
         },
       },
@@ -190,6 +210,80 @@ const openapi = {
             items: { type: 'string', format: 'binary' },
             maxItems: 5,
           },
+        },
+      },
+      RecuperacionSolicitarRequest: {
+        type: 'object',
+        required: ['correo'],
+        properties: {
+          correo: { type: 'string', format: 'email' },
+        },
+      },
+      RecuperacionConsumirRequest: {
+        type: 'object',
+        required: ['nueva'],
+        properties: {
+          codigo: {
+            type: 'string',
+            pattern: '^\\d{6,8}$',
+            description: 'Codigo numerico enviado al correo.',
+          },
+          token: {
+            type: 'string',
+            description: 'Campo legado. Se acepta para compatibilidad con el frontend actual.',
+          },
+          correo: {
+            type: 'string',
+            format: 'email',
+            description: 'Opcional. Si se envia, cuenta los intentos fallidos por usuario.',
+          },
+          nueva: { type: 'string', minLength: 8 },
+        },
+      },
+      UsuarioRequest: {
+        type: 'object',
+        required: [
+          'nombres',
+          'apellidos',
+          'tipo_documento',
+          'numero_documento',
+          'correo',
+          'rol',
+        ],
+        properties: {
+          nombres: { type: 'string' },
+          apellidos: { type: 'string' },
+          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI', 'RC'] },
+          numero_documento: { type: 'string' },
+          correo: { type: 'string', format: 'email' },
+          rol: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] },
+          contrasena: {
+            type: 'string',
+            minLength: 8,
+            description: 'Opcional. Si se omite, el API genera una contrasena temporal.',
+          },
+        },
+      },
+      UsuarioUpdateRequest: {
+        type: 'object',
+        properties: {
+          nombres: { type: 'string' },
+          apellidos: { type: 'string' },
+          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI', 'RC'] },
+          numero_documento: { type: 'string' },
+          correo: { type: 'string', format: 'email' },
+        },
+      },
+      EstadoUsuarioRequest: {
+        type: 'object',
+        required: ['activo'],
+        properties: { activo: { type: 'boolean' } },
+      },
+      RolUsuarioRequest: {
+        type: 'object',
+        required: ['rol'],
+        properties: {
+          rol: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] },
         },
       },
     },
@@ -237,6 +331,106 @@ const openapi = {
         }),
       }),
     },
+    '/api/v1/auth/recuperacion/solicitar': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Solicitar codigo de recuperacion (6 digitos)',
+        security: [],
+        requestBody: jsonBody({
+          $ref: '#/components/schemas/RecuperacionSolicitarRequest',
+        }),
+        responses: { 202: ok('Respuesta generica'), ...errores },
+      },
+    },
+    '/api/v1/auth/recuperacion/consumir': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Restablecer contrasena con codigo de recuperacion',
+        security: [],
+        requestBody: jsonBody({
+          $ref: '#/components/schemas/RecuperacionConsumirRequest',
+        }),
+        responses: { 200: ok('Contrasena restablecida'), ...errores },
+      },
+    },
+    '/api/v1/usuarios': {
+      get: op('Usuarios', 'Listar personal (solo administrador)', {
+        parameters: [
+          { name: 'rol', in: 'query', schema: { type: 'string', enum: ['administrador', 'coordinador', 'analista'] } },
+          { name: 'activo', in: 'query', schema: { type: 'boolean' } },
+          { name: 'search', in: 'query', schema: { type: 'string' } },
+        ],
+      }),
+      post: op('Usuarios', 'Crear administrador, coordinador o analista', {
+        requestBody: jsonBody({ $ref: '#/components/schemas/UsuarioRequest' }),
+        responses: { ...created(), ...errores },
+      }),
+    },
+    '/api/v1/usuarios/{id}': {
+      get: op('Usuarios', 'Detalle de un usuario del personal', {
+        parameters: [idParam('id')],
+      }),
+      patch: op('Usuarios', 'Actualizar datos de un usuario del personal', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/UsuarioUpdateRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/estado': {
+      patch: op('Usuarios', 'Activar o desactivar un usuario', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/EstadoUsuarioRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/rol': {
+      patch: op('Usuarios', 'Cambiar el rol de un usuario', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({ $ref: '#/components/schemas/RolUsuarioRequest' }),
+      }),
+    },
+    '/api/v1/usuarios/{id}/contrasena': {
+      patch: op('Usuarios', 'Asignar contrasena temporal', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({
+          type: 'object',
+          properties: {
+            contrasena: {
+              type: 'string',
+              minLength: 8,
+              description: 'Opcional. Si se omite, se genera una temporal.',
+            },
+          },
+        }),
+      }),
+    },
+    '/api/v1/notificaciones': {
+      get: op('Notificaciones', 'Listar notificaciones del usuario', {
+        parameters: [
+          { name: 'leida', in: 'query', schema: { type: 'boolean' } },
+          {
+            name: 'tipo',
+            in: 'query',
+            schema: {
+              type: 'string',
+              enum: ['CUPON', 'PAGO', 'SOLICITUD', 'INFORME', 'ENCUESTA', 'RECLAMACION', 'SISTEMA'],
+            },
+          },
+        ],
+      }),
+    },
+    '/api/v1/notificaciones/resumen': {
+      get: op('Notificaciones', 'No leidas y ultimas cinco'),
+    },
+    '/api/v1/notificaciones/leer-todas': {
+      patch: op('Notificaciones', 'Marcar todas como leidas'),
+    },
+    '/api/v1/notificaciones/{id}/leida': {
+      patch: op('Notificaciones', 'Marcar una notificacion como leida', {
+        parameters: [idParam('id')],
+      }),
+    },
+    '/api/v1/inicio': {
+      get: op('Inicio', 'Resumen del inicio: solicitud activa, pasos y notificaciones'),
+    },
 
     '/api/v1/catalogos/tipologias': {
       get: {
@@ -247,6 +441,23 @@ const openapi = {
           { name: 'soloActivas', in: 'query', schema: { type: 'boolean' } },
         ],
         responses: { 200: ok(), ...errores },
+      },
+    },
+    '/api/v1/catalogos/departamentos': {
+      get: {
+        tags: ['Catalogos'],
+        summary: 'Listar departamentos de Colombia (DIVIPOLA)',
+        security: [],
+        responses: { 200: ok('Departamentos con codigo y nombre'), ...errores },
+      },
+    },
+    '/api/v1/catalogos/departamentos/{codigo}/municipios': {
+      get: {
+        tags: ['Catalogos'],
+        summary: 'Listar municipios de un departamento',
+        security: [],
+        parameters: [idParam('codigo', 'Codigo DANE de 2 digitos')],
+        responses: { 200: ok('Municipios con codigo y nombre'), ...errores },
       },
     },
     '/api/v1/catalogos/tipos-muestra': {
@@ -310,6 +521,11 @@ const openapi = {
         parameters: [idParam('id')],
       }),
     },
+    '/api/v1/solicitudes/{id}/resumen': {
+      get: op('Solicitudes', 'Resumen consolidado: estado, pasos, historial y documentos', {
+        parameters: [idParam('id')],
+      }),
+    },
     '/api/v1/solicitudes/{id}/estado': {
       patch: op('Solicitudes', 'Cambiar estado', {
         parameters: [idParam('id')],
@@ -318,6 +534,18 @@ const openapi = {
           properties: {
             estado: { type: 'string' },
             observacion: { type: 'string', nullable: true },
+          },
+        }),
+      }),
+    },
+    '/api/v1/solicitudes/{id}/desistir': {
+      patch: op('Solicitudes', 'El cliente desiste de su solicitud', {
+        parameters: [idParam('id')],
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['motivo'],
+          properties: {
+            motivo: { type: 'string', maxLength: 500 },
           },
         }),
       }),
@@ -428,7 +656,43 @@ const openapi = {
     '/api/v1/muestras': {
       get: op('Muestras', 'Listar muestras'),
       post: op('Muestras', 'Registrar muestra', {
-        requestBody: jsonBody({ type: 'object' }),
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['solicitud', 'tipo_muestra', 'fecha_recepcion', 'estado_recepcion'],
+          properties: {
+            solicitud: { type: 'string' },
+            tipo_muestra: { type: 'string' },
+            fecha_recepcion: { type: 'string', format: 'date-time' },
+            estado_recepcion: { type: 'string', enum: ['ACEPTADA', 'RECHAZADA'] },
+            matriz: { type: 'string', nullable: true },
+            departamento_codigo: {
+              type: 'string',
+              pattern: '^\\d{2}$',
+              nullable: true,
+              description: 'Codigo DANE del departamento donde se recolecto la muestra.',
+            },
+            municipio_codigo: {
+              type: 'string',
+              pattern: '^\\d{5}$',
+              nullable: true,
+              description: 'Codigo DANE del municipio de recoleccion.',
+            },
+            municipio_recoleccion: {
+              type: 'string',
+              nullable: true,
+              description: 'Snapshot del municipio; se deriva del codigo si se envia.',
+            },
+            direccion_toma: { type: 'string', nullable: true },
+            lugar_toma: { type: 'string', nullable: true },
+            recolectada_por: { type: 'string', nullable: true },
+            procedimiento_muestreo: { type: 'string', nullable: true },
+            fecha_hora_recoleccion: { type: 'string', format: 'date-time', nullable: true },
+            observaciones_predefinidas: {
+              type: 'array',
+              items: { type: 'integer', minimum: 1, maximum: 7 },
+            },
+          },
+        }),
         responses: { ...created(), ...errores },
       }),
     },
@@ -608,29 +872,22 @@ const openapi = {
     },
     '/api/v1/auditoria/recuperacion/solicitar': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Solicitar recuperacion de contrasena',
+        tags: ['Auth'],
+        summary: 'Alias legado: solicitar codigo de recuperacion',
         security: [],
         requestBody: jsonBody({
-          type: 'object',
-          required: ['correo'],
-          properties: { correo: { type: 'string', format: 'email' } },
+          $ref: '#/components/schemas/RecuperacionSolicitarRequest',
         }),
         responses: { 202: ok('Respuesta generica'), ...errores },
       },
     },
     '/api/v1/auditoria/recuperacion/consumir': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Consumir token de recuperacion',
+        tags: ['Auth'],
+        summary: 'Alias legado: consumir codigo de recuperacion',
         security: [],
         requestBody: jsonBody({
-          type: 'object',
-          required: ['token', 'nueva'],
-          properties: {
-            token: { type: 'string' },
-            nueva: { type: 'string', minLength: 8 },
-          },
+          $ref: '#/components/schemas/RecuperacionConsumirRequest',
         }),
         responses: { 200: ok('Contrasena restablecida'), ...errores },
       },

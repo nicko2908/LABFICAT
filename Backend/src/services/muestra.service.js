@@ -22,6 +22,7 @@ import {
   ESTADO_SOLICITUD,
   OBSERVACIONES_RECEPCION,
   TIPO_CLIENTE,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import Muestra from '../models/laboratorio/Muestra.js';
 import Rotulo from '../models/laboratorio/Rotulo.js';
@@ -32,6 +33,8 @@ import Solicitud from '../models/servicios/Solicitud.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
 import Cliente from '../models/clientes/Cliente.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import { resolverUbicacion, tieneCodigosUbicacion } from '../utils/ubicacion.js';
+import { notificarClienteSolicitud } from './notificacion.service.js';
 
 const POPULATE_MUESTRA = [
   { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
@@ -112,6 +115,8 @@ function itemsDeCotizacion(cotizacion) {
  *   observaciones?: string|null,
  *   motivoRechazo?: string|null,
  *   matriz?: string|null,
+ *   departamentoCodigo?: string|null,
+ *   municipioCodigo?: string|null,
  *   municipioRecoleccion?: string|null,
  *   direccionToma?: string|null,
  *   lugarToma?: string|null,
@@ -138,6 +143,8 @@ async function crearMuestra({
   observaciones = null,
   motivoRechazo = null,
   matriz = null,
+  departamentoCodigo = null,
+  municipioCodigo = null,
   municipioRecoleccion = null,
   direccionToma = null,
   lugarToma = null,
@@ -181,7 +188,13 @@ async function crearMuestra({
     );
   }
 
-  return conTransaccion(async (session) => {
+  const creada = await conTransaccion(async (session) => {
+    const ubicacion = await resolverUbicacion({
+      departamentoCodigo,
+      municipioCodigo,
+      session,
+    });
+
     const solicitud = await Solicitud.findById(solicitudId).session(session);
     if (!solicitud) {
       throw ApiError.badRequest('La solicitud indicada no existe');
@@ -312,7 +325,10 @@ async function crearMuestra({
           tipo_muestra: tipoMuestra._id,
           usuario: usuarioId,
           matriz,
-          municipio_recoleccion: municipioRecoleccion,
+          departamento_recoleccion: ubicacion.departamento || null,
+          municipio_recoleccion: ubicacion.municipio || municipioRecoleccion || null,
+          departamento_codigo: ubicacion.departamento_codigo,
+          municipio_codigo: ubicacion.municipio_codigo,
           direccion_toma: direccionToma,
           lugar_toma: lugarToma,
           recolectada_por: recolectadaPor,
@@ -360,6 +376,19 @@ async function crearMuestra({
 
     return muestra;
   });
+
+  try {
+    await notificarClienteSolicitud(creada.solicitud, {
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: 'Muestra recibida',
+      mensaje: `La muestra ${creada.codigo_muestra} fue recibida y paso a analisis.`,
+      referencia: { modelo: 'Muestra', id: creada._id },
+    });
+  } catch (error) {
+    console.error('[muestra] No se pudo notificar:', error.message);
+  }
+
+  return creada;
 }
 
 /** Popula la muestra con sus referencias. */
@@ -462,6 +491,8 @@ async function actualizar(id, body = {}) {
     'fecha_recepcion',
     'unidad_medida',
     'matriz',
+    'departamento_codigo',
+    'municipio_codigo',
     'municipio_recoleccion',
     'direccion_toma',
     'lugar_toma',
@@ -477,6 +508,17 @@ async function actualizar(id, body = {}) {
   }
   if (Object.keys(cambios).length === 0) {
     throw ApiError.badRequest('No hay campos validos para actualizar');
+  }
+
+  if (tieneCodigosUbicacion(body)) {
+    const ubicacion = await resolverUbicacion({
+      departamentoCodigo: body.departamento_codigo,
+      municipioCodigo: body.municipio_codigo,
+    });
+    cambios.departamento_codigo = ubicacion.departamento_codigo;
+    cambios.municipio_codigo = ubicacion.municipio_codigo;
+    if (ubicacion.departamento) cambios.departamento_recoleccion = ubicacion.departamento;
+    if (ubicacion.municipio) cambios.municipio_recoleccion = ubicacion.municipio;
   }
 
   const doc = await Muestra.findByIdAndUpdate(id, cambios, {

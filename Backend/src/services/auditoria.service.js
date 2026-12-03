@@ -16,8 +16,35 @@ import { enviarCorreoRecuperacion } from './notificacion/recuperacion.notificaci
 
 const POPULATE_AUDITORIA = [{ path: 'usuario', select: 'nombres apellidos correo rol' }];
 
-function hashToken(token) {
+/**
+ * Hash de un codigo de recuperacion.
+ *
+ * El codigo es corto (6 digitos), asi que no se guarda con SHA-256 pelado:
+ * se usa HMAC-SHA256 con un secreto del servidor. Se conserva ademas el hash
+ * legado (SHA-256) para validar tokens creados antes de este cambio.
+ */
+function hashCodigoRecuperacion(codigo) {
+  return crypto
+    .createHmac('sha256', env.recoveryCodeSecret)
+    .update(String(codigo))
+    .digest('hex');
+}
+
+function hashLegado(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+function coincideHash(registro, codigo) {
+  const esperado = String(registro.token_hash);
+  return (
+    esperado === hashCodigoRecuperacion(codigo) ||
+    esperado === hashLegado(codigo)
+  );
+}
+
+/** Genera un codigo numerico de 6 digitos (000000-999999). */
+function generarCodigoRecuperacion() {
+  return String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
 }
 
 /** GET /auditoria — lista paginada de solo lectura. */
@@ -67,28 +94,55 @@ async function registrar(body = {}, ipPorDefecto = null) {
 
 /**
  * POST /auditoria/recuperacion/solicitar — RF-27.
- * Siempre devuelve null: no revela si el correo existe ni expone el token.
+ * Siempre devuelve null: no revela si el correo existe ni expone el codigo.
+ *
+ * Genera un codigo numerico de 6 digitos, invalida los codigos anteriores del
+ * usuario y evita reenvios consecutivos dentro de la ventana configurada.
  */
 async function solicitarRecuperacion(correo) {
   if (!correo) throw ApiError.badRequest('correo es obligatorio');
 
-  const usuario = await Usuario.findOne({ correo: String(correo).toLowerCase().trim() });
+  const usuario = await Usuario.findOne({
+    correo: String(correo).toLowerCase().trim(),
+  });
   if (!usuario) return null;
 
-  const plano = crypto.randomBytes(32).toString('hex');
+  const reenvioSegundos = env.negocio.codigoRecuperacionReenvioSegundos || 60;
+  const ultimo = await TokenRecuperacion.findOne({ usuario: usuario._id }).sort({
+    createdAt: -1,
+  });
+
+  if (
+    ultimo &&
+    !ultimo.usado &&
+    Date.now() - ultimo.createdAt.getTime() < reenvioSegundos * 1000
+  ) {
+    // Ya se envio un codigo hace muy poco. Se responde igual (202) para no
+    // revelar el estado de la cuenta.
+    return null;
+  }
+
+  const codigo = generarCodigoRecuperacion();
   const minutos = env.negocio.tokenRecuperacionMinutos || 30;
+
+  // Solo el ultimo codigo puede usarse.
+  await TokenRecuperacion.updateMany(
+    { usuario: usuario._id, usado: false },
+    { $set: { usado: true } }
+  );
 
   const registro = await TokenRecuperacion.create({
     usuario: usuario._id,
-    token_hash: hashToken(plano),
+    token_hash: hashCodigoRecuperacion(codigo),
     fecha_expiracion: new Date(Date.now() + minutos * 60 * 1000),
     usado: false,
+    intentos: 0,
   });
 
   try {
-    await enviarCorreoRecuperacion({ usuario, token: plano, minutos });
+    await enviarCorreoRecuperacion({ usuario, token: codigo, minutos });
   } catch (error) {
-    // Si el correo no se pudo enviar, el token no sirve: se elimina.
+    // Si el correo no se pudo enviar, el codigo no sirve: se elimina.
     await TokenRecuperacion.deleteOne({ _id: registro._id }).catch(() => {});
     console.error('[recuperacion] No se pudo enviar el correo:', error.message);
   }
@@ -96,28 +150,91 @@ async function solicitarRecuperacion(correo) {
   return null;
 }
 
-/** POST /auditoria/recuperacion/consumir — RF-27. */
+/**
+ * POST /auditoria/recuperacion/consumir — RF-27.
+ *
+ * Acepta `codigo` (nuevo, 6-8 digitos) o `token` (compatibilidad). Si se envia
+ * `correo`, los intentos fallidos se cuentan sobre el ultimo codigo del
+ * usuario y se bloquea al llegar al maximo. Sin correo se conserva el flujo
+ * legado por hash, protegido por el rate limit del endpoint.
+ */
 async function consumirRecuperacion(body = {}) {
-  const { token, nueva } = body;
-  if (!token || !nueva) throw ApiError.badRequest('token y nueva son obligatorios');
+  const codigo = body.codigo !== undefined ? body.codigo : body.token;
+  const { nueva } = body;
+  const correo = body.correo
+    ? String(body.correo).toLowerCase().trim()
+    : null;
+
+  if (!codigo || !nueva) {
+    throw ApiError.badRequest('codigo y nueva son obligatorios');
+  }
   if (String(nueva).length < 8) {
     throw ApiError.badRequest('La nueva contrasena debe tener minimo 8 caracteres');
   }
 
-  const registro = await TokenRecuperacion.findOne({
-    token_hash: hashToken(token),
-    usado: false,
-  });
-  if (!registro) throw ApiError.badRequest('Token invalido o ya usado');
-  if (registro.fecha_expiracion < new Date()) throw ApiError.badRequest('Token vencido');
+  let registro;
 
-  const usuario = await Usuario.findById(registro.usuario).select('+contrasena_hash');
+  if (correo) {
+    const usuario = await Usuario.findOne({ correo }).select('_id');
+    if (!usuario) throw ApiError.badRequest('Codigo invalido o vencido');
+
+    registro = await TokenRecuperacion.findOne({
+      usuario: usuario._id,
+      usado: false,
+    }).sort({ createdAt: -1 });
+
+    if (!registro) throw ApiError.badRequest('Codigo invalido o vencido');
+    if (registro.fecha_expiracion < new Date()) {
+      throw ApiError.badRequest('Codigo vencido');
+    }
+
+    const maxIntentos = env.negocio.codigoRecuperacionIntentos || 5;
+    const intentos = Number(registro.intentos) || 0;
+    if (intentos >= maxIntentos) {
+      throw ApiError.badRequest(
+        'Codigo bloqueado por demasiados intentos. Solicite uno nuevo'
+      );
+    }
+
+    if (!coincideHash(registro, codigo)) {
+      registro.intentos = intentos + 1;
+      await registro.save();
+      throw ApiError.badRequest('Codigo invalido');
+    }
+  } else {
+    registro = await TokenRecuperacion.findOne({
+      $or: [
+        { token_hash: hashCodigoRecuperacion(codigo) },
+        { token_hash: hashLegado(codigo) },
+      ],
+      usado: false,
+    });
+
+    if (!registro) throw ApiError.badRequest('Codigo invalido o ya usado');
+    if (registro.fecha_expiracion < new Date()) {
+      throw ApiError.badRequest('Codigo vencido');
+    }
+  }
+
+  const usuario = await Usuario.findById(registro.usuario).select(
+    '+contrasena_hash'
+  );
   if (!usuario) throw ApiError.notFound('Usuario no encontrado');
 
   await usuario.establecerContrasena(String(nueva));
+  usuario.intentosFallidos = 0;
+  usuario.bloqueadoHasta = null;
   await usuario.save();
+
   registro.usado = true;
   await registro.save();
+
+  // Un codigo nuevo invalida cualquier otro pendiente del mismo usuario.
+  await TokenRecuperacion.updateMany(
+    { usuario: registro.usuario, usado: false },
+    { $set: { usado: true } }
+  );
+
   return null;
 }
 
@@ -127,6 +244,8 @@ export {
   registrar,
   solicitarRecuperacion,
   consumirRecuperacion,
+  generarCodigoRecuperacion,
+  hashCodigoRecuperacion,
 };
 export default {
   listar,
@@ -134,4 +253,6 @@ export default {
   registrar,
   solicitarRecuperacion,
   consumirRecuperacion,
+  generarCodigoRecuperacion,
+  hashCodigoRecuperacion,
 };

@@ -15,6 +15,7 @@ import {
   ESTADO_CUPON_LISTA,
   ESTADO_SOLICITUD,
   TIPO_CLIENTE,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import { puedeTransicionarCupon } from '../config/estados.js';
 import env from '../config/env.js';
@@ -23,6 +24,7 @@ import Cotizacion from '../models/servicios/Cotizacion.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import Cliente from '../models/clientes/Cliente.js';
 import { conTransaccion } from './flujo.service.js';
+import { notificarClienteSolicitud } from './notificacion.service.js';
 
 const POPULATE_CUPON = [
   { path: 'cotizacion', select: 'valor_total estado solicitud' },
@@ -145,6 +147,23 @@ async function generarCupon({ cuponId, codigoCupon }) {
     const existe = await CuponPago.exists({ _id: cuponId });
     if (!existe) throw ApiError.notFound('Cupon no encontrado');
     throw ApiError.conflict('Solo se genera un cupon PENDIENTE');
+  }
+
+  // Notificacion al cliente (fuera del flujo critico: si falla, no se revierte).
+  try {
+    const cotizacion = await Cotizacion.findById(cupon.cotizacion)
+      .select('solicitud codigo_cotizacion version')
+      .lean();
+    if (cotizacion) {
+      await notificarClienteSolicitud(cotizacion.solicitud, {
+        tipo: TIPO_NOTIFICACION.CUPON,
+        titulo: 'Cupon de pago generado',
+        mensaje: `El cupon ${cupon.codigo_cupon || ''} de la cotizacion ${cotizacion.codigo_cotizacion || ''} esta disponible por un valor de $${cupon.valor}.`,
+        referencia: { modelo: 'CuponPago', id: cupon._id },
+      });
+    }
+  } catch (error) {
+    console.error('[cupon] No se pudo notificar:', error.message);
   }
 
   return cupon;

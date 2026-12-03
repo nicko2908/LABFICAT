@@ -9,7 +9,7 @@
 import crypto from 'node:crypto';
 import { crearRegexBusqueda } from '../utils/regex.js';
 import { paginacion } from '../utils/paginacion.js';
-import { LIMITES, ESTADO_RECLAMACION_LISTA } from '../config/constants.js';
+import { LIMITES, ESTADO_RECLAMACION_LISTA, TIPO_NOTIFICACION } from '../config/constants.js';
 import ApiError from '../utils/ApiError.js';
 import Reclamacion from '../models/calidad/Reclamacion.js';
 import Solicitud from '../models/servicios/Solicitud.js';
@@ -23,6 +23,10 @@ import {
   verificarPropietarioSolicitud,
   verificarPropietarioReclamacion,
 } from '../utils/propietario.js';
+import {
+  notificarClienteSolicitud,
+  notificarCoordinadores,
+} from './notificacion.service.js';
 
 const POPULATE_RECLAMACION = [{ path: 'solicitud', select: 'codigo_solicitud estado cliente' }];
 const MIME_EVIDENCIA = ['image/png', 'image/jpeg'];
@@ -109,6 +113,18 @@ async function crear(body = {}, usuario) {
     motivo: String(motivo).trim(),
   });
   await doc.populate(POPULATE_RECLAMACION);
+
+  try {
+    await notificarCoordinadores({
+      tipo: TIPO_NOTIFICACION.RECLAMACION,
+      titulo: 'Nueva reclamacion',
+      mensaje: `Se registro la reclamacion ${doc.codigo_soporte} de la solicitud ${doc.solicitud?.codigo_solicitud || ''}.`,
+      referencia: { modelo: 'Reclamacion', id: doc._id },
+    });
+  } catch (error) {
+    console.error('[reclamacion] No se pudo notificar:', error.message);
+  }
+
   return doc;
 }
 
@@ -204,6 +220,21 @@ async function cambiarEstado(id, body = {}) {
   if (estado === 'ABIERTA') doc.fecha_resolucion = null;
   await doc.save();
   await doc.populate(POPULATE_RECLAMACION);
+
+  if (estado === 'RESUELTA') {
+    try {
+      const solicitudId = doc.solicitud?._id || doc.solicitud;
+      await notificarClienteSolicitud(solicitudId, {
+        tipo: TIPO_NOTIFICACION.RECLAMACION,
+        titulo: 'Reclamacion resuelta',
+        mensaje: `La reclamacion ${doc.codigo_soporte} fue resuelta por el laboratorio.`,
+        referencia: { modelo: 'Reclamacion', id: doc._id },
+      });
+    } catch (error) {
+      console.error('[reclamacion] No se pudo notificar:', error.message);
+    }
+  }
+
   return { doc, estado };
 }
 

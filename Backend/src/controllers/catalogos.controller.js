@@ -11,6 +11,8 @@ import {
   crearTipologia as crearTipologiaService,
   actualizarTipologia as actualizarTipologiaService,
   cambiarEstadoTipologia as cambiarEstadoTipologiaService,
+  listarDepartamentos as listarDepartamentosService,
+  listarMunicipiosPorDepartamento as listarMunicipiosService,
   listarTiposMuestra as listarTiposMuestraService,
   crearTipoMuestra as crearTipoMuestraService,
   actualizarTipoMuestra as actualizarTipoMuestraService,
@@ -74,6 +76,28 @@ async function cambiarEstadoTipologia(req, res, next) {
     res.json(new ApiResponse(doc, activo ? 'Tipologia activada' : 'Tipologia desactivada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'tipologia', femenino: true }));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// DIVIPOLA (departamentos y municipios)
+// ---------------------------------------------------------------------------
+
+async function listarDepartamentos(req, res, next) {
+  try {
+    const items = await listarDepartamentosService();
+    res.json(new ApiResponse(items, 'Departamentos listados'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'departamento' }));
+  }
+}
+
+async function listarMunicipiosPorDepartamento(req, res, next) {
+  try {
+    const items = await listarMunicipiosService(req.params.codigo);
+    res.json(new ApiResponse(items, 'Municipios listados'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'municipio' }));
   }
 }
 
@@ -289,6 +313,8 @@ export {
   crearTipologia,
   actualizarTipologia,
   cambiarEstadoTipologia,
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
   listarTiposMuestra,
   crearTipoMuestra,
   actualizarTipoMuestra,
@@ -315,6 +341,8 @@ export default {
   crearTipologia,
   actualizarTipologia,
   cambiarEstadoTipologia,
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
   listarTiposMuestra,
   crearTipoMuestra,
   actualizarTipoMuestra,

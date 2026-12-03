@@ -32,6 +32,7 @@ import Cotizacion from '../../src/models/servicios/Cotizacion.js';
 import CuponPago from '../../src/models/servicios/CuponPago.js';
 import SoportePago from '../../src/models/servicios/SoportePago.js';
 import HistorialEstadoSolicitud from '../../src/models/servicios/HistorialEstadoSolicitud.js';
+import Notificacion from '../../src/models/sistema/Notificacion.js';
 
 let replSet;
 let server;
@@ -188,6 +189,7 @@ beforeEach(async () => {
     CuponPago.deleteMany({}),
     SoportePago.deleteMany({}),
     HistorialEstadoSolicitud.deleteMany({}),
+    Notificacion.deleteMany({}),
   ]);
 });
 
@@ -295,6 +297,19 @@ test('generarCupon fija codigo, estado y vencimiento', async () => {
   assert.equal(generado.codigo_cupon, 'CUP-TEST-1');
   assert.ok(generado.fecha_generacion instanceof Date);
   assert.ok(generado.fecha_vencimiento > generado.fecha_generacion);
+});
+
+test('generarCupon deja una notificacion en la campana del cliente', async () => {
+  const escenario = await crearCotizacionAceptada();
+  await crearCuponGenerado(escenario);
+
+  const notificaciones = await Notificacion.find({
+    usuario: escenario.usuario._id,
+    tipo: 'CUPON',
+  });
+
+  assert.equal(notificaciones.length, 1);
+  assert.equal(notificaciones[0].leida, false);
 });
 
 test('cargarSoportePago transiciona la solicitud a pago pendiente', async () => {

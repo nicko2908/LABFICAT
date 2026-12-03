@@ -3,19 +3,25 @@
  * Expone permitir(...roles), que se usa DESPUES de auth.middleware
  * (cuando req.usuario.rol ya esta disponible).
  *
- * Uso: router.get('/', permitir('coordinador'), ctrl.listar);
+ * El rol `administrador` hereda automaticamente los permisos de coordinador:
+ * si una ruta permite `coordinador`, tambien permite `administrador`.
  */
 import ApiError from '../utils/ApiError.js';
+import { ROLES } from '../config/constants.js';
 
 /**
- * @param {...string} roles Roles autorizados ('cliente' | 'analista' | 'coordinador').
+ * @param {...string} roles Roles autorizados.
  * @returns {import('express').RequestHandler}
  */
 function permitir(...roles) {
+  const efectivos = roles.includes(ROLES.COORDINADOR)
+    ? [...roles, ROLES.ADMINISTRADOR]
+    : roles;
+
   return (req, res, next) => {
     const rol = req.usuario && req.usuario.rol;
     if (!rol) return next(ApiError.unauthorized());
-    if (!roles.includes(rol)) {
+    if (!efectivos.includes(rol)) {
       return next(ApiError.forbidden('No tiene permisos para esta accion'));
     }
     next();

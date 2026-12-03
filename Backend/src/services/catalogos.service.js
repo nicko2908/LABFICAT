@@ -14,6 +14,8 @@ import { crearRegexBusqueda } from '../utils/regex.js';
 import { paginacion } from '../utils/paginacion.js';
 import ApiError from '../utils/ApiError.js';
 import TipologiaPoblacional from '../models/clientes/TipologiaPoblacional.js';
+import Departamento from '../models/clientes/Departamento.js';
+import Municipio from '../models/clientes/Municipio.js';
 import TipoMuestra from '../models/laboratorio/TipoMuestra.js';
 import Parametro from '../models/laboratorio/Parametro.js';
 import EtapaProceso from '../models/laboratorio/EtapaProceso.js';
@@ -390,11 +392,59 @@ async function actualizarConfiguracion(clave, body = {}) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// DIVIPOLA (departamentos y municipios)
+// ---------------------------------------------------------------------------
+
+/**
+ * GET /catalogos/departamentos
+ * Devuelve solo los campos que necesita el frontend, ordenados por nombre.
+ */
+async function listarDepartamentos() {
+  return Departamento.find({ activo: true })
+    .select('codigo nombre -_id')
+    .sort({ nombre: 1 })
+    .lean();
+}
+
+/**
+ * GET /catalogos/departamentos/:codigo/municipios
+ * @param {string} codigo Codigo DANE de 2 digitos.
+ */
+async function listarMunicipiosPorDepartamento(codigo) {
+  const codigoDepartamento = String(codigo || '').trim();
+
+  if (!/^\d{2}$/.test(codigoDepartamento)) {
+    throw ApiError.badRequest('El codigo del departamento debe tener 2 digitos');
+  }
+
+  const departamento = await Departamento.findOne({
+    codigo: codigoDepartamento,
+    activo: true,
+  })
+    .select('_id codigo nombre')
+    .lean();
+
+  if (!departamento) {
+    throw ApiError.notFound('Departamento no encontrado');
+  }
+
+  return Municipio.find({
+    departamento: departamento._id,
+    activo: true,
+  })
+    .select('codigo nombre -_id')
+    .sort({ nombre: 1 })
+    .lean();
+}
+
 export {
   listarTipologias,
   crearTipologia,
   actualizarTipologia,
   cambiarEstadoTipologia,
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
   listarTiposMuestra,
   crearTipoMuestra,
   actualizarTipoMuestra,
@@ -422,6 +472,8 @@ export default {
   crearTipologia,
   actualizarTipologia,
   cambiarEstadoTipologia,
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
   listarTiposMuestra,
   crearTipoMuestra,
   actualizarTipoMuestra,

@@ -13,6 +13,9 @@
     "migrar:catalogos": "node scripts/migraciones/002-catalogos.js",
     "migrar:plan": "node scripts/migraciones/003-plan-plantillas.js",
     "migrar:peticiones": "node scripts/migraciones/004-peticiones-archivos.js",
+    "migrar:indices": "node scripts/migraciones/005-indices-unicos.js",
+    "migrar:divipola": "node scripts/migraciones/006-divipola.js",
+    "migrar:notificaciones": "node scripts/migraciones/007-notificaciones.js",
     "plantillas:preparar": "node scripts/prepararPlantillas.mjs",
     "test:r2": "node scripts/test-r2.js",
     "test": "node --test --import ./tests/setup.js \"tests/**/*.test.js\""

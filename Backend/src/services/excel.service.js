@@ -318,7 +318,9 @@ async function generarActaRecepcionXlsx(muestraId) {
 
   // Fila de la muestra.
   ws.getCell('A14').value = muestra.codigo_muestra;
-  ws.getCell('B14').value = muestra.municipio_recoleccion || null;
+  ws.getCell('B14').value = muestra.departamento_recoleccion
+    ? `${muestra.municipio_recoleccion || ''} (${muestra.departamento_recoleccion})`.trim()
+    : muestra.municipio_recoleccion || null;
   ws.getCell('C14').value = muestra.direccion_toma || null;
   ws.getCell('D14').value = muestra.lugar_toma || null;
   ws.getCell('E14').value = muestra.recolectada_por || null;

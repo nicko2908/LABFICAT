@@ -20,6 +20,8 @@ const tokenRecuperacionSchema = new mongoose.Schema(
     token_hash: { type: String, required: true, trim: true, maxlength: 255 },
     fecha_expiracion: { type: Date, required: true },
     usado: { type: Boolean, default: false },
+    // Intentos de codigo incorrecto. El service bloquea al llegar al maximo.
+    intentos: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

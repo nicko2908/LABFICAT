@@ -7,6 +7,16 @@
  */
 import ApiError from './ApiError.js';
 
+const ETIQUETAS_CAMPO = {
+  correo: 'correo electronico',
+  numero_documento: 'numero de documento',
+  nit: 'NIT',
+  usuario: 'usuario',
+  codigo_cupon: 'codigo de cupon',
+  codigo_muestra: 'codigo de muestra',
+  codigo_solicitud: 'codigo de solicitud',
+};
+
 /**
  * @param {unknown} err
  * @param {{ entidad?: string, femenino?: boolean }} [opciones]
@@ -15,9 +25,10 @@ import ApiError from './ApiError.js';
 function traducirErrorMongoose(err, { entidad = 'registro', femenino = false } = {}) {
   if (err && err.code === 11000) {
     const campo = Object.keys(err.keyValue || {})[0] || 'registro';
+    const etiqueta = ETIQUETAS_CAMPO[campo] || campo;
     const articulo = femenino ? 'una' : 'un';
     return ApiError.conflict(
-      `Ya existe ${articulo} ${entidad} con ese ${campo}`,
+      `Ya existe ${articulo} ${entidad} con ese ${etiqueta}`,
       err.keyValue
     );
   }

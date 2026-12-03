@@ -1,6 +1,13 @@
 ﻿/**
- * Validaciones de entrada del modulo: informe
- * Refleja las restricciones de los RF (formatos, longitudes, tamanos).
- * TODO: implementar.
+ * Validaciones de entrada del modulo: informes.
  */
-export default {};
+import { crearValidador } from './comun.js';
+
+function generar(body = {}) {
+  const v = crearValidador();
+  v.idMongo('muestra', body.muestra, { requerido: true });
+  return v.resultado();
+}
+
+export { generar };
+export default { generar };

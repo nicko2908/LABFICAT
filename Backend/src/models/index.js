@@ -11,6 +11,8 @@ import TokenRecuperacion from './seguridad/TokenRecuperacion.js';
 
 // Clientes
 import TipologiaPoblacional from './clientes/TipologiaPoblacional.js';
+import Departamento from './clientes/Departamento.js';
+import Municipio from './clientes/Municipio.js';
 import Cliente from './clientes/Cliente.js';
 
 // Laboratorio
@@ -40,6 +42,7 @@ import Reclamacion from './calidad/Reclamacion.js';
 // Sistema
 import ConfiguracionSistema from './sistema/ConfiguracionSistema.js';
 import Contador from './sistema/Contador.js';
+import Notificacion from './sistema/Notificacion.js';
 
 export {
   Rol,
@@ -47,6 +50,8 @@ export {
   Auditoria,
   TokenRecuperacion,
   TipologiaPoblacional,
+  Departamento,
+  Municipio,
   Cliente,
   TipoMuestra,
   Parametro,
@@ -68,4 +73,5 @@ export {
   Reclamacion,
   ConfiguracionSistema,
   Contador,
+  Notificacion,
 };

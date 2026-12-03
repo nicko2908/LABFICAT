@@ -18,9 +18,12 @@ import {
   actualizar as actualizarSolicitud,
   obtenerHistorial as obtenerHistorialSolicitud,
   cambiarEstado as cambiarEstadoSolicitud,
+  desistirSolicitud,
 } from '../services/solicitud.service.js';
+import { resumenSolicitud } from '../services/inicio.service.js';
 import {
   esCoordinador,
+  esPersonalLaboratorio,
   obtenerClienteDelUsuario,
   verificarPropietarioSolicitud,
 } from '../utils/propietario.js';
@@ -127,6 +130,39 @@ async function obtenerHistorial(req, res, next) {
   }
 }
 
+/** PATCH /solicitudes/:id/desistir — el cliente cierra su solicitud. */
+async function desistir(req, res, next) {
+  try {
+    const { motivo } = req.body || {};
+    const solicitud = await obtenerSolicitud(req.params.id);
+    await verificarPropietarioSolicitud(solicitud, req.usuario);
+
+    const doc = await desistirSolicitud({
+      solicitudId: req.params.id,
+      usuarioId: actorId(req),
+      motivo,
+    });
+
+    await poblarSolicitud(doc);
+    res.json(new ApiResponse(doc, 'Solicitud desistida'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
+  }
+}
+
+/** GET /solicitudes/:id/resumen — inicio consolidado de una solicitud. */
+async function resumen(req, res, next) {
+  try {
+    const datos = await resumenSolicitud(req.params.id);
+    if (!esPersonalLaboratorio(req.usuario)) {
+      await verificarPropietarioSolicitud(datos.solicitud, req.usuario);
+    }
+    res.json(new ApiResponse(datos, 'Resumen de la solicitud'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
+  }
+}
+
 export {
   listar,
   listarMias,
@@ -135,6 +171,8 @@ export {
   actualizar,
   cambiarEstado,
   obtenerHistorial,
+  desistir,
+  resumen,
 };
 export default {
   listar,
@@ -144,4 +182,6 @@ export default {
   actualizar,
   cambiarEstado,
   obtenerHistorial,
+  desistir,
+  resumen,
 };

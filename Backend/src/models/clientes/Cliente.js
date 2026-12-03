@@ -57,6 +57,19 @@ const clienteSchema = new mongoose.Schema(
     direccion: { type: String, trim: true, maxlength: 200, default: null },
     ciudad: { type: String, trim: true, maxlength: 100, default: null },
     departamento: { type: String, trim: true, maxlength: 100, default: null },
+    // Codigos DIVIPOLA (DANE). Se guardan como string para conservar ceros.
+    departamento_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{2}$/, 'El codigo DANE del departamento debe tener 2 digitos'],
+      default: null,
+    },
+    municipio_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{5}$/, 'El codigo DANE del municipio debe tener 5 digitos'],
+      default: null,
+    },
     cargo: { type: String, trim: true, maxlength: 100, default: null },
     persona_contacto: { type: String, trim: true, maxlength: 150, default: null },
 

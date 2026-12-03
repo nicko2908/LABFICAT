@@ -72,7 +72,21 @@ const muestraSchema = new mongoose.Schema(
 
     // Matriz (Cacao, agua, suelo, etc.) y datos de recoleccion del acta.
     matriz: { type: String, trim: true, maxlength: 100, default: null },
+    departamento_recoleccion: { type: String, trim: true, maxlength: 100, default: null },
     municipio_recoleccion: { type: String, trim: true, maxlength: 100, default: null },
+    // Codigos DIVIPOLA (DANE) del lugar de toma. String para conservar ceros.
+    departamento_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{2}$/, 'El codigo DANE del departamento debe tener 2 digitos'],
+      default: null,
+    },
+    municipio_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{5}$/, 'El codigo DANE del municipio debe tener 5 digitos'],
+      default: null,
+    },
     direccion_toma: { type: String, trim: true, maxlength: 200, default: null },
     lugar_toma: { type: String, trim: true, maxlength: 200, default: null },
     recolectada_por: { type: String, trim: true, maxlength: 150, default: null },

@@ -18,6 +18,7 @@ import {
   ESTADO_COTIZACION_LISTA,
   ESTADO_SOLICITUD,
   TIPO_CLIENTE,
+  TIPO_NOTIFICACION,
 } from '../config/constants.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
 import Solicitud from '../models/servicios/Solicitud.js';
@@ -30,6 +31,10 @@ import {
   conTransaccion,
   transicionarSolicitud,
 } from './flujo.service.js';
+import {
+  notificarClienteSolicitud,
+  notificarCoordinadores,
+} from './notificacion.service.js';
 
 const POPULATE_COTIZACION = [
   { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
@@ -256,7 +261,7 @@ async function crearCotizacion({
 }) {
   const itemsNormalizados = normalizarItems({ items, detalle });
 
-  return conTransaccion(async (session) => {
+  const creada = await conTransaccion(async (session) => {
     const solicitud = await Solicitud.findById(solicitudId).session(session);
     if (!solicitud) {
       throw ApiError.badRequest('La solicitud indicada no existe');
@@ -322,6 +327,19 @@ async function crearCotizacion({
 
     return cotizacion;
   });
+
+  try {
+    await notificarClienteSolicitud(creada.solicitud, {
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: 'Cotizacion disponible',
+      mensaje: `La cotizacion ${creada.codigo_cotizacion || ''} esta lista para aceptar o rechazar.`,
+      referencia: { modelo: 'Cotizacion', id: creada._id },
+    });
+  } catch (error) {
+    console.error('[cotizacion] No se pudo notificar:', error.message);
+  }
+
+  return creada;
 }
 
 /**
@@ -501,7 +519,7 @@ async function decidirCotizacion({
     throw ApiError.badRequest('decision debe ser ACEPTADA o RECHAZADA');
   }
 
-  return conTransaccion(async (session) => {
+  const decidida = await conTransaccion(async (session) => {
     const cotizacion = await Cotizacion.findById(cotizacionId).session(session);
     if (!cotizacion) throw ApiError.notFound('Cotizacion no encontrada');
 
@@ -578,6 +596,19 @@ async function decidirCotizacion({
 
     return actualizada;
   });
+
+  try {
+    await notificarCoordinadores({
+      tipo: TIPO_NOTIFICACION.SOLICITUD,
+      titulo: `Cotizacion ${decision.toLowerCase()}`,
+      mensaje: `El cliente ${decision === 'ACEPTADA' ? 'acepto' : 'rechazo'} la cotizacion ${decidida.codigo_cotizacion || ''}.`,
+      referencia: { modelo: 'Cotizacion', id: decidida._id },
+    });
+  } catch (error) {
+    console.error('[cotizacion] No se pudo notificar la decision:', error.message);
+  }
+
+  return decidida;
 }
 
 /** Popula la cotizacion con sus referencias. */

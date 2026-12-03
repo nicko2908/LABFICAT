@@ -6,7 +6,9 @@
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';
 import { permitir } from '../middlewares/role.middleware.js';
+import validar from '../middlewares/validate.middleware.js';
 import ctrl from '../controllers/clientes.controller.js';
+import clienteValidator from '../validators/cliente.validator.js';
 
 const router = Router();
 
@@ -14,8 +16,13 @@ router.use(autenticar);
 
 router.get('/', permitir('coordinador'), ctrl.listar);
 router.get('/:id', permitir('coordinador'), ctrl.obtenerPorId);
-router.post('/', permitir('coordinador'), ctrl.crear);
-router.put('/:id', permitir('coordinador'), ctrl.actualizar);
+router.post('/', permitir('coordinador'), validar(clienteValidator.crear), ctrl.crear);
+router.put(
+  '/:id',
+  permitir('coordinador'),
+  validar(clienteValidator.actualizar),
+  ctrl.actualizar
+);
 router.patch('/:id/desactivar', permitir('coordinador'), ctrl.desactivar);
 router.patch('/:id/reactivar', permitir('coordinador'), ctrl.reactivar);
 

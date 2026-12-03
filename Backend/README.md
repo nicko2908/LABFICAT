@@ -59,7 +59,11 @@ rutas no-API responden 404 JSON. En desarrollo se recomienda seguir usando Vite
   La vigencia del cupon se lee al arrancar: **un cambio requiere reiniciar el proceso**.
 - **Correo (opcional hasta Fase 3):** `MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`.
   Si falta configuracion real, el backend arranca y solo advierte; las
-  notificaciones por correo no se envian.
+  notificaciones por correo no se envian. Para pruebas sin SMTP: `MAIL_TRANSPORT=json`.
+- **Recuperacion de contrasena:** el codigo es numerico de 6 digitos, vence en
+  `TOKEN_RECUPERACION_MINUTOS`, se bloquea a los `CODIGO_RECUPERACION_INTENTOS`
+  fallos y no se reenvia antes de `CODIGO_RECUPERACION_REENVIO_SEGUNDOS`.
+  `RECOVERY_CODE_SECRET` es opcional; si no se define, se usa `JWT_SECRET`.
 
 ## Estado de implementacion
 
@@ -142,6 +146,9 @@ npm run seed:qa
 npm run migrar:catalogos   # 16 tipologias, tipos de muestra, parametro Resultado y 35 ensayos
 npm run migrar:plan        # version/items/codigos/snapshot, muestras, clientes e indices
 npm run migrar:peticiones  # pagos sin archivo y revision de evidencias legadas
+npm run migrar:indices     # indices unicos de correo, documento, usuario y NIT
+npm run migrar:divipola    # 33 departamentos y 1.122 municipios (DIVIPOLA/DANE)
+npm run migrar:notificaciones # indices de la bandeja de notificaciones
 npm run migrar:tipologia   # legado: solo si aun no existe el catalogo nuevo
 ```
 
@@ -155,6 +162,42 @@ se regeneran con `npm run plantillas:preparar`.
 
 - `GET /api/v1/cotizaciones/:id/excel` — Oferta de servicios (`NNNN-AAAAV#`).
 - `GET /api/v1/muestras/:id/acta-recepcion` — Acta de recepcion (`NNNN-AAAA`).
+
+### Ubicaciones (DIVIPOLA)
+
+- `GET /api/v1/catalogos/departamentos` — 33 departamentos.
+- `GET /api/v1/catalogos/departamentos/:codigo/municipios` — municipios del departamento.
+- Los codigos son strings DANE: departamento de 2 digitos, municipio de 5.
+- `Cliente` y `Muestra` guardan `departamento_codigo` y `municipio_codigo`.
+- Los nombres (`departamento`, `ciudad`, `departamento_recoleccion`,
+  `municipio_recoleccion`) se derivan del catalogo y se conservan como snapshot
+  para PDFs, Excel y datos historicos.
+- Si se envia un codigo, se exige el otro y el municipio debe pertenecer al
+  departamento.
+
+### Roles y usuarios
+
+- Roles: `cliente`, `analista`, `coordinador`, `administrador`.
+- Solo el administrador gestiona `/usuarios` (crear administrador, coordinador
+  o analista, cambiar rol/estado y resetear contrasena).
+- Los usuarios creados reciben contrasena temporal y deben cambiarla en el
+  primer inicio de sesion.
+- El administrador hereda los permisos del coordinador.
+- Un cliente solo puede tener una solicitud activa; puede desistir en estados
+  tempranos con `PATCH /solicitudes/:id/desistir`.
+
+### Notificaciones, inicio y jobs
+
+- `GET /notificaciones`, `GET /notificaciones/resumen`,
+  `PATCH /notificaciones/:id/leida` y `PATCH /notificaciones/leer-todas`.
+- `GET /inicio` devuelve la solicitud activa del cliente, sus pasos y las
+  notificaciones no leidas.
+- `GET /solicitudes/:id/resumen` consolida estado, pasos, historial y
+  documentos.
+- Jobs con `node-cron`, activados por `JOBS_ENABLED=true`:
+  recordatorio de cupones, vencimiento de cupones y limpieza de tokens.
+- El correo es un canal adicional: si SMTP falla, la notificacion en base de
+  datos se conserva.
 
 La plantilla de cotizacion imprime un solo bloque de item (hasta 3 ensayos),
 igual que el formato oficial. Si la cotizacion tiene varios items, el endpoint

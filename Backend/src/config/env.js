@@ -59,11 +59,18 @@ const env = {
 
   jwtSecret,
   jwtExpiresIn: texto('JWT_EXPIRES_IN') || '8h',
+  jobsEnabled: texto('JOBS_ENABLED') === 'true',
+
+  // Secreto para HMAC de codigos de recuperacion. Si no se define, se usa el
+  // JWT_SECRET para no agregar una variable obligatoria mas.
+  recoveryCodeSecret: texto('RECOVERY_CODE_SECRET') || jwtSecret,
 
   mail: {
     host: texto('MAIL_HOST') || null,
     port: numero('MAIL_PORT', 587),
     secure: texto('MAIL_SECURE') === 'true',
+    // 'smtp' (real) o 'json' (solo pruebas: no abre conexion de red).
+    transport: texto('MAIL_TRANSPORT') || 'smtp',
     user: texto('MAIL_USER') || null,
     pass: texto('MAIL_PASS') || null,
     from: texto('MAIL_FROM') || 'LABFICAT <no-reply@labficat.local>',
@@ -84,6 +91,11 @@ const env = {
     cuponVigenciaDias: numero('CUPON_VIGENCIA_DIAS', 5),
     cuponUmbralRecordatorioDias: numero('CUPON_UMBRAL_RECORDATORIO_DIAS', 5),
     tokenRecuperacionMinutos: numero('TOKEN_RECUPERACION_MINUTOS', 30),
+    codigoRecuperacionIntentos: numero('CODIGO_RECUPERACION_INTENTOS', 5),
+    codigoRecuperacionReenvioSegundos: numero(
+      'CODIGO_RECUPERACION_REENVIO_SEGUNDOS',
+      60
+    ),
   },
 };
 
@@ -100,9 +112,15 @@ const mailPassPlaceholder =
 const mailHostPlaceholder =
   !env.mail.host || env.mail.host === 'smtp.ejemplo.com';
 
-env.mail.configurado = Boolean(
-  env.mail.host && env.mail.user && env.mail.pass && !mailPassPlaceholder && !mailHostPlaceholder
-);
+env.mail.configurado =
+  env.mail.transport === 'json' ||
+  Boolean(
+    env.mail.host &&
+      env.mail.user &&
+      env.mail.pass &&
+      !mailPassPlaceholder &&
+      !mailHostPlaceholder
+  );
 
 if (!env.mail.configurado) {
   console.warn(
