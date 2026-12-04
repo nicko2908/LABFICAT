@@ -32,6 +32,27 @@ function numero(nombre, porDefecto) {
 const nodeEnv = texto('NODE_ENV') || 'development';
 const jwtSecret = obligatoria('JWT_SECRET');
 
+const MAIL_FROM_DEFAULT = 'LABFICAT <no-reply@labficat.local>';
+const MAIL_PROVIDERS = ['smtp', 'gmailapi'];
+const mailProviderRaw = (texto('MAIL_PROVIDER') || 'smtp').toLowerCase();
+let mailProvider = ['gmail', 'gmail-api', 'gmailapi'].includes(mailProviderRaw)
+  ? 'gmailapi'
+  : mailProviderRaw;
+
+if (!MAIL_PROVIDERS.includes(mailProvider)) {
+  console.warn(
+    `[env] Aviso: MAIL_PROVIDER "${mailProviderRaw}" no reconocido; se usara "smtp".`
+  );
+  mailProvider = 'smtp';
+}
+
+const mailFrom = texto('MAIL_FROM');
+const gmailFrom = texto('GMAIL_FROM');
+const from =
+  (mailProvider === 'gmailapi'
+    ? gmailFrom || mailFrom
+    : mailFrom || gmailFrom) || MAIL_FROM_DEFAULT;
+
 const r2AccountId = texto('R2_ACCOUNT_ID') || null;
 const r2Endpoint =
   texto('R2_ENDPOINT') ||
@@ -66,6 +87,8 @@ const env = {
   recoveryCodeSecret: texto('RECOVERY_CODE_SECRET') || jwtSecret,
 
   mail: {
+    // 'smtp' (credenciales clasicas) o 'gmailapi' (Gmail con OAuth2).
+    provider: mailProvider,
     host: texto('MAIL_HOST') || null,
     port: numero('MAIL_PORT', 587),
     secure: texto('MAIL_SECURE') === 'true',
@@ -73,8 +96,15 @@ const env = {
     transport: texto('MAIL_TRANSPORT') || 'smtp',
     user: texto('MAIL_USER') || null,
     pass: texto('MAIL_PASS') || null,
-    from: texto('MAIL_FROM') || 'LABFICAT <no-reply@labficat.local>',
+    from,
     toProduccion: texto('MAIL_TO_PRODUCCION') || null,
+    gmail: {
+      // Cuenta autenticada por OAuth2 (debe coincidir con GMAIL_FROM o un alias).
+      user: texto('GMAIL_USER') || null,
+      clientId: texto('GMAIL_CLIENT_ID') || null,
+      clientSecret: texto('GMAIL_CLIENT_SECRET') || null,
+      refreshToken: texto('GMAIL_REFRESH_TOKEN') || null,
+    },
   },
 
   r2: {
@@ -112,19 +142,31 @@ const mailPassPlaceholder =
 const mailHostPlaceholder =
   !env.mail.host || env.mail.host === 'smtp.ejemplo.com';
 
+const smtpConfigurado = Boolean(
+  env.mail.host &&
+    env.mail.user &&
+    env.mail.pass &&
+    !mailPassPlaceholder &&
+    !mailHostPlaceholder
+);
+const gmailConfigurado = Boolean(
+  env.mail.gmail.user &&
+    env.mail.gmail.clientId &&
+    env.mail.gmail.clientSecret &&
+    env.mail.gmail.refreshToken
+);
+
 env.mail.configurado =
   env.mail.transport === 'json' ||
-  Boolean(
-    env.mail.host &&
-      env.mail.user &&
-      env.mail.pass &&
-      !mailPassPlaceholder &&
-      !mailHostPlaceholder
-  );
+  (env.mail.provider === 'gmailapi' ? gmailConfigurado : smtpConfigurado);
 
 if (!env.mail.configurado) {
+  const variables =
+    env.mail.provider === 'gmailapi'
+      ? 'GMAIL_USER/GMAIL_CLIENT_ID/GMAIL_CLIENT_SECRET/GMAIL_REFRESH_TOKEN'
+      : 'MAIL_HOST/MAIL_USER/MAIL_PASS';
   console.warn(
-    '[env] Aviso: SMTP no configurado (MAIL_HOST/MAIL_USER/MAIL_PASS). ' +
+    `[env] Aviso: correo no configurado para el proveedor "${env.mail.provider}" (${variables}). ` +
       'Las notificaciones por correo no se enviaran hasta completar esas variables.'
   );
 }

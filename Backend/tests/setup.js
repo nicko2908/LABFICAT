@@ -46,6 +46,7 @@ process.env.R2_PRESIGN_EXPIRES = '300';
 // CORS fijo para pruebas y correo deshabilitado (nunca se envia SMTP real).
 // jsonTransport de Nodemailer permite probar el flujo de recuperacion sin red.
 process.env.CORS_ORIGIN = 'http://localhost:5173';
+process.env.MAIL_PROVIDER = 'smtp';
 process.env.MAIL_TRANSPORT = 'json';
 process.env.MAIL_HOST = '';
 process.env.MAIL_USER = '';

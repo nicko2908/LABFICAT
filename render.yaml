@@ -56,18 +56,19 @@ services:
       - key: R2_PRESIGN_EXPIRES
         value: "300"
 
-      # Correo SMTP
-      - key: MAIL_HOST
+      # Correo: Gmail con OAuth2.
+      # Completar las credenciales en el dashboard de Render (sync: false).
+      - key: MAIL_PROVIDER
+        value: gmailapi
+      - key: GMAIL_USER
         sync: false
-      - key: MAIL_PORT
-        value: "587"
-      - key: MAIL_SECURE
-        value: "false"
-      - key: MAIL_USER
+      - key: GMAIL_CLIENT_ID
         sync: false
-      - key: MAIL_PASS
+      - key: GMAIL_CLIENT_SECRET
         sync: false
-      - key: MAIL_FROM
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_FROM
         sync: false
       - key: MAIL_TO_PRODUCCION
         sync: false
