@@ -1,0 +1,1 @@
+import{c6 as a,c7 as e}from"./index-DWljP1Mu.js";const n=(s={})=>a("/encuestas",{params:s}),o=(s={})=>a("/encuestas/mias",{params:s}),c=s=>e("/encuestas",s),r=()=>a("/encuestas/resumen/global");export{n as a,r as b,o as l,c as r};
