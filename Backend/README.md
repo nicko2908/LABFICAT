@@ -57,9 +57,15 @@ rutas no-API responden 404 JSON. En desarrollo se recomienda seguir usando Vite
   `TOKEN_RECUPERACION_MINUTOS` y `RESPONSABLE_LABORATORIO` (nombre que firma la
   Oferta de servicios en Excel).
   La vigencia del cupon se lee al arrancar: **un cambio requiere reiniciar el proceso**.
-- **Correo (opcional hasta Fase 3):** `MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`.
-  Si falta configuracion real, el backend arranca y solo advierte; las
-  notificaciones por correo no se envian.
+- **Correo (opcional hasta Fase 3):** `MAIL_PROVIDER` define el transporte.
+  - `gmailapi` (recomendado): `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`,
+    `GMAIL_REFRESH_TOKEN` y `GMAIL_FROM`. El remitente debe ser la cuenta
+    autenticada o un alias autorizado.
+  - `smtp`: `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS`
+    y `MAIL_FROM`.
+  `MAIL_TO_PRODUCCION` se usa para el recordatorio de cupones. Si falta
+  configuracion real, el backend arranca y solo advierte; las notificaciones
+  por correo no se envian.
 
 ## Estado de implementacion
 
