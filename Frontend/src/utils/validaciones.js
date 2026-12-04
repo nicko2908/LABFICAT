@@ -10,6 +10,7 @@
  * mensajes.
  */
 import { ENUMS, LIMITES, LONGITUDES } from "./contrato.js";
+import { fechaISODeValor, hoyISO } from "./formatDate.js";
 
 // ---------------------------------------------------------------------------
 // Utilidades internas
@@ -82,19 +83,21 @@ export function validarItemsCotizacion(items = []) {
   const errores = [];
 
   if (!Array.isArray(items) || items.length === 0) {
-    return ["Debes agregar al menos un item a la cotizacion"];
+    return ["Debes agregar al menos una muestra a la cotización"];
   }
 
   const numeros = new Set();
 
   items.forEach((item, indice) => {
     const numeroItem = Number(item?.numero ?? indice + 1);
-    const etiquetaItem = Number.isInteger(numeroItem) ? `El item ${numeroItem}` : `El item ${indice + 1}`;
+    const etiquetaItem = Number.isInteger(numeroItem)
+      ? `La muestra ${numeroItem}`
+      : `La muestra ${indice + 1}`;
 
     if (!Number.isInteger(numeroItem) || numeroItem < 1) {
-      errores.push(`${etiquetaItem}: el numero de item no es valido`);
+      errores.push(`${etiquetaItem}: el número de muestra no es válido`);
     } else if (numeros.has(numeroItem)) {
-      errores.push(`${etiquetaItem}: el numero de item esta repetido`);
+      errores.push(`${etiquetaItem}: el número de muestra está repetido`);
     } else {
       numeros.add(numeroItem);
     }
@@ -103,7 +106,7 @@ export function validarItemsCotizacion(items = []) {
       errores,
       item?.descripcion_muestra,
       LONGITUDES.cotizacion.descripcion_muestra,
-      `${etiquetaItem}: la descripcion de la muestra`
+      `${etiquetaItem}: la descripción`
     );
 
     if (!Array.isArray(item?.detalle) || item.detalle.length === 0) {
@@ -157,8 +160,15 @@ export function validarCotizacion({ items, observaciones_propuesta, fecha_valide
     "Las observaciones de la propuesta"
   );
 
-  if (!vacio(fecha_validez) && Number.isNaN(new Date(fecha_validez).getTime())) {
-    errores.push("La fecha de validez no es una fecha valida");
+  if (vacio(fecha_validez)) {
+    errores.push("La fecha de validez es obligatoria");
+  } else {
+    const fechaISO = fechaISODeValor(fecha_validez);
+    if (!fechaISO) {
+      errores.push("La fecha de validez no es válida");
+    } else if (fechaISO < hoyISO()) {
+      errores.push("La fecha de validez no puede ser anterior a hoy");
+    }
   }
 
   return errores;

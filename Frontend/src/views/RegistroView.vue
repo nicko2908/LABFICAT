@@ -367,13 +367,13 @@ async function crearCuenta() {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: var(--color-brand);
+  background: var(--color-accent-strong);
 }
 
 .registro-caja {
   width: 100%;
   max-width: 600px;
-  background: var(--color-surface);
+  background: var(--surface-panel);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
 }
@@ -390,7 +390,7 @@ async function crearCuenta() {
 }
 
 .marca-encabezado__nombre {
-  font-size: var(--text-title-md);
+  font-size: var(--text-subheading);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-strong);
 }
@@ -402,7 +402,6 @@ async function crearCuenta() {
 
 .auth-titulo {
   margin: 0;
-  font-size: var(--text-title-md);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-strong);
 }

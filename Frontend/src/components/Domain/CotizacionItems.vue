@@ -8,21 +8,19 @@ import { maximo, numeroMayorA, seleccionRequerida } from "@/utils/reglas";
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   analisis: { type: Array, default: () => [] },
-  analisisGenerales: { type: Array, default: () => [] },
   esInterno: { type: Boolean, default: false },
   soloLectura: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue"]);
 
-const opcionesAnalisis = computed(() => {
-  const fuente = props.analisisGenerales.length > 0 ? props.analisisGenerales : props.analisis;
-  return fuente.map((item) => ({
+const opcionesAnalisis = computed(() =>
+  props.analisis.map((item) => ({
     label: item.nombre,
     value: item._id,
     tarifa: Number(item.tarifa_externo) || 0,
-  }));
-});
+  }))
+);
 
 function clonar(items) {
   return JSON.parse(JSON.stringify(items || []));
@@ -117,13 +115,13 @@ const total = computed(() =>
 
       <q-input
         :model-value="item.descripcion_muestra"
-        label="Descripcion de la muestra"
+        label="Descripción de la muestra"
         outlined
         dense
         counter
         :maxlength="LONGITUDES.cotizacion.descripcion_muestra"
         :readonly="soloLectura"
-        :rules="soloLectura ? [] : [maximo(LONGITUDES.cotizacion.descripcion_muestra, 'La descripcion')]"
+        :rules="soloLectura ? [] : [maximo(LONGITUDES.cotizacion.descripcion_muestra, 'La descripción')]"
         @update:model-value="(valor) => actualizarItem(indiceItem, 'descripcion_muestra', valor)"
       />
 
@@ -194,7 +192,7 @@ const total = computed(() =>
       no-caps
       color="primary"
       icon="add"
-      label="Agregar item"
+      label="Agregar muestra"
       @click="agregarItem"
     />
 

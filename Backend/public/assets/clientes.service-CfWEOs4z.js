@@ -1,0 +1,1 @@
+import{c9 as t,ca as c,cb as a}from"./index-pZFfYfgo.js";const r=(s={})=>t("/clientes",{params:s}),i=s=>t(`/clientes/${s}`),n=s=>c("/clientes",s),o=s=>a(`/clientes/${s}/desactivar`),l=s=>a(`/clientes/${s}/reactivar`);export{n as c,o as d,r as l,i as o,l as r};

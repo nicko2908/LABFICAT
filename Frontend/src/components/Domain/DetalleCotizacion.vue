@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import EstadoChip from "@/components/Common/EstadoChip.vue";
-import { formatDate } from "@/utils/formatDate";
+import { formatDate, formatFechaValidez, fechaValidezNoPasada } from "@/utils/formatDate";
 import { formatMoney } from "@/utils/formatMoney";
 
 const props = defineProps({
@@ -27,6 +27,12 @@ const items = computed(() => {
 });
 
 const total = computed(() => Number(props.cotizacion.valor_total) || 0);
+
+const estaVencida = computed(
+  () =>
+    props.cotizacion.estado === "PENDIENTE" &&
+    !fechaValidezNoPasada(props.cotizacion.fecha_validez)
+);
 
 function subtotalLinea(linea) {
   return (Number(linea.cantidad) || 0) * (Number(linea.tarifa_aplicada) || 0);
@@ -66,7 +72,10 @@ function subtotalItem(item) {
           </div>
           <div class="col-12 col-sm-6">
             <div class="data-label">Válida hasta</div>
-            <div class="data-value">{{ cotizacion.fecha_validez ? formatDate(cotizacion.fecha_validez) : "Sin fecha definida" }}</div>
+            <div class="data-value">
+              {{ cotizacion.fecha_validez ? formatFechaValidez(cotizacion.fecha_validez) : "Sin fecha definida" }}
+              <q-badge v-if="estaVencida" color="warning" class="q-ml-sm">Vencida</q-badge>
+            </div>
           </div>
           <div class="col-12 col-sm-6">
             <div class="data-label">Versión</div>
@@ -82,14 +91,14 @@ function subtotalItem(item) {
         </div>
         <section v-for="item in items" :key="item.numero" class="cotizacion-item">
           <div class="item-encabezado">
-            <h3 class="item-titulo">Ítem {{ item.numero }}</h3>
+            <h3 class="item-titulo">Muestra {{ item.numero }}</h3>
             <p v-if="item.descripcion_muestra" class="item-descripcion">
               {{ item.descripcion_muestra }}
             </p>
           </div>
           <div class="ensayos-contenedor">
             <table class="ensayos-tabla">
-              <caption class="visually-hidden">Ensayos del ítem {{ item.numero }}</caption>
+              <caption class="visually-hidden">Ensayos de la muestra {{ item.numero }}</caption>
               <thead>
                 <tr>
                   <th scope="col">Ensayo</th>
@@ -112,9 +121,9 @@ function subtotalItem(item) {
               </tbody>
             </table>
           </div>
-          <p v-if="!item.detalle?.length" class="q-pa-md texto-suave">Sin ensayos registrados en este ítem.</p>
+          <p v-if="!item.detalle?.length" class="q-pa-md texto-suave">Sin ensayos registrados en esta muestra.</p>
           <div class="item-subtotal">
-            <span>Subtotal del ítem {{ item.numero }}</span>
+            <span>Subtotal de la muestra {{ item.numero }}</span>
             <strong>{{ formatMoney(subtotalItem(item)) }}</strong>
           </div>
         </section>
@@ -137,7 +146,7 @@ function subtotalItem(item) {
         </div>
         <div class="q-pa-md">
           <div class="resumen-fila q-mb-md">
-            <span class="texto-suave">Ítems cotizados</span>
+            <span class="texto-suave">Muestras cotizadas</span>
             <strong>{{ items.length }}</strong>
           </div>
           <div class="resumen-fila q-mb-md">

@@ -276,6 +276,7 @@ test('la cotizacion por items congela snapshot y calcula cantidades', async () =
 
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     items: [
       {
         numero: 1,
@@ -314,6 +315,7 @@ test('V2 reemplaza V1 y solo la ultima version se puede decidir', async () => {
   });
   const v1 = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -375,6 +377,7 @@ test('flujo multi-item y multi-muestra llega a Finalizada', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     items: [
       {
         numero: 1,
@@ -499,6 +502,7 @@ test('una cotizacion en 0 no genera cupon', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -582,6 +586,7 @@ test('los endpoints de Excel responden el archivo y validan permisos', async () 
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -656,6 +661,7 @@ test('genera la cotizacion y el acta de recepcion en Excel', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     items: [
       {
         numero: 1,

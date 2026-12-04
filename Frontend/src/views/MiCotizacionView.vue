@@ -11,6 +11,7 @@ import FirmaDigital from "@/components/Domain/FirmaDigital.vue";
 import { useNotificar } from "@/composables/useNotificar";
 import { decidir, descargarExcel, obtener } from "@/services/cotizaciones.service";
 import { LONGITUDES } from "@/utils/contrato";
+import { fechaValidezNoPasada } from "@/utils/formatDate";
 import { maximo } from "@/utils/reglas";
 import { validarDecisionCotizacion } from "@/utils/validaciones";
 
@@ -30,6 +31,10 @@ const motivo = ref("");
 const errorMotivo = ref("");
 
 const esPendiente = computed(() => cotizacion.value?.estado === "PENDIENTE");
+
+const estaVencida = computed(
+  () => esPendiente.value && !fechaValidezNoPasada(cotizacion.value?.fecha_validez)
+);
 
 const codigo = computed(() => {
   const c = cotizacion.value;
@@ -170,6 +175,15 @@ async function rechazar() {
             <p class="texto-suave q-mb-md">
               Revisa la oferta. Para aceptarla debes firmar digitalmente.
             </p>
+            <q-banner
+              v-if="estaVencida"
+              dense
+              rounded
+              class="bg-warning text-dark q-mb-md"
+              role="status"
+            >
+              Esta cotización está vencida. Solicita una nueva versión al laboratorio.
+            </q-banner>
             <q-btn
               unelevated
               no-caps
@@ -177,6 +191,7 @@ async function rechazar() {
               icon="draw"
               label="Firmar y aceptar"
               class="full-width q-mb-sm"
+              :disable="estaVencida"
               @click="abrirAceptar"
             />
             <q-btn

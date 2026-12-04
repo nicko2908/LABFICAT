@@ -12,7 +12,15 @@
  *  - Solo se puede decidir la ultima versión.
  */
 import ApiError from '../utils/ApiError.js';
+import env from '../config/env.js';
 import { paginacion } from '../utils/paginacion.js';
+import {
+  esFechaValidezVencida,
+  fechaISODeValor,
+  fechaValidezDesdeISO,
+  fechaValidezPorDefecto,
+  hoyISO,
+} from '../utils/fechas.js';
 import {
   ESTADO_COTIZACION,
   ESTADO_COTIZACION_LISTA,
@@ -39,7 +47,35 @@ const POPULATE_COTIZACION = [
 ];
 
 /**
+ * Valida y normaliza la fecha de validez.
+ *
+ * Regla estricta: es obligatoria y debe ser hoy o una fecha futura.
+ * Se guarda a medianoche UTC para tratarla como fecha sin hora.
+ *
+ * @param {unknown} valor
+ * @param {{ requerida?: boolean }} [opciones]
+ * @returns {Date|null}
+ */
+function normalizarFechaValidez(valor, { requerida = true } = {}) {
+  if (valor === undefined || valor === null || valor === '') {
+    if (!requerida) return null;
+    throw ApiError.badRequest('La fecha de validez es obligatoria');
+  }
+
+  const iso = fechaISODeValor(valor);
+  if (!iso) {
+    throw ApiError.badRequest('La fecha de validez no es válida');
+  }
+  if (iso < hoyISO()) {
+    throw ApiError.badRequest('La fecha de validez no puede ser anterior a hoy');
+  }
+
+  return fechaValidezDesdeISO(iso);
+}
+
+/**
  * Normaliza items[] (o el detalle plano legado) a una estructura unica.
+ * Cada muestra agrupa los ensayos que se le realizaran.
  */
 function normalizarItems({ items, detalle }) {
   let entrada = null;
@@ -51,7 +87,7 @@ function normalizarItems({ items, detalle }) {
   }
 
   if (!entrada) {
-    throw ApiError.badRequest('items (o detalle) debe ser un arreglo no vacío');
+    throw ApiError.badRequest('Debe enviar al menos una muestra para cotizar');
   }
 
   const numeros = new Set();
@@ -62,15 +98,15 @@ function normalizarItems({ items, detalle }) {
       : Number(item.numero);
 
     if (!Number.isInteger(numero) || numero < 1) {
-      throw ApiError.badRequest('El número de item no es válido');
+      throw ApiError.badRequest('El número de muestra no es válido');
     }
     if (numeros.has(numero)) {
-      throw ApiError.badRequest('Los numeros de item no pueden repetirse');
+      throw ApiError.badRequest('Los números de muestra no pueden repetirse');
     }
     numeros.add(numero);
 
     if (!Array.isArray(item.detalle) || item.detalle.length === 0) {
-      throw ApiError.badRequest(`El item ${numero} requiere al menos un ensayo`);
+      throw ApiError.badRequest(`La muestra ${numero} requiere al menos un ensayo`);
     }
 
     const vistos = new Set();
@@ -81,7 +117,7 @@ function normalizarItems({ items, detalle }) {
 
       const id = String(linea.analisis);
       if (vistos.has(id)) {
-        throw ApiError.badRequest(`No se permiten analisis duplicados en el item ${numero}`);
+        throw ApiError.badRequest(`No se permiten análisis duplicados en la muestra ${numero}`);
       }
       vistos.add(id);
 
@@ -256,6 +292,9 @@ async function crearCotizacion({
   usuarioId = null,
 }) {
   const itemsNormalizados = normalizarItems({ items, detalle });
+  const fechaValidezNormalizada = normalizarFechaValidez(fechaValidez, {
+    requerida: true,
+  });
 
   const resultado = await conTransaccion(async (session) => {
     const solicitud = await Solicitud.findById(solicitudId).session(session);
@@ -302,7 +341,7 @@ async function crearCotizacion({
           valor_total: valorTotal,
           cliente_snapshot: snapshot,
           observaciones_propuesta: observacionesPropuesta,
-          fecha_validez: fechaValidez ? new Date(fechaValidez) : null,
+          fecha_validez: fechaValidezNormalizada,
           estado: ESTADO_COTIZACION.PENDIENTE,
         },
       ],
@@ -403,8 +442,20 @@ async function actualizarCotizacion({
     if (observacionesPropuesta !== undefined) {
       actual.observaciones_propuesta = observacionesPropuesta;
     }
+
     if (fechaValidez !== undefined) {
-      actual.fecha_validez = fechaValidez ? new Date(fechaValidez) : null;
+      actual.fecha_validez = normalizarFechaValidez(fechaValidez, {
+        requerida: true,
+      });
+    } else {
+      // Edición estricta: si no se envía una fecha nueva, la existente debe
+      // seguir siendo válida. Una cotización vencida obliga a renovar la fecha.
+      const isoActual = fechaISODeValor(actual.fecha_validez);
+      if (!isoActual || isoActual < hoyISO()) {
+        throw ApiError.badRequest(
+          'La cotización está vencida o no tiene fecha de validez. Asigne una fecha nueva.'
+        );
+      }
     }
 
     await actual.save({ session });
@@ -416,7 +467,11 @@ async function actualizarCotizacion({
  * Crea una nueva versión (V2...) a partir de la ultima versión PENDIENTE.
  * La versión anterior queda REEMPLAZADA y no se puede decidir.
  */
-async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
+async function crearNuevaVersion({
+  cotizacionId,
+  fechaValidez,
+  usuarioId = null,
+}) {
   return conTransaccion(async (session) => {
     const previa = await Cotizacion.findById(cotizacionId).session(session);
     if (!previa) throw ApiError.notFound('Cotización no encontrada');
@@ -451,6 +506,13 @@ async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
       throw ApiError.conflict('La cotización cambió de estado durante la operación');
     }
 
+    const fechaValidezNueva = normalizarFechaValidez(
+      fechaValidez === undefined || fechaValidez === null || fechaValidez === ''
+        ? fechaValidezPorDefecto(env.negocio.cotizacionVigenciaDias)
+        : fechaValidez,
+      { requerida: true }
+    );
+
     const copiarItems = (previa.items || []).map((item) => ({
       numero: item.numero,
       descripcion_muestra: item.descripcion_muestra,
@@ -479,7 +541,7 @@ async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
           valor_total: previa.valor_total,
           cliente_snapshot: previa.cliente_snapshot,
           observaciones_propuesta: previa.observaciones_propuesta,
-          fecha_validez: previa.fecha_validez,
+          fecha_validez: fechaValidezNueva,
           estado: ESTADO_COTIZACION.PENDIENTE,
         },
       ],
@@ -520,6 +582,15 @@ async function decidirCotizacion({
 
     if (cotizacion.estado !== ESTADO_COTIZACION.PENDIENTE) {
       throw ApiError.conflict('La cotización ya fue decidida o reemplazada');
+    }
+
+    if (
+      decision === ESTADO_COTIZACION.ACEPTADA &&
+      esFechaValidezVencida(cotizacion.fecha_validez)
+    ) {
+      throw ApiError.conflict(
+        'La cotización está vencida. Solicite una nueva versión.'
+      );
     }
 
     const masNueva = await Cotizacion.findOne({

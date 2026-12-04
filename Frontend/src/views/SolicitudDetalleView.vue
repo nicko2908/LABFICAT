@@ -11,9 +11,14 @@ import { useNotificar } from "@/composables/useNotificar";
 import * as clientes from "@/services/clientes.service";
 import * as cotizaciones from "@/services/cotizaciones.service";
 import * as solicitudes from "@/services/solicitudes.service";
-import { LONGITUDES } from "@/utils/contrato";
+import { LIMITES, LONGITUDES } from "@/utils/contrato";
 import { colorEstado, etiquetaEstado, transicionesSolicitud } from "@/utils/estados";
-import { formatDate, formatDateTime } from "@/utils/formatDate";
+import {
+  fechaValidezPorDefecto,
+  formatDate,
+  formatDateTime,
+  hoyISO,
+} from "@/utils/formatDate";
 import { formatMoney } from "@/utils/formatMoney";
 import { maximo } from "@/utils/reglas";
 import { validarCotizacion } from "@/utils/validaciones";
@@ -33,7 +38,11 @@ const historial = ref([]);
 const listaCotizaciones = ref([]);
 
 const items = ref(nuevaCotizacionInicial());
-const propuesta = ref({ observaciones_propuesta: "", fecha_validez: "" });
+const propuesta = ref({
+  observaciones_propuesta: "",
+  fecha_validez: fechaValidezPorDefecto(LIMITES.cotizacionVigenciaDias),
+});
+const hoy = hoyISO();
 
 const dialogoDesistir = ref(false);
 const motivoDesistir = ref("");
@@ -334,7 +343,7 @@ async function cerrarSolicitud() {
 
             <div v-else-if="puedeCotizar">
               <p class="texto-suave">
-                La solicitud no tiene cotización. Define los ítems y los ensayos
+                La solicitud no tiene cotización. Define las muestras y los ensayos
                 para enviarla al cliente.
               </p>
 
@@ -350,7 +359,8 @@ async function cerrarSolicitud() {
                     v-model="propuesta.fecha_validez"
                     type="date"
                     outlined
-                    label="Valida hasta"
+                    label="Válida hasta"
+                    :min="hoy"
                   />
                 </div>
                 <div class="col-12 col-md-7">

@@ -105,8 +105,10 @@ async function actualizar(req, res, next) {
 /** POST /cotizaciones/:id/nueva-versión */
 async function nuevaVersion(req, res, next) {
   try {
+    const { fecha_validez } = req.body || {};
     const doc = await crearNuevaVersion({
       cotizacionId: req.params.id,
+      fechaValidez: fecha_validez,
       usuarioId: actorId(req),
     });
     await poblarCotizacion(doc);

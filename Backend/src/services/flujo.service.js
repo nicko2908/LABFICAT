@@ -51,7 +51,9 @@ const MENSAJES_ESTADO_CLIENTE = {
  * @template T
  */
 async function conTransaccion(fn, opciones = {}) {
-  // Si MONGO_TRANSACTIONS=false, ejecuta sin transaccion (MongoDB Atlas gratuito / replica set)
+  // MONGO_TRANSACTIONS=false solo para instalaciones standalone sin soporte de
+  // transacciones. En Atlas o replica set debe quedar en true para no perder
+  // atomicidad en los flujos que tocan varios documentos.
   const usarTransaccion = process.env.MONGO_TRANSACTIONS !== 'false';
 
   if (!usarTransaccion) {

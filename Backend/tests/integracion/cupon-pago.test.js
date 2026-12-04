@@ -93,6 +93,7 @@ async function crearCotizacionAceptada({
 
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -229,6 +230,7 @@ test('crearCupon rechaza cotizacion no aceptada', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });

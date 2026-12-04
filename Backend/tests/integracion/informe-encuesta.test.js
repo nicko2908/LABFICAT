@@ -118,6 +118,7 @@ async function crearEscenario({ finalizar = true } = {}) {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });

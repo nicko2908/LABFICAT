@@ -136,6 +136,8 @@ export const LIMITES = {
    * Espejo de `TOKEN_RECUPERACION_MINUTOS` en Backend/src/config/env.js (default 30).
    */
   recuperacionTokenMinutos: 30,
+  /** Días de vigencia por defecto de una cotización. */
+  cotizacionVigenciaDias: 10,
   prioridad: { min: 1, max: 10 },
   observacionesRecepcion: { min: 1, max: 7 },
   puntajeEncuesta: { min: 1, max: 5 },

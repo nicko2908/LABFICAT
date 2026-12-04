@@ -78,6 +78,10 @@ services:
         value: "5"
       - key: TOKEN_RECUPERACION_MINUTOS
         value: "30"
+      - key: COTIZACION_VIGENCIA_DIAS
+        value: "10"
+      - key: MONGO_TRANSACTIONS
+        value: "true"
       - key: RESPONSABLE_LABORATORIO
         value: Responsable LABFICAT
 

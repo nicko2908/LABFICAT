@@ -127,6 +127,11 @@ async function validarCodigos({ departamento_codigo, municipio_codigo } = {}) {
   if (munCodigo && !/^\d{5}$/.test(munCodigo)) {
     throw ApiError.badRequest('El código de municipio debe tener 5 dígitos (DANE)');
   }
+  if (depCodigo && munCodigo && !munCodigo.startsWith(depCodigo)) {
+    throw ApiError.badRequest(
+      'El municipio indicado no pertenece al departamento seleccionado'
+    );
+  }
 
   const { departamentos, municipiosPorDepartamento } = await cargarDataset();
 

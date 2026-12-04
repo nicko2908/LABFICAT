@@ -192,8 +192,8 @@ async function generarCotizacionXlsx(cotizacionId) {
     : [{ numero: 1, descripcion_muestra: null, detalle: cotizacion.detalle || [] }];
   const item = items[0];
   ws.getCell('A16').value = item.descripcion_muestra
-    ? `Ítem ${item.numero} - ${item.descripcion_muestra}`
-    : `Ítem ${item.numero}`;
+    ? `Muestra ${item.numero} - ${item.descripcion_muestra}`
+    : `Muestra ${item.numero}`;
 
   const lineas = (item.detalle || []).slice(0, 3);
   for (let i = 0; i < 3; i += 1) {
@@ -238,10 +238,10 @@ async function generarCotizacionXlsx(cotizacionId) {
 
   const advertencias = [];
   if (items.length > 1) {
-    advertencias.push('La plantilla imprime solo el primer item de la cotización');
+    advertencias.push('La plantilla imprime solo la primera muestra de la cotización');
   }
   if ((item.detalle || []).length > 3) {
-    advertencias.push('La plantilla imprime solo los primeros 3 ensayos del item');
+    advertencias.push('La plantilla imprime solo los primeros 3 ensayos de la muestra');
   }
 
   return {

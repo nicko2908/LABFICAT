@@ -101,6 +101,8 @@
   --surface-panel: #ffffff;
   --surface-nested: #f9fafb;
 
+  --shadow-lg: 0 18px 48px color-mix(in oklab, var(--color-text-strong) 18%, transparent);
+
   /* Estados semanticos (contraste AA sobre blanco) */
   --color-danger: #b01f30;
   --color-success: var(--color-accent-strong);

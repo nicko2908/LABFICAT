@@ -17,8 +17,10 @@ import {
 } from '../../src/services/solicitud.service.js';
 import {
   crearCotizacion,
+  crearNuevaVersion,
   decidirCotizacion,
 } from '../../src/services/cotizacion.service.js';
+import { fechaISODeValor, hoyISO } from '../../src/utils/fechas.js';
 import {
   verificarPropietarioSolicitud,
   verificarPropietarioCotizacion,
@@ -168,6 +170,7 @@ test('crearCotizacion externa calcula tarifas y transiciona la solicitud', async
 
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [
       { analisis: a1._id },
       { analisis: a2._id, tarifa_aplicada: 500 },
@@ -200,6 +203,7 @@ test('crearCotizacion interna aplica tarifa 0', async () => {
 
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -223,6 +227,7 @@ test('crearCotizacion rechaza un analisis ajeno a la solicitud', async () => {
     () =>
       crearCotizacion({
         solicitudId: solicitud._id,
+        fechaValidez: '2099-12-31',
         detalle: [{ analisis: ajeno._id }],
         usuarioId: usuario._id,
       }),
@@ -248,6 +253,7 @@ test('crearCotizacion rechaza analisis duplicados', async () => {
     () =>
       crearCotizacion({
         solicitudId: solicitud._id,
+        fechaValidez: '2099-12-31',
         detalle: [
           { analisis: analisis._id },
           { analisis: analisis._id },
@@ -268,6 +274,7 @@ test('decidirCotizacion acepta y sincroniza la solicitud', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -306,6 +313,7 @@ test('decidirCotizacion rechaza y desiste la solicitud', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -335,6 +343,7 @@ test('decidirCotizacion no permite decidir dos veces', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -392,6 +401,7 @@ test('verificarPropietarioCotizacion usa la solicitud de la cotizacion', async (
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: a.usuario._id,
   });
@@ -476,6 +486,7 @@ test('POST /cotizaciones (coordinador) transiciona la solicitud', async () => {
     token: tokenCoord,
     body: {
       solicitud: String(solicitud._id),
+      fecha_validez: '2099-12-31',
       detalle: [{ analisis: String(analisis._id) }],
     },
   });
@@ -496,6 +507,7 @@ test('PATCH decision y GET /cotizaciones/mias funcionan para el cliente', async 
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -531,6 +543,7 @@ test('PUT /solicitudes/:id rechaza editar una solicitud ya cotizada', async () =
   });
   await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -555,6 +568,7 @@ test('decidirCotizacion rechaza un motivo vacio', async () => {
   });
   const cotizacion = await crearCotizacion({
     solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
     detalle: [{ analisis: analisis._id }],
     usuarioId: usuario._id,
   });
@@ -572,4 +586,123 @@ test('decidirCotizacion rechaza un motivo vacio', async () => {
 
   const recargada = await Solicitud.findById(solicitud._id);
   assert.equal(recargada.estado, ESTADO_SOLICITUD.COTIZADA);
+});
+
+test('crearCotizacion exige una fecha de validez', async () => {
+  const { usuario, cliente } = await crearCliente();
+  const analisis = await crearAnalisis('Analisis fecha obligatoria', 1000);
+  const solicitud = await crearSolicitud({
+    clienteId: cliente._id,
+    analisis: [analisis._id],
+    usuarioId: usuario._id,
+  });
+
+  await assert.rejects(
+    () =>
+      crearCotizacion({
+        solicitudId: solicitud._id,
+        detalle: [{ analisis: analisis._id }],
+        usuarioId: usuario._id,
+      }),
+    (err) => err.status === 400 && /obligatoria/i.test(err.message)
+  );
+});
+
+test('crearCotizacion rechaza una fecha de validez pasada o invalida', async () => {
+  const { usuario, cliente } = await crearCliente();
+  const analisis = await crearAnalisis('Analisis fecha pasada', 1000);
+  const solicitud = await crearSolicitud({
+    clienteId: cliente._id,
+    analisis: [analisis._id],
+    usuarioId: usuario._id,
+  });
+
+  await assert.rejects(
+    () =>
+      crearCotizacion({
+        solicitudId: solicitud._id,
+        fechaValidez: '2014-01-01',
+        detalle: [{ analisis: analisis._id }],
+        usuarioId: usuario._id,
+      }),
+    (err) => err.status === 400 && /anterior a hoy/i.test(err.message)
+  );
+
+  await assert.rejects(
+    () =>
+      crearCotizacion({
+        solicitudId: solicitud._id,
+        fechaValidez: 'no-es-fecha',
+        detalle: [{ analisis: analisis._id }],
+        usuarioId: usuario._id,
+      }),
+    (err) => err.status === 400 && /no es válida/i.test(err.message)
+  );
+});
+
+test('decidirCotizacion bloquea aceptar una cotizacion vencida', async () => {
+  const { usuario, cliente } = await crearCliente();
+  const analisis = await crearAnalisis('Analisis vencida', 1000);
+  const solicitud = await crearSolicitud({
+    clienteId: cliente._id,
+    analisis: [analisis._id],
+    usuarioId: usuario._id,
+  });
+  const cotizacion = await crearCotizacion({
+    solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
+    detalle: [{ analisis: analisis._id }],
+    usuarioId: usuario._id,
+  });
+
+  await Cotizacion.updateOne(
+    { _id: cotizacion._id },
+    { $set: { fecha_validez: new Date('2014-01-01T00:00:00.000Z') } }
+  );
+
+  await assert.rejects(
+    () =>
+      decidirCotizacion({
+        cotizacionId: cotizacion._id,
+        decision: 'ACEPTADA',
+        firma: {
+          ruta: 'firmas/test.png',
+          key: 'firmas/test.png',
+          hash: 'hash-test',
+          proveedor: 'r2',
+          bucket: 'labficat-test',
+          content_type: 'image/png',
+        },
+        usuarioId: usuario._id,
+      }),
+    (err) => err.status === 409 && /vencida/i.test(err.message)
+  );
+
+  const recargada = await Solicitud.findById(solicitud._id);
+  assert.equal(recargada.estado, ESTADO_SOLICITUD.COTIZADA);
+});
+
+test('crearNuevaVersion asigna una fecha de validez vigente', async () => {
+  const { usuario, cliente } = await crearCliente();
+  const analisis = await crearAnalisis('Analisis version', 1000);
+  const solicitud = await crearSolicitud({
+    clienteId: cliente._id,
+    analisis: [analisis._id],
+    usuarioId: usuario._id,
+  });
+  const v1 = await crearCotizacion({
+    solicitudId: solicitud._id,
+    fechaValidez: '2099-12-31',
+    detalle: [{ analisis: analisis._id }],
+    usuarioId: usuario._id,
+  });
+
+  const v2 = await crearNuevaVersion({
+    cotizacionId: v1._id,
+    usuarioId: usuario._id,
+  });
+
+  const iso = fechaISODeValor(v2.fecha_validez);
+  assert.ok(iso);
+  assert.ok(iso >= hoyISO());
 });

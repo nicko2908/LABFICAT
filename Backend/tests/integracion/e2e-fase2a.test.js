@@ -227,6 +227,7 @@ test('flujo E2E completo de la Fase 2A', async () => {
     token: tokenCoord,
     body: {
       solicitud: String(solicitudId),
+      fecha_validez: '2099-12-31',
       detalle: [{ analisis: String(analisis._id) }],
     },
   });

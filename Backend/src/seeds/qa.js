@@ -135,6 +135,7 @@ async function sembrarDemo({ cliente, usuario, analisis }) {
       descripcion_muestra: `Muestra demo ${indice + 1}`,
       detalle: [{ analisis: item._id }],
     })),
+    fechaValidez: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
     usuarioId: usuario._id,
   });
 

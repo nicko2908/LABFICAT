@@ -12,8 +12,13 @@ import { useConfirmar } from "@/composables/useConfirmar";
 import { useNotificar } from "@/composables/useNotificar";
 import * as cotizaciones from "@/services/cotizaciones.service";
 import * as solicitudes from "@/services/solicitudes.service";
-import * as catalogos from "@/services/catalogos.service";
-import { LONGITUDES } from "@/utils/contrato";
+import { LIMITES, LONGITUDES } from "@/utils/contrato";
+import {
+  fechaISODeValor,
+  fechaValidezPorDefecto,
+  formatFechaValidez,
+  hoyISO,
+} from "@/utils/formatDate";
 import { maximo } from "@/utils/reglas";
 import { validarCotizacion } from "@/utils/validaciones";
 
@@ -32,6 +37,7 @@ const editando = ref(false);
 
 const items = ref([]);
 const propuesta = ref({ observaciones_propuesta: "", fecha_validez: "" });
+const hoy = hoyISO();
 
 const codigo = computed(() => {
   const c = cotizacion.value;
@@ -58,7 +64,6 @@ const tieneFirma = computed(
 const clienteSnapshot = computed(() => cotizacion.value?.cliente_snapshot || null);
 
 const analisisDisponibles = computed(() => solicitud.value?.analisis || []);
-const analisisGenerales = ref([]);
 
 onMounted(cargar);
 
@@ -74,10 +79,6 @@ async function cargar() {
       const respuestaSolicitud = await solicitudes.obtener(idSolicitud);
       solicitud.value = respuestaSolicitud.datos;
     }
-
-    // Cargar todos los ensayos generales para que el coordinador pueda agregar más
-    const respAnalisis = await catalogos.listarAnalisis({ activo: true, limit: 200 });
-    analisisGenerales.value = respAnalisis.datos || [];
   } catch (err) {
     error.value = true;
     notificarError(err);
@@ -107,9 +108,9 @@ function activarEdicion() {
   items.value = clonarItems();
   propuesta.value = {
     observaciones_propuesta: cotizacion.value?.observaciones_propuesta || "",
-    fecha_validez: cotizacion.value?.fecha_validez
-      ? String(cotizacion.value.fecha_validez).slice(0, 10)
-      : "",
+    fecha_validez:
+      fechaISODeValor(cotizacion.value?.fecha_validez) ||
+      fechaValidezPorDefecto(LIMITES.cotizacionVigenciaDias),
   };
   editando.value = true;
 }
@@ -149,18 +150,21 @@ async function guardarEdicion() {
 }
 
 async function crearNuevaVersion() {
+  const fechaValidez = fechaValidezPorDefecto(LIMITES.cotizacionVigenciaDias);
   const confirmado = await confirmar({
-    titulo: "Nueva version",
+    titulo: "Nueva versión",
     mensaje:
-      "La versión actual quedará reemplazada y el cliente deberá revisar la nueva oferta.",
-    textoOk: "Crear version",
+      `La versión actual quedará reemplazada y la nueva tendrá validez hasta ${formatFechaValidez(fechaValidez)}.`,
+    textoOk: "Crear versión",
   });
   if (!confirmado) return;
 
   procesando.value = true;
   try {
-    const respuesta = await cotizaciones.nuevaVersion(cotizacion.value._id);
-    notificarOk(`Nueva version creada: V${respuesta.datos.version}`);
+    const respuesta = await cotizaciones.nuevaVersion(cotizacion.value._id, {
+      fecha_validez: fechaValidez,
+    });
+    notificarOk(`Nueva versión creada: V${respuesta.datos.version}`);
     router.push({
       name: "cotizacion-detalle",
       params: { id: respuesta.datos._id },
@@ -255,7 +259,6 @@ async function crearNuevaVersion() {
         <CotizacionItems
           v-model="items"
           :analisis="analisisDisponibles"
-          :analisis-generales="analisisGenerales"
           :es-interno="esInterno"
         />
 
@@ -265,7 +268,8 @@ async function crearNuevaVersion() {
               v-model="propuesta.fecha_validez"
               type="date"
               outlined
-              label="Valida hasta"
+              label="Válida hasta"
+              :min="hoy"
             />
           </div>
           <div class="col-12 col-md-7">

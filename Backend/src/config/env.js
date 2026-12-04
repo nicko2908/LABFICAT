@@ -94,6 +94,7 @@ const env = {
     cuponVigenciaDias: numero('CUPON_VIGENCIA_DIAS', 5),
     cuponUmbralRecordatorioDias: numero('CUPON_UMBRAL_RECORDATORIO_DIAS', 5),
     tokenRecuperacionMinutos: numero('TOKEN_RECUPERACION_MINUTOS', 30),
+    cotizacionVigenciaDias: numero('COTIZACION_VIGENCIA_DIAS', 10),
   },
 };
 
