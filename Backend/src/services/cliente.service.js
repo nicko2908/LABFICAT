@@ -11,6 +11,7 @@ import { TIPO_CLIENTE, ROLES } from '../config/constants.js';
 import { parseBoolean } from '../utils/booleanos.js';
 import { crearRegexBusqueda } from '../utils/regex.js';
 import { resolverTipologia, tipoClienteDeTipologia } from '../utils/tipologias.js';
+import { normalizarCodigo, resolverUbicacion, validarCodigos } from './divipola.service.js';
 import { paginacion } from '../utils/paginacion.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
 import ApiError from '../utils/ApiError.js';
@@ -101,6 +102,8 @@ async function crear(datos = {}) {
     direccion,
     ciudad,
     departamento,
+    departamento_codigo,
+    municipio_codigo,
     cargo,
     persona_contacto,
   } = datos;
@@ -108,6 +111,15 @@ async function crear(datos = {}) {
   if (!nombres || !apellidos || !tipo_documento || !numero_documento || !correo) {
     throw ApiError.badRequest('nombres, apellidos, tipo_documento, numero_documento y correo son obligatorios');
   }
+
+  // DIVIPOLA: valida los códigos DANE y los resuelve a nombre legible.
+  await validarCodigos({ departamento_codigo, municipio_codigo });
+  const ubicacion = await resolverUbicacion({
+    departamento_codigo,
+    municipio_codigo,
+    ciudad,
+    departamento,
+  });
 
   const correoNorm = String(correo).toLowerCase().trim();
   const duplicado = await Usuario.findOne({
@@ -144,8 +156,10 @@ async function crear(datos = {}) {
       razon_social: razon_social || null,
       nit: nit || null,
       direccion: direccion || null,
-      ciudad: ciudad || null,
-      departamento: departamento || null,
+      ciudad: ubicacion.ciudad,
+      departamento: ubicacion.departamento,
+      departamento_codigo: normalizarCodigo(departamento_codigo, 2),
+      municipio_codigo: normalizarCodigo(municipio_codigo, 5),
       cargo: cargo || null,
       persona_contacto: persona_contacto || null,
       acepta_tratamiento_datos: false,

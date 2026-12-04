@@ -151,7 +151,7 @@ const openapi = {
         properties: {
           nombres: { type: 'string' },
           apellidos: { type: 'string' },
-          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI', 'RC'] },
+          tipo_documento: { type: 'string', enum: ['CC', 'CE', 'NIT', 'PP', 'TI'] },
           numero_documento: { type: 'string' },
           correo: { type: 'string', format: 'email' },
           contrasena: { type: 'string', minLength: 8 },

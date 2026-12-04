@@ -278,6 +278,8 @@ async function crearCuenta() {
                 :options="municipiosSeleccionados"
                 option-label="nombre"
                 option-value="codigo"
+                emit-value
+                map-options
                 outlined
                 label="Municipio"
                 :rules="[seleccionRequerida('el municipio')]"
@@ -358,3 +360,60 @@ async function crearCuenta() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.registro-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--color-brand);
+}
+
+.registro-caja {
+  width: 100%;
+  max-width: 600px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.marca-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.marca-encabezado__texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.marca-encabezado__nombre {
+  font-size: var(--text-title-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-strong);
+}
+
+.marca-encabezado__detalle {
+  font-size: var(--text-body-sm);
+  color: var(--color-slate);
+}
+
+.auth-titulo {
+  margin: 0;
+  font-size: var(--text-title-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-strong);
+}
+
+.texto-suave {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-slate);
+}
+
+.tarjeta {
+  border-radius: var(--radius-lg);
+}
+</style>

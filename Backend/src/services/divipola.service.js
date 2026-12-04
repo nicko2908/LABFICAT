@@ -65,5 +65,107 @@ async function listarMunicipiosPorDepartamento(codigo) {
   return municipiosPorDepartamento.get(valor) ?? [];
 }
 
-export { listarDepartamentos, listarMunicipiosPorDepartamento };
-export default { listarDepartamentos, listarMunicipiosPorDepartamento };
+/**
+ * Resuelve códigos DANE a los nombres legibles que sí persiste el perfil del
+ * cliente (`ciudad` / `departamento`), que es lo que imprime la cotización.
+ *
+ * Acepta también los nombres ya escritos a mano (fallback legacy): si no hay
+ * código, o el código no existe en el dataset, se conserva lo recibido.
+ *
+ * @param {{ departamento_codigo?: string, municipio_codigo?: string,
+ *           ciudad?: string, departamento?: string }} datos
+ * @returns {Promise<{ ciudad: string|null, departamento: string|null }>}
+ */
+async function resolverUbicacion({
+  departamento_codigo,
+  municipio_codigo,
+  ciudad,
+  departamento,
+} = {}) {
+  const { departamentos, municipiosPorDepartamento } = await cargarDataset();
+
+  let nombreDepartamento = departamento || null;
+  let nombreCiudad = ciudad || null;
+
+  const depCodigo = String(departamento_codigo ?? '').trim();
+  const munCodigo = String(municipio_codigo ?? '').trim();
+
+  // El municipio manda: si llega, deriva también su departamento.
+  if (/^\d{5}$/.test(munCodigo)) {
+    const depDelMunicipio = munCodigo.slice(0, 2);
+    const municipio = (municipiosPorDepartamento.get(depDelMunicipio) || []).find(
+      (m) => m.codigo === munCodigo
+    );
+    if (municipio) {
+      nombreCiudad = municipio.nombre;
+      if (!/^\d{2}$/.test(depCodigo)) {
+        const dep = departamentos.find((d) => d.codigo === depDelMunicipio);
+        if (dep) nombreDepartamento = dep.nombre;
+      }
+    }
+  }
+
+  if (/^\d{2}$/.test(depCodigo)) {
+    const dep = departamentos.find((d) => d.codigo === depCodigo);
+    if (dep) nombreDepartamento = dep.nombre;
+  }
+
+  return { ciudad: nombreCiudad, departamento: nombreDepartamento };
+}
+
+/**
+ * Valida que los códigos DANE enviados existan en el dataset.
+ * Lanza 400 si alguno viene mal formado o no corresponde a una ubicación real.
+ */
+async function validarCodigos({ departamento_codigo, municipio_codigo } = {}) {
+  const depCodigo = String(departamento_codigo ?? '').trim();
+  const munCodigo = String(municipio_codigo ?? '').trim();
+
+  if (depCodigo && !/^\d{2}$/.test(depCodigo)) {
+    throw ApiError.badRequest('El código de departamento debe tener 2 dígitos (DANE)');
+  }
+  if (munCodigo && !/^\d{5}$/.test(munCodigo)) {
+    throw ApiError.badRequest('El código de municipio debe tener 5 dígitos (DANE)');
+  }
+
+  const { departamentos, municipiosPorDepartamento } = await cargarDataset();
+
+  if (depCodigo && !departamentos.some((d) => d.codigo === depCodigo)) {
+    throw ApiError.badRequest('El departamento indicado no existe en la DIVIPOLA');
+  }
+
+  if (munCodigo) {
+    const lista = municipiosPorDepartamento.get(munCodigo.slice(0, 2)) || [];
+    if (!lista.some((m) => m.codigo === munCodigo)) {
+      throw ApiError.badRequest('El municipio indicado no existe en la DIVIPOLA');
+    }
+  }
+}
+
+/**
+ * Normaliza un código DANE a su ancho fijo con ceros a la izquierda.
+ * Devuelve `null` cuando no hay valor, para no guardar strings vacíos.
+ * @param {unknown} valor
+ * @param {number} ancho - 2 para departamento, 5 para municipio.
+ * @returns {string|null}
+ */
+function normalizarCodigo(valor, ancho) {
+  const limpio = String(valor ?? '').trim();
+  if (!limpio) return null;
+  return limpio.padStart(ancho, '0');
+}
+
+export {
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
+  resolverUbicacion,
+  validarCodigos,
+  normalizarCodigo,
+};
+export default {
+  listarDepartamentos,
+  listarMunicipiosPorDepartamento,
+  resolverUbicacion,
+  validarCodigos,
+  normalizarCodigo,
+};

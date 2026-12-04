@@ -45,12 +45,19 @@ const MENSAJES_ESTADO_CLIENTE = {
  *     await OtroModelo.updateOne(filtro, cambio, { session });
  *   });
  *
- * @param {(session: import('mongoose').ClientSession) => Promise<T>} fn
+ * @param {(session: import('mongoose').ClientSession | null) => Promise<T>} fn
  * @param {object} [opciones] Opciones adicionales de withTransaction.
  * @returns {Promise<T>}
  * @template T
  */
 async function conTransaccion(fn, opciones = {}) {
+  // Si MONGO_TRANSACTIONS=false, ejecuta sin transaccion (MongoDB Atlas gratuito / replica set)
+  const usarTransaccion = process.env.MONGO_TRANSACTIONS !== 'false';
+
+  if (!usarTransaccion) {
+    return fn(null);
+  }
+
   const session = await mongoose.startSession();
 
   try {
@@ -94,7 +101,8 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
   } = opciones;
 
   // Comodidad: si el llamador no abrio una transaccion, la abrimos aquí.
-  if (!session) {
+  // Si session es null explícitamente, significa que transacciones están deshabilitadas (MONGO_TRANSACTIONS=false).
+  if (session === undefined) {
     return conTransaccion((nuevaSession) =>
       transicionarSolicitud(solicitudId, estadoNuevo, {
         ...opciones,

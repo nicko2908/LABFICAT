@@ -12,6 +12,7 @@ import { useConfirmar } from "@/composables/useConfirmar";
 import { useNotificar } from "@/composables/useNotificar";
 import * as cotizaciones from "@/services/cotizaciones.service";
 import * as solicitudes from "@/services/solicitudes.service";
+import * as catalogos from "@/services/catalogos.service";
 import { LONGITUDES } from "@/utils/contrato";
 import { maximo } from "@/utils/reglas";
 import { validarCotizacion } from "@/utils/validaciones";
@@ -57,6 +58,7 @@ const tieneFirma = computed(
 const clienteSnapshot = computed(() => cotizacion.value?.cliente_snapshot || null);
 
 const analisisDisponibles = computed(() => solicitud.value?.analisis || []);
+const analisisGenerales = ref([]);
 
 onMounted(cargar);
 
@@ -72,6 +74,10 @@ async function cargar() {
       const respuestaSolicitud = await solicitudes.obtener(idSolicitud);
       solicitud.value = respuestaSolicitud.datos;
     }
+
+    // Cargar todos los ensayos generales para que el coordinador pueda agregar más
+    const respAnalisis = await catalogos.listarAnalisis({ activo: true, limit: 200 });
+    analisisGenerales.value = respAnalisis.datos || [];
   } catch (err) {
     error.value = true;
     notificarError(err);
@@ -249,6 +255,7 @@ async function crearNuevaVersion() {
         <CotizacionItems
           v-model="items"
           :analisis="analisisDisponibles"
+          :analisis-generales="analisisGenerales"
           :es-interno="esInterno"
         />
 

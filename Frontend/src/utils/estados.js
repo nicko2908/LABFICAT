@@ -220,7 +220,6 @@ export const TIPOS_DOCUMENTO = [
   { label: "NIT", value: "NIT" },
   { label: "Pasaporte", value: "PP" },
   { label: "Tarjeta de identidad", value: "TI" },
-  { label: "Registro civil", value: "RC" },
 ];
 
 export const TIPOS_CLIENTE = {

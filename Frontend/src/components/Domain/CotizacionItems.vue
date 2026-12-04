@@ -8,19 +8,21 @@ import { maximo, numeroMayorA, seleccionRequerida } from "@/utils/reglas";
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   analisis: { type: Array, default: () => [] },
+  analisisGenerales: { type: Array, default: () => [] },
   esInterno: { type: Boolean, default: false },
   soloLectura: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue"]);
 
-const opcionesAnalisis = computed(() =>
-  props.analisis.map((item) => ({
-    label: `${item.codigo ? `${item.codigo} · ` : ""}${item.nombre}`,
+const opcionesAnalisis = computed(() => {
+  const fuente = props.analisisGenerales.length > 0 ? props.analisisGenerales : props.analisis;
+  return fuente.map((item) => ({
+    label: item.nombre,
     value: item._id,
     tarifa: Number(item.tarifa_externo) || 0,
-  }))
-);
+  }));
+});
 
 function clonar(items) {
   return JSON.parse(JSON.stringify(items || []));
@@ -100,7 +102,7 @@ const total = computed(() =>
       class="tarjeta q-pa-md"
     >
       <div class="row items-center justify-between q-mb-sm">
-        <div class="text-subtitle2 text-weight-bold">Item {{ item.numero }}</div>
+        <div class="text-subtitle2 text-weight-bold">Muestra {{ item.numero }}</div>
         <q-btn
           v-if="!soloLectura"
           flat
@@ -108,7 +110,7 @@ const total = computed(() =>
           round
           color="negative"
           icon="delete"
-          aria-label="Quitar item"
+          aria-label="Quitar muestra"
           @click="quitarItem(indiceItem)"
         />
       </div>

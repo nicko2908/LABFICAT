@@ -400,6 +400,8 @@ async function guardar() {
                 :options="municipiosSeleccionados"
                 option-label="nombre"
                 option-value="codigo"
+                emit-value
+                map-options
                 outlined
                 label="Municipio"
                 :disable="!formulario.departamento_codigo"

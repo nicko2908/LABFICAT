@@ -19,7 +19,6 @@ const TIPOS_DOCUMENTO = {
   NIT: 'NIT', // Numero de identificacion tributaria
   PP: 'PP',   // Pasaporte
   TI: 'TI',   // Tarjeta de identidad
-  RC: 'RC',   // Registro civil
 };
 
 const TIPOS_DOCUMENTO_LISTA = Object.values(TIPOS_DOCUMENTO);

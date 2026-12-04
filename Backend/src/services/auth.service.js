@@ -11,6 +11,7 @@ import { ROLES, SEGURIDAD } from '../config/constants.js';
 import { firmar } from '../utils/jwt.js';
 import { resolverTipologia, tipoClienteDeTipologia } from '../utils/tipologias.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
+import { normalizarCodigo, resolverUbicacion, validarCodigos } from './divipola.service.js';
 import ApiError from '../utils/ApiError.js';
 import Rol from '../models/seguridad/Rol.js';
 import Usuario from '../models/seguridad/Usuario.js';
@@ -42,6 +43,8 @@ async function registrar(datos = {}) {
     direccion,
     ciudad,
     departamento,
+    departamento_codigo,
+    municipio_codigo,
     cargo,
     persona_contacto,
     acepta_tratamiento_datos,
@@ -56,6 +59,16 @@ async function registrar(datos = {}) {
   if (acepta_tratamiento_datos !== true) {
     throw ApiError.badRequest('Debe aceptar el tratamiento de datos (Ley 1581)');
   }
+
+  // DIVIPOLA: si vienen códigos DANE se validan contra el dataset oficial y se
+  // resuelven a nombre legible. Sin códigos se conserva lo escrito a mano.
+  await validarCodigos({ departamento_codigo, municipio_codigo });
+  const ubicacion = await resolverUbicacion({
+    departamento_codigo,
+    municipio_codigo,
+    ciudad,
+    departamento,
+  });
 
   const correoNorm = String(correo).toLowerCase().trim();
   const duplicado = await Usuario.findOne({
@@ -94,8 +107,10 @@ async function registrar(datos = {}) {
       razon_social: razon_social || null,
       nit: nit || null,
       direccion: direccion || null,
-      ciudad: ciudad || null,
-      departamento: departamento || null,
+      ciudad: ubicacion.ciudad,
+      departamento: ubicacion.departamento,
+      departamento_codigo: normalizarCodigo(departamento_codigo, 2),
+      municipio_codigo: normalizarCodigo(municipio_codigo, 5),
       cargo: cargo || null,
       persona_contacto: persona_contacto || null,
       acepta_tratamiento_datos: true,

@@ -30,7 +30,7 @@ const formulario = ref({
 
 const opciones = computed(() =>
   catalogos.analisis.map((analisis) => ({
-    label: `${analisis.codigo ? `${analisis.codigo} · ` : ""}${analisis.nombre}`,
+    label: analisis.nombre,
     value: analisis._id,
     tarifa: Number(analisis.tarifa_externo) || 0,
   }))

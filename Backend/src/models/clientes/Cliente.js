@@ -57,6 +57,23 @@ const clienteSchema = new mongoose.Schema(
     direccion: { type: String, trim: true, maxlength: 200, default: null },
     ciudad: { type: String, trim: true, maxlength: 100, default: null },
     departamento: { type: String, trim: true, maxlength: 100, default: null },
+
+    // Ubicación normalizada DIVIPOLA (DANE). `ciudad`/`departamento` guardan el
+    // nombre legible para imprimir; estos códigos guardan la referencia exacta
+    // para cruzar/depurar sin depender del texto. 2 dígitos y 5 dígitos.
+    departamento_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{2}$/, 'El código de departamento debe tener 2 dígitos (DANE)'],
+      default: null,
+    },
+    municipio_codigo: {
+      type: String,
+      trim: true,
+      match: [/^\d{5}$/, 'El código de municipio debe tener 5 dígitos (DANE)'],
+      default: null,
+    },
+
     cargo: { type: String, trim: true, maxlength: 100, default: null },
     persona_contacto: { type: String, trim: true, maxlength: 150, default: null },
 
