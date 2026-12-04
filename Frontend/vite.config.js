@@ -45,4 +45,17 @@ export default defineConfig({
     outDir: "../Backend/public",
     emptyOutDir: true,
   },
+
+  test: {
+    globals: true,
+    environment: "happy-dom",
+    setupFiles: ["./src/tests/setup.js"],
+    include: ["src/**/*.{test,spec}.{js,ts}"],
+    css: true,
+    coverage: {
+      reporter: ["text", "html", "lcov"],
+      include: ["src/**/*.{js,ts}"],
+      exclude: ["src/**/*.d.ts", "src/**/*.spec.{js,ts}"],
+    },
+  },
 });
