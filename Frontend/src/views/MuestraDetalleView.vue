@@ -166,8 +166,7 @@ async function guardarSeguimiento() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Detalle de muestra"
-      :subtitulo="muestra?.codigo_muestra || 'Recepcion y seguimiento de la muestra'"
-      icono="science"
+      :subtitulo="muestra?.codigo_muestra || 'Recepción y seguimiento de la muestra'"
     >
       <template #acciones>
         <q-btn
@@ -198,14 +197,13 @@ async function guardarSeguimiento() {
       <template #acciones>
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="build" size="18px" class="q-mr-sm" />
             Acciones
           </div>
 
           <div class="q-pa-md column q-gutter-sm">
             <BotonDescarga
               :obtener="() => muestrasService.descargarActa(muestra._id)"
-              label="Acta de recepcion"
+              label="Acta de recepción"
               icono="description"
               color="primary"
               mensaje="Acta descargada"
@@ -258,7 +256,7 @@ async function guardarSeguimiento() {
               no-caps
               color="primary"
               icon="biotech"
-              label="Ver ordenes de la muestra"
+              label="Ver órdenes de la muestra"
               @click="verOrdenes"
             />
           </div>
@@ -266,7 +264,6 @@ async function guardarSeguimiento() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="timeline" size="18px" class="q-mr-sm" />
             Avance del proceso
           </div>
           <div class="q-pa-md">
@@ -276,7 +273,6 @@ async function guardarSeguimiento() {
 
         <q-card v-if="rotulo" flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="qr_code" size="18px" class="q-mr-sm" />
             Rotulo
           </div>
           <div class="q-pa-md">
@@ -345,7 +341,7 @@ async function guardarSeguimiento() {
         <q-card-section>
           <div class="text-h6">Registrar avance</div>
           <div class="text-caption texto-suave">
-            Agrega un hito a la linea de tiempo de la muestra.
+            Agrega un hito a la línea de tiempo de la muestra.
           </div>
         </q-card-section>
 

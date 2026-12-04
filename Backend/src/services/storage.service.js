@@ -6,7 +6,7 @@
  * una URL prefirmada de corta duracion.
  *
  * La capa es generica para firmas, evidencias, informes y rotulos. El soporte
- * de pago NO se almacena: lo gestiona Produccion de Centro por fuera.
+ * de pago NO se almacena: lo gestiona Producción de Centro por fuera.
  */
 import crypto from 'node:crypto';
 import {
@@ -49,7 +49,7 @@ function esErrorNoEncontrado(error) {
  */
 export async function subirArchivo({ buffer, key, contentType = 'application/octet-stream', metadata = {} } = {}) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-    throw ApiError.badRequest('El archivo esta vacio');
+    throw ApiError.badRequest('El archivo está vacío');
   }
   if (!key || typeof key !== 'string') {
     throw ApiError.badRequest('La clave del archivo es obligatoria');
@@ -159,13 +159,13 @@ export async function subirFirma({ base64, nombre }) {
   const buffer = Buffer.from(limpio, 'base64');
 
   if (buffer.length === 0) {
-    throw ApiError.badRequest('La firma esta vacia o no es un PNG valido');
+    throw ApiError.badRequest('La firma está vacía o no es un PNG válido');
   }
   if (buffer.length > MAX_FIRMA_BYTES) {
     throw ApiError.badRequest('La firma supera el tamano permitido (2 MB)');
   }
   if (!esPng(buffer)) {
-    throw ApiError.badRequest('La firma no es un PNG valido');
+    throw ApiError.badRequest('La firma no es un PNG válido');
   }
 
   const hash = crypto.createHash('sha256').update(buffer).digest('hex');

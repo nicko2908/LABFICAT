@@ -2,21 +2,21 @@
  * Modelo Mongoose: Cliente (dominio: clientes).
  *
  * Perfil 1:1 de un Usuario que actua como cliente del laboratorio (RF-01/RF-02).
- * Los datos personales (nombres, documento, correo) viven en Usuario; aqui solo
+ * Los datos personales (nombres, documento, correo) viven en Usuario; aquí solo
  * lo especifico del cliente.
  *
  * Decisiones:
- *  - tipologia: OBLIGATORIA. Es la clasificacion comercial de la cotizacion
+ *  - tipología: OBLIGATORIA. Es la clasificación comercial de la cotización
  *    (16 categorias). Si el operador no la conoce, se usa "Persona natural".
- *  - nit: unico solo cuando tiene valor (indice parcial), para no chocar entre
+ *  - nit: único solo cuando tiene valor (indice parcial), para no chocar entre
  *    clientes persona natural sin NIT.
  *  - SIN campo "activo": la desactivacion (RF-23) se maneja con Usuario.activo.
- *  - tipo_cliente: se deriva SIEMPRE de tipologia.es_interno. Las 4 tipologias
+ *  - tipo_cliente: se deriva SIEMPRE de tipología.es_interno. Las 4 tipologías
  *    internas (Aprendices SENA, CampeSENA, Comunidad SENA y Cooperativas de
  *    Aprendices) liquidan al 0 %; el resto son externas. No se usa el dominio
  *    del correo.
- *  - direccion/ciudad/departamento/cargo/persona_contacto: datos que exige la
- *    plantilla de cotizacion y que se congelan en el snapshot de la cotizacion.
+ *  - dirección/ciudad/departamento/cargo/persona_contacto: datos que exige la
+ *    plantilla de cotización y que se congelan en el snapshot de la cotización.
  */
 import mongoose from 'mongoose';
 import { TIPO_CLIENTE } from '../../config/constants.js';
@@ -49,18 +49,18 @@ const clienteSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: null,
-      match: [REGEX_TELEFONO, 'El telefono debe tener 10 digitos'],
+      match: [REGEX_TELEFONO, 'El teléfono debe tener 10 dígitos'],
     },
     razon_social: { type: String, trim: true, maxlength: 100, default: null },
 
-    // Datos que se imprimen en la Oferta de servicios y en el acta de recepcion.
+    // Datos que se imprimen en la Oferta de servicios y en el acta de recepción.
     direccion: { type: String, trim: true, maxlength: 200, default: null },
     ciudad: { type: String, trim: true, maxlength: 100, default: null },
     departamento: { type: String, trim: true, maxlength: 100, default: null },
     cargo: { type: String, trim: true, maxlength: 100, default: null },
     persona_contacto: { type: String, trim: true, maxlength: 150, default: null },
 
-    // Unico solo cuando hay valor: los clientes sin NIT (null) no colisionan.
+    // Único solo cuando hay valor: los clientes sin NIT (null) no colisionan.
     nit: { type: String, trim: true, maxlength: 20, default: null },
 
     // RNF-13 / Ley 1581
@@ -70,7 +70,7 @@ const clienteSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Indice unico parcial: solo indexa NIT con valor real (string).
+// Indice único parcial: solo indexa NIT con valor real (string).
 clienteSchema.index(
   { nit: 1 },
   { unique: true, partialFilterExpression: { nit: { $type: 'string' } } }

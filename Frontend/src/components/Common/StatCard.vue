@@ -12,7 +12,7 @@ const props = defineProps({
 });
 
 const componente = computed(() => (props.ruta ? RouterLink : "div"));
-const enlace = computed(() => (props.ruta ? { name: props.ruta } : {}));
+const enlace = computed(() => (props.ruta ? { to: { name: props.ruta } } : {}));
 </script>
 
 <template>

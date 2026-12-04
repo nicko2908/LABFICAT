@@ -1,7 +1,7 @@
 ﻿/**
- * Modelo Mongoose: Reclamacion (dominio: calidad).
+ * Modelo Mongoose: Reclamación (dominio: calidad).
  *
- * Reclamacion del cliente sobre resultados o servicio (RF-18).
+ * Reclamación del cliente sobre resultados o servicio (RF-18).
  *
  * Decisiones:
  *  - codigo_soporte: REC-AAAA-NNNN, autogenerado (consecutivo anual).
@@ -36,7 +36,7 @@ const reclamacionSchema = new mongoose.Schema(
       type: String,
       unique: true,
       trim: true,
-      match: [REGEX_CODIGO, 'El codigo de soporte debe tener el formato REC-AAAA-NNNN'],
+      match: [REGEX_CODIGO, 'El código de soporte debe tener el formato REC-AAAA-NNNN'],
     },
     motivo: { type: String, required: true, trim: true, maxlength: 500 },
     estado: {
@@ -53,7 +53,7 @@ const reclamacionSchema = new mongoose.Schema(
 );
 
 /**
- * Genera el codigo REC-AAAA-NNNN (consecutivo anual atomico) si no viene
+ * Genera el código REC-AAAA-NNNN (consecutivo anual atomico) si no viene
  * asignado.
  */
 reclamacionSchema.pre('validate', async function () {

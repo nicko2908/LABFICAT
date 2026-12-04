@@ -1,5 +1,5 @@
 ﻿/**
- * Util: Utilidades de fecha: formateo y suma de dias habiles (RF-24).
+ * Util: Utilidades de fecha: formateo y suma de días hábiles (RF-24).
  * TODO: implementar.
  */
 export default {};

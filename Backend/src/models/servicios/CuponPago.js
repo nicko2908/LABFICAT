@@ -1,14 +1,14 @@
 ﻿/**
  * Modelo Mongoose: CuponPago (dominio: servicios).
  *
- * Cupon de pago que Produccion de Centro emite para clientes EXTERNOS (RF-06).
- * El coordinador lo solicita; el cliente lo paga en un plazo maximo.
+ * Cupón de pago que Producción de Centro emite para clientes EXTERNOS (RF-06).
+ * El coordinador lo solicita; el cliente lo paga en un plazo máximo.
  *
  * Decisiones:
- *  - Solo aplica a usuarios externos y es de UNICO USO (reglas del service).
- *  - Vigencia FIJA desde la generacion (la establece Produccion de Centro);
- *    se configura con CUPON_VIGENCIA_DIAS (por defecto 5 dias).
- *  - codigo_cupon: referencia de Produccion de Centro/Bancolombia. Unico cuando
+ *  - Solo aplica a usuarios externos y es de Único USO (reglas del service).
+ *  - Vigencia FIJA desde la generación (la establece Producción de Centro);
+ *    se configura con CUPON_VIGENCIA_DIAS (por defecto 5 días).
+ *  - codigo_cupon: referencia de Producción de Centro/Bancolombia. Único cuando
  *    tiene valor (varios null no colisionan). NO es la PK (la PK es _id).
  *  - recordatorios: subdocumentos (ex-tabla recordatorio_cupon), RF-24.
  *  - fecha_solicitud = timestamps.createdAt.
@@ -58,21 +58,21 @@ const cuponPagoSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'fecha_solicitud', updatedAt: true } }
 );
 
-// Un solo cupon por cotizacion.
-// Se usa un nombre explicito para no chocar con el indice no unico
+// Un solo cupón por cotización.
+// Se usa un nombre explicito para no chocar con el indice no único
 // "cotizacion_1" que pudiera existir en bases creadas con el esquema anterior.
 cuponPagoSchema.index(
   { cotizacion: 1 },
   { unique: true, name: 'uq_cupon_cotizacion' }
 );
 
-// Codigo unico solo cuando tiene valor real (string).
+// Código único solo cuando tiene valor real (string).
 cuponPagoSchema.index(
   { codigo_cupon: 1 },
   { unique: true, partialFilterExpression: { codigo_cupon: { $type: 'string' } } }
 );
 
-// Vigencia fija: al fijar fecha_generacion se calcula fecha_vencimiento (+5 dias).
+// Vigencia fija: al fijar fecha_generacion se calcula fecha_vencimiento (+5 días).
 cuponPagoSchema.pre('validate', function () {
   if (this.fecha_generacion && !this.fecha_vencimiento) {
     const vencimiento = new Date(this.fecha_generacion);

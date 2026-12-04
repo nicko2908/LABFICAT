@@ -1,8 +1,8 @@
 ﻿/**
- * Service del modulo: reclamaciones (RF-18).
+ * Service del módulo: reclamaciones (RF-18).
  *
- * Basado en: Reclamacion (-> Solicitud) + evidencias embebidas.
- * El codigo REC-AAAA-NNNN lo autogenera el modelo.
+ * Basado en: Reclamación (-> Solicitud) + evidencias embebidas.
+ * El código REC-AAAA-NNNN lo autogenera el modelo.
  *
  * Las evidencias se guardan en R2; en MongoDB solo viven sus metadatos.
  */
@@ -32,7 +32,7 @@ function filtroListado(query = {}) {
   const filtro = {};
   if (query.estado) {
     if (!ESTADO_RECLAMACION_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -83,7 +83,7 @@ async function listarMias(clienteId, query = {}) {
 /** GET /reclamaciones/:id — coordinador o cliente propietario. */
 async function obtenerPorId(id, usuario) {
   const doc = await Reclamacion.findById(id).populate(POPULATE_RECLAMACION);
-  if (!doc) throw ApiError.notFound('Reclamacion no encontrada');
+  if (!doc) throw ApiError.notFound('Reclamación no encontrada');
   await verificarPropietarioReclamacion(doc, usuario);
   return doc;
 }
@@ -123,11 +123,11 @@ async function agregarEvidencia(id, { files = [], usuario } = {}) {
   }
 
   const doc = await Reclamacion.findById(id);
-  if (!doc) throw ApiError.notFound('Reclamacion no encontrada');
+  if (!doc) throw ApiError.notFound('Reclamación no encontrada');
   await verificarPropietarioReclamacion(doc, usuario);
 
   if (doc.estado !== 'ABIERTA') {
-    throw ApiError.badRequest('Solo se agregan evidencias a una reclamacion ABIERTA');
+    throw ApiError.badRequest('Solo se agregan evidencias a una reclamación ABIERTA');
   }
 
   if (doc.evidencias.length + files.length > LIMITES.EVIDENCIA_MAX_ARCHIVOS) {
@@ -177,7 +177,7 @@ async function agregarEvidencia(id, { files = [], usuario } = {}) {
 /** GET /reclamaciones/:id/evidencias/:evidenciaId — descarga autenticada. */
 async function obtenerEvidencia(id, evidenciaId, usuario) {
   const doc = await Reclamacion.findById(id);
-  if (!doc) throw ApiError.notFound('Reclamacion no encontrada');
+  if (!doc) throw ApiError.notFound('Reclamación no encontrada');
   await verificarPropietarioReclamacion(doc, usuario);
 
   const evidencia = doc.evidencias.id(evidenciaId);
@@ -193,11 +193,11 @@ async function obtenerEvidencia(id, evidenciaId, usuario) {
 async function cambiarEstado(id, body = {}) {
   const { estado } = body;
   if (!ESTADO_RECLAMACION_LISTA.includes(estado)) {
-    throw ApiError.badRequest('estado invalido');
+    throw ApiError.badRequest('estado inválido');
   }
 
   const doc = await Reclamacion.findById(id);
-  if (!doc) throw ApiError.notFound('Reclamacion no encontrada');
+  if (!doc) throw ApiError.notFound('Reclamación no encontrada');
 
   doc.estado = estado;
   if (estado === 'RESUELTA' && !doc.fecha_resolucion) doc.fecha_resolucion = new Date();

@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: clientes (capa C de MVC).
+ * Controlador del módulo: clientes (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/cliente.service.js.
@@ -10,7 +10,6 @@ import {
   listar as listarClientes,
   obtenerPorId as obtenerCliente,
   crear as crearCliente,
-  actualizar as actualizarCliente,
   establecerActivo,
 } from '../services/cliente.service.js';
 
@@ -44,16 +43,6 @@ async function crear(req, res, next) {
   }
 }
 
-/** PUT /clientes/:id */
-async function actualizar(req, res, next) {
-  try {
-    const cliente = await actualizarCliente(req.params.id, req.body || {});
-    res.json(new ApiResponse(cliente, 'Cliente actualizado'));
-  } catch (err) {
-    next(traducirErrorMongoose(err, { entidad: 'cliente' }));
-  }
-}
-
 /** PATCH /clientes/:id/desactivar — RF-23. */
 async function desactivar(req, res, next) {
   try {
@@ -74,5 +63,5 @@ async function reactivar(req, res, next) {
   }
 }
 
-export { listar, obtenerPorId, crear, actualizar, desactivar, reactivar };
-export default { listar, obtenerPorId, crear, actualizar, desactivar, reactivar };
+export { listar, obtenerPorId, crear, desactivar, reactivar };
+export default { listar, obtenerPorId, crear, desactivar, reactivar };

@@ -2,7 +2,7 @@
  * Modelo Mongoose: ConfiguracionSistema (dominio: sistema).
  *
  * Parametrizacion clave/valor editable por el coordinador (RF-24).
- * Opcion A: "Produccion de Centro" se guarda aqui como DESTINATARIO
+ * Opción A: "Producción de Centro" se guarda aquí como DESTINATARIO
  * configurable de correos (no es un usuario ni un rol del sistema).
  *
  * Ejemplos de claves (ver config/constants.js -> CONFIGURACION_CLAVES):

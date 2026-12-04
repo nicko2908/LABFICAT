@@ -1,9 +1,9 @@
 /**
  * Service: contadores atomicos de codigos.
  *
- * Usa findOneAndUpdate + $inc con upsert. Si se recibe una sesion, el
+ * Usa findOneAndUpdate + $inc con upsert. Si se recibe una sesión, el
  * incremento participa de la misma transaccion que el documento que usa el
- * codigo; si no, sigue siendo atomico a nivel de documento.
+ * código; si no, sigue siendo atomico a nivel de documento.
  */
 import Contador from '../models/sistema/Contador.js';
 
@@ -32,7 +32,7 @@ async function siguienteConsecutivo(clave, session = null) {
 }
 
 /**
- * Fija una secuencia en un valor minimo (usado por migraciones para no
+ * Fija una secuencia en un valor mínimo (usado por migraciones para no
  * reiniciar codigos sobre una base existente).
  *
  * @param {string} clave

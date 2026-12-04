@@ -1,15 +1,15 @@
 ﻿/**
- * Service del modulo: cotizacion.
+ * Service del módulo: cotización.
  *
  * Reglas:
- *  - Una solicitud puede tener varias versiones de cotizacion (V1, V2...).
- *  - Cada version tiene items[]; cada item agrupa los ensayos de una muestra.
+ *  - Una solicitud puede tener varias versiones de cotización (V1, V2...).
+ *  - Cada versión tiene items[]; cada item agrupa los ensayos de una muestra.
  *  - Solo se cotiza una solicitud Registrada; solo se versiona una Cotizada.
- *  - El detalle solo usa analisis de la solicitud.
- *  - Cliente interno (tipologia.es_interno) paga 0; externo paga la tarifa
- *    enviada o la tarifa_externo del analisis.
- *  - La decision del cliente transiciona la solicitud en la misma transaccion.
- *  - Solo se puede decidir la ultima version.
+ *  - El detalle solo usa análisis de la solicitud.
+ *  - Cliente interno (tipología.es_interno) paga 0; externo paga la tarifa
+ *    envíada o la tarifa_externo del análisis.
+ *  - La decisión del cliente transiciona la solicitud en la misma transaccion.
+ *  - Solo se puede decidir la ultima versión.
  */
 import ApiError from '../utils/ApiError.js';
 import { paginacion } from '../utils/paginacion.js';
@@ -30,6 +30,7 @@ import {
   conTransaccion,
   transicionarSolicitud,
 } from './flujo.service.js';
+import { notificarCliente } from './notificacion.service.js';
 
 const POPULATE_COTIZACION = [
   { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
@@ -50,7 +51,7 @@ function normalizarItems({ items, detalle }) {
   }
 
   if (!entrada) {
-    throw ApiError.badRequest('items (o detalle) debe ser un arreglo no vacio');
+    throw ApiError.badRequest('items (o detalle) debe ser un arreglo no vacío');
   }
 
   const numeros = new Set();
@@ -61,7 +62,7 @@ function normalizarItems({ items, detalle }) {
       : Number(item.numero);
 
     if (!Number.isInteger(numero) || numero < 1) {
-      throw ApiError.badRequest('El numero de item no es valido');
+      throw ApiError.badRequest('El número de item no es válido');
     }
     if (numeros.has(numero)) {
       throw ApiError.badRequest('Los numeros de item no pueden repetirse');
@@ -75,7 +76,7 @@ function normalizarItems({ items, detalle }) {
     const vistos = new Set();
     const detalleNormalizado = item.detalle.map((linea) => {
       if (!linea || linea.analisis === undefined || linea.analisis === null) {
-        throw ApiError.badRequest('Cada linea del detalle requiere analisis');
+        throw ApiError.badRequest('Cada línea del detalle requiere análisis');
       }
 
       const id = String(linea.analisis);
@@ -110,7 +111,7 @@ function normalizarItems({ items, detalle }) {
 }
 
 /**
- * Construye el snapshot de datos del cliente que se imprime en la cotizacion.
+ * Construye el snapshot de datos del cliente que se imprime en la cotización.
  */
 async function construirSnapshot({ cliente, session }) {
   const [usuario, tipologia] = await Promise.all([
@@ -163,7 +164,7 @@ async function calcularItems({ solicitud, items, session }) {
 
   for (const id of ids) {
     if (!analisisSolicitud.has(id)) {
-      throw ApiError.badRequest('El analisis indicado no pertenece a la solicitud');
+      throw ApiError.badRequest('El análisis indicado no pertenece a la solicitud');
     }
   }
 
@@ -173,7 +174,7 @@ async function calcularItems({ solicitud, items, session }) {
   }).session(session);
 
   if (analisisDocs.length !== ids.length) {
-    throw ApiError.badRequest('Uno o mas analisis no existen o estan inactivos');
+    throw ApiError.badRequest('Uno o más análisis no existen o están inactivos');
   }
 
   const cliente = await Cliente.findById(solicitud.cliente).session(session);
@@ -183,7 +184,7 @@ async function calcularItems({ solicitud, items, session }) {
 
   const { snapshot, esInterno } = await construirSnapshot({ cliente, session });
 
-  // Repara el tipo_cliente si quedo desalineado con la tipologia.
+  // Repara el tipo_cliente si quedo desalineado con la tipología.
   const tipoEsperado = esInterno ? TIPO_CLIENTE.INTERNO : TIPO_CLIENTE.EXTERNO;
   if (cliente.tipo_cliente !== tipoEsperado) {
     cliente.tipo_cliente = tipoEsperado;
@@ -219,7 +220,7 @@ async function calcularItems({ solicitud, items, session }) {
 
   const detallePlano = itemsCalculados.flatMap((item) => item.detalle);
   const subtotal = detallePlano.reduce(
-    (acc, linea) => acc + linea.tarifa_aplicada * (linea.cantidad || 0),
+    (acc, línea) => acc + línea.tarifa_aplicada * (línea.cantidad || 0),
     0
   );
 
@@ -235,7 +236,7 @@ async function calcularItems({ solicitud, items, session }) {
 }
 
 /**
- * Crea la cotizacion V1 y pasa la solicitud a Cotizada.
+ * Crea la cotización V1 y pasa la solicitud a Cotizada.
  *
  * @param {{
  *   solicitudId: string,
@@ -256,7 +257,7 @@ async function crearCotizacion({
 }) {
   const itemsNormalizados = normalizarItems({ items, detalle });
 
-  return conTransaccion(async (session) => {
+  const resultado = await conTransaccion(async (session) => {
     const solicitud = await Solicitud.findById(solicitudId).session(session);
     if (!solicitud) {
       throw ApiError.badRequest('La solicitud indicada no existe');
@@ -273,7 +274,7 @@ async function crearCotizacion({
     }).session(session);
     if (previa) {
       throw ApiError.conflict(
-        'La solicitud ya tiene cotizacion; use POST /cotizaciones/:id/nueva-version'
+        'La solicitud ya tiene cotización; use POST /cotizaciones/:id/nueva-versión'
       );
     }
 
@@ -317,15 +318,27 @@ async function crearCotizacion({
     await transicionarSolicitud(solicitud._id, ESTADO_SOLICITUD.COTIZADA, {
       session,
       usuario: usuarioId,
-      observacion: 'Cotizacion creada',
+      observacion: 'Cotización creada',
     });
 
-    return cotizacion;
+    return { cotizacion, clienteId: solicitud.cliente };
   });
+
+  await notificarCliente({
+    clienteId: resultado.clienteId,
+    tipo: 'COTIZACION_DISPONIBLE',
+    titulo: 'Nueva cotización disponible',
+    mensaje: `La cotización ${resultado.cotizacion.codigo_completo || resultado.cotizacion.codigo_cotizacion} está lista para tu revisión.`,
+    recurso_tipo: 'cotizaciones',
+    recurso_id: resultado.cotizacion._id,
+    ruta: `/mis-cotizaciones/${resultado.cotizacion._id}`,
+  });
+
+  return resultado.cotizacion;
 }
 
 /**
- * Edita una cotizacion PENDIENTE y ultima version. Recalcula tarifas y total.
+ * Edita una cotización PENDIENTE y ultima versión. Recalcula tarifas y total.
  */
 async function actualizarCotizacion({
   cotizacionId,
@@ -336,10 +349,10 @@ async function actualizarCotizacion({
 }) {
   return conTransaccion(async (session) => {
     const actual = await Cotizacion.findById(cotizacionId).session(session);
-    if (!actual) throw ApiError.notFound('Cotizacion no encontrada');
+    if (!actual) throw ApiError.notFound('Cotización no encontrada');
 
     if (actual.estado !== ESTADO_COTIZACION.PENDIENTE) {
-      throw ApiError.conflict('Solo se puede editar una cotizacion PENDIENTE');
+      throw ApiError.conflict('Solo se puede editar una cotización PENDIENTE');
     }
 
     const masNueva = await Cotizacion.findOne({
@@ -347,12 +360,12 @@ async function actualizarCotizacion({
       version: { $gt: actual.version },
     }).select('_id').session(session).lean();
     if (masNueva) {
-      throw ApiError.conflict('Solo se puede editar la ultima version de la cotizacion');
+      throw ApiError.conflict('Solo se puede editar la ultima versión de la cotización');
     }
 
     if (items !== undefined || detalle !== undefined) {
       const solicitud = await Solicitud.findById(actual.solicitud).session(session);
-      if (!solicitud) throw ApiError.badRequest('La solicitud de la cotizacion no existe');
+      if (!solicitud) throw ApiError.badRequest('La solicitud de la cotización no existe');
 
       let normalizados;
       if (items !== undefined) {
@@ -400,25 +413,25 @@ async function actualizarCotizacion({
 }
 
 /**
- * Crea una nueva version (V2...) a partir de la ultima version PENDIENTE.
- * La version anterior queda REEMPLAZADA y no se puede decidir.
+ * Crea una nueva versión (V2...) a partir de la ultima versión PENDIENTE.
+ * La versión anterior queda REEMPLAZADA y no se puede decidir.
  */
 async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
   return conTransaccion(async (session) => {
     const previa = await Cotizacion.findById(cotizacionId).session(session);
-    if (!previa) throw ApiError.notFound('Cotizacion no encontrada');
+    if (!previa) throw ApiError.notFound('Cotización no encontrada');
 
     const solicitud = await Solicitud.findById(previa.solicitud).session(session);
-    if (!solicitud) throw ApiError.badRequest('La solicitud de la cotizacion no existe');
+    if (!solicitud) throw ApiError.badRequest('La solicitud de la cotización no existe');
 
     if (solicitud.estado !== ESTADO_SOLICITUD.COTIZADA) {
       throw ApiError.conflict(
-        'Solo se puede crear una nueva version con la solicitud en estado Cotizada'
+        'Solo se puede crear una nueva versión con la solicitud en estado Cotizada'
       );
     }
 
     if (previa.estado !== ESTADO_COTIZACION.PENDIENTE) {
-      throw ApiError.conflict('Solo se puede versionar una cotizacion PENDIENTE');
+      throw ApiError.conflict('Solo se puede versionar una cotización PENDIENTE');
     }
 
     const masNueva = await Cotizacion.findOne({
@@ -426,7 +439,7 @@ async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
       version: { $gt: previa.version },
     }).select('_id').session(session).lean();
     if (masNueva) {
-      throw ApiError.conflict('Ya existe una version posterior de esta cotizacion');
+      throw ApiError.conflict('Ya existe una versión posterior de esta cotización');
     }
 
     const marcada = await Cotizacion.findOneAndUpdate(
@@ -435,7 +448,7 @@ async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
       { new: true, session }
     );
     if (!marcada) {
-      throw ApiError.conflict('La cotizacion cambio de estado durante la operacion');
+      throw ApiError.conflict('La cotización cambió de estado durante la operación');
     }
 
     const copiarItems = (previa.items || []).map((item) => ({
@@ -484,7 +497,7 @@ async function crearNuevaVersion({ cotizacionId, usuarioId = null }) {
 }
 
 /**
- * Registra la decision del cliente sobre la ULTIMA version.
+ * Registra la decisión del cliente sobre la ULTIMA versión.
  */
 async function decidirCotizacion({
   cotizacionId,
@@ -498,15 +511,15 @@ async function decidirCotizacion({
     decision !== ESTADO_COTIZACION.ACEPTADA &&
     decision !== ESTADO_COTIZACION.RECHAZADA
   ) {
-    throw ApiError.badRequest('decision debe ser ACEPTADA o RECHAZADA');
+    throw ApiError.badRequest('decisión debe ser ACEPTADA o RECHAZADA');
   }
 
   return conTransaccion(async (session) => {
     const cotizacion = await Cotizacion.findById(cotizacionId).session(session);
-    if (!cotizacion) throw ApiError.notFound('Cotizacion no encontrada');
+    if (!cotizacion) throw ApiError.notFound('Cotización no encontrada');
 
     if (cotizacion.estado !== ESTADO_COTIZACION.PENDIENTE) {
-      throw ApiError.conflict('La cotizacion ya fue decidida o reemplazada');
+      throw ApiError.conflict('La cotización ya fue decidida o reemplazada');
     }
 
     const masNueva = await Cotizacion.findOne({
@@ -514,7 +527,7 @@ async function decidirCotizacion({
       version: { $gt: cotizacion.version },
     }).select('_id').session(session).lean();
     if (masNueva) {
-      throw ApiError.conflict('Solo se puede decidir la ultima version de la cotizacion');
+      throw ApiError.conflict('Solo se puede decidir la ultima versión de la cotización');
     }
 
     const cambios = {
@@ -557,7 +570,7 @@ async function decidirCotizacion({
     );
 
     if (!actualizada) {
-      throw ApiError.conflict('La cotizacion ya fue decidida');
+      throw ApiError.conflict('La cotización ya fue decidida');
     }
 
     const estadoSolicitud =
@@ -570,8 +583,8 @@ async function decidirCotizacion({
       usuario: usuarioId,
       observacion:
         decision === ESTADO_COTIZACION.ACEPTADA
-          ? 'Cotizacion aceptada'
-          : 'Cotizacion rechazada',
+          ? 'Cotización aceptada'
+          : 'Cotización rechazada',
       motivoDesistimiento:
         decision === ESTADO_COTIZACION.RECHAZADA ? motivoRechazo : null,
     });
@@ -580,7 +593,7 @@ async function decidirCotizacion({
   });
 }
 
-/** Popula la cotizacion con sus referencias. */
+/** Popula la cotización con sus referencias. */
 function poblarCotizacion(doc) {
   return doc.populate(POPULATE_COTIZACION);
 }
@@ -591,7 +604,7 @@ async function listar(query = {}) {
   const filtro = {};
   if (query.estado) {
     if (!ESTADO_COTIZACION_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -618,7 +631,7 @@ async function listarMias(clienteId, query = {}) {
 
   if (query.estado) {
     if (!ESTADO_COTIZACION_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -638,7 +651,7 @@ async function listarMias(clienteId, query = {}) {
 /** GET /cotizaciones/:id */
 async function obtenerPorId(id) {
   const doc = await Cotizacion.findById(id).populate(POPULATE_COTIZACION);
-  if (!doc) throw ApiError.notFound('Cotizacion no encontrada');
+  if (!doc) throw ApiError.notFound('Cotización no encontrada');
   return doc;
 }
 
@@ -648,10 +661,10 @@ async function obtenerPorId(id) {
  */
 async function obtenerFirma(id) {
   const doc = await Cotizacion.findById(id);
-  if (!doc) throw ApiError.notFound('Cotizacion no encontrada');
+  if (!doc) throw ApiError.notFound('Cotización no encontrada');
 
   const ruta = doc.firma_ruta || doc.firma?.key;
-  if (!ruta) throw ApiError.notFound('Esta cotizacion no tiene firma registrada');
+  if (!ruta) throw ApiError.notFound('Esta cotización no tiene firma registrada');
 
   const buffer = await descargarFirma(ruta);
   return { doc, buffer };

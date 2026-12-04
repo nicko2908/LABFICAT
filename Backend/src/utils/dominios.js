@@ -2,7 +2,7 @@
  * Util: determinacion del tipo de cliente por dominio de correo.
  *
  * @deprecated El tipo de cliente ya NO se deriva del correo. Ahora se calcula
- * con tipologia.es_interno (ver utils/tipologias.js -> tipoClienteDeTipologia).
+ * con tipología.es_interno (ver utils/tipologías.js -> tipoClienteDeTipologia).
  * Se conserva solo como referencia historica; no usar en flujos nuevos.
  */
 

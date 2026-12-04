@@ -1,14 +1,14 @@
 ﻿/**
  * Modelo Mongoose: OrdenAnalisis (dominio: laboratorio).
  *
- * Orden de trabajo de un analisis sobre una muestra (RF-12, RF-13, RF-14).
- * Registra el avance, los resultados por parametro y las repeticiones.
+ * Orden de trabajo de un análisis sobre una muestra (RF-12, RF-13, RF-14).
+ * Registra el avance, los resultados por parámetro y las repeticiones.
  *
  * Decisiones:
- *  - resultados: subdocumentos (ex-tabla resultado_parametro): parametro + valor.
- *  - orden_anterior: auto-referencia para la repeticion de analisis (RF-14),
+ *  - resultados: subdocumentos (ex-tabla resultado_parametro): parámetro + valor.
+ *  - orden_anterior: auto-referencia para la repetición de análisis (RF-14),
  *    con numero_iteracion incrementandose.
- *  - timestamps incluidos (ademas de fecha_inicio/fecha_fin).
+ *  - timestamps incluidos (además de fecha_inicio/fecha_fin).
  */
 import mongoose from 'mongoose';
 import { ESTADO_ORDEN, ESTADO_ORDEN_LISTA } from '../../config/constants.js';

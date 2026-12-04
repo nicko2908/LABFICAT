@@ -1,7 +1,7 @@
 ﻿/**
- * Punto unico de acceso a los modelos.
- * Registrar aqui cada modelo a medida que se implementa,
- * para que populate() y el resto del codigo los encuentren.
+ * Punto único de acceso a los modelos.
+ * Registrar aquí cada modelo a medida que se implementa,
+ * para que populate() y el resto del código los encuentren.
  */
 // Seguridad
 import Rol from './seguridad/Rol.js';
@@ -35,6 +35,7 @@ import SoportePago from './servicios/SoportePago.js';
 // Calidad
 import Informe from './calidad/Informe.js';
 import Encuesta from './calidad/Encuesta.js';
+import Notificacion from './seguridad/Notificacion.js';
 import Reclamacion from './calidad/Reclamacion.js';
 
 // Sistema
@@ -65,6 +66,7 @@ export {
   SoportePago,
   Informe,
   Encuesta,
+  Notificacion,
   Reclamacion,
   ConfiguracionSistema,
   Contador,

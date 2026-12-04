@@ -1,7 +1,7 @@
 ﻿/**
  * Modelo Mongoose: EtapaProceso (dominio: laboratorio).
  *
- * Catalogo de etapas del proceso de laboratorio, usado en la trazabilidad
+ * Catálogo de etapas del proceso de laboratorio, usado en la trazabilidad
  * (seguimiento de la muestra). El campo "orden" define la secuencia oficial
  * (ver mapa de procesos LABFICAT).
  */

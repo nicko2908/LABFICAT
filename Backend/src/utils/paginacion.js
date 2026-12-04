@@ -1,10 +1,10 @@
 /**
- * Util: parametros de paginacion a partir del query string.
+ * Util: parámetros de paginacion a partir del query string.
  *
  * Reglas comunes de la API:
  *  - page empieza en 1,
  *  - limit se limita a 100,
- *  - el default depende del modulo (10 para clientes, 20 para el resto).
+ *  - el default depende del módulo (10 para clientes, 20 para el resto).
  */
 
 /**

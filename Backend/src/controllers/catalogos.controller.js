@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: catalogos (capa C de MVC).
+ * Controlador del módulo: catálogos (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/catalogos.service.js.
@@ -32,19 +32,23 @@ import {
   obtenerConfiguracionPorClave as obtenerConfiguracionService,
   actualizarConfiguracion as actualizarConfiguracionService,
 } from '../services/catalogos.service.js';
+import {
+  listarDepartamentos as listarDepartamentosService,
+  listarMunicipiosPorDepartamento as listarMunicipiosService,
+} from '../services/divipola.service.js';
 
 // ---------------------------------------------------------------------------
-// Tipologias poblacionales
+// Tipologías poblacionales
 // ---------------------------------------------------------------------------
 
 async function listarTipologias(req, res, next) {
   try {
     const datos = await listarTipologiasService(req.query);
     if (!datos.paginado) {
-      return res.json(new ApiResponse(datos.items, 'Tipologias activas'));
+      return res.json(new ApiResponse(datos.items, 'Tipologías activas'));
     }
     const { items, total, page, pages } = datos;
-    res.json(new ApiResponse({ items, total, page, pages }, 'Tipologias listadas'));
+    res.json(new ApiResponse({ items, total, page, pages }, 'Tipologías listadas'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'tipologia', femenino: true }));
   }
@@ -53,7 +57,7 @@ async function listarTipologias(req, res, next) {
 async function crearTipologia(req, res, next) {
   try {
     const doc = await crearTipologiaService(req.body || {});
-    res.status(201).json(new ApiResponse(doc, 'Tipologia creada'));
+    res.status(201).json(new ApiResponse(doc, 'Tipología creada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'tipologia', femenino: true }));
   }
@@ -62,7 +66,7 @@ async function crearTipologia(req, res, next) {
 async function actualizarTipologia(req, res, next) {
   try {
     const doc = await actualizarTipologiaService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, 'Tipologia actualizada'));
+    res.json(new ApiResponse(doc, 'Tipología actualizada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'tipologia', femenino: true }));
   }
@@ -71,7 +75,7 @@ async function actualizarTipologia(req, res, next) {
 async function cambiarEstadoTipologia(req, res, next) {
   try {
     const { doc, activo } = await cambiarEstadoTipologiaService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, activo ? 'Tipologia activada' : 'Tipologia desactivada'));
+    res.json(new ApiResponse(doc, activo ? 'Tipología activada' : 'Tipología desactivada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'tipologia', femenino: true }));
   }
@@ -120,13 +124,13 @@ async function cambiarEstadoTipoMuestra(req, res, next) {
 }
 
 // ---------------------------------------------------------------------------
-// Parametros
+// Parámetros
 // ---------------------------------------------------------------------------
 
 async function listarParametros(req, res, next) {
   try {
     const items = await listarParametrosService(req.query);
-    res.json(new ApiResponse(items, 'Parametros listados'));
+    res.json(new ApiResponse(items, 'Parámetros listados'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'parametro' }));
   }
@@ -135,7 +139,7 @@ async function listarParametros(req, res, next) {
 async function crearParametro(req, res, next) {
   try {
     const doc = await crearParametroService(req.body || {});
-    res.status(201).json(new ApiResponse(doc, 'Parametro creado'));
+    res.status(201).json(new ApiResponse(doc, 'Parámetro creado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'parametro' }));
   }
@@ -144,7 +148,7 @@ async function crearParametro(req, res, next) {
 async function actualizarParametro(req, res, next) {
   try {
     const doc = await actualizarParametroService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, 'Parametro actualizado'));
+    res.json(new ApiResponse(doc, 'Parámetro actualizado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'parametro' }));
   }
@@ -153,7 +157,7 @@ async function actualizarParametro(req, res, next) {
 async function cambiarEstadoParametro(req, res, next) {
   try {
     const { doc, activo } = await cambiarEstadoParametroService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, activo ? 'Parametro activado' : 'Parametro desactivado'));
+    res.json(new ApiResponse(doc, activo ? 'Parámetro activado' : 'Parámetro desactivado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'parametro' }));
   }
@@ -205,13 +209,13 @@ async function cambiarEstadoEtapa(req, res, next) {
 }
 
 // ---------------------------------------------------------------------------
-// Analisis
+// Análisis
 // ---------------------------------------------------------------------------
 
 async function listarAnalisis(req, res, next) {
   try {
     const items = await listarAnalisisService(req.query);
-    res.json(new ApiResponse(items, 'Analisis listados'));
+    res.json(new ApiResponse(items, 'Análisis listados'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'analisis' }));
   }
@@ -220,7 +224,7 @@ async function listarAnalisis(req, res, next) {
 async function obtenerAnalisisPorId(req, res, next) {
   try {
     const doc = await obtenerAnalisisService(req.params.id);
-    res.json(new ApiResponse(doc, 'Analisis obtenido'));
+    res.json(new ApiResponse(doc, 'Análisis obtenido'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'analisis' }));
   }
@@ -229,7 +233,7 @@ async function obtenerAnalisisPorId(req, res, next) {
 async function crearAnalisis(req, res, next) {
   try {
     const doc = await crearAnalisisService(req.body || {});
-    res.status(201).json(new ApiResponse(doc, 'Analisis creado'));
+    res.status(201).json(new ApiResponse(doc, 'Análisis creado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'analisis' }));
   }
@@ -238,7 +242,7 @@ async function crearAnalisis(req, res, next) {
 async function actualizarAnalisis(req, res, next) {
   try {
     const doc = await actualizarAnalisisService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, 'Analisis actualizado'));
+    res.json(new ApiResponse(doc, 'Análisis actualizado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'analisis' }));
   }
@@ -247,20 +251,20 @@ async function actualizarAnalisis(req, res, next) {
 async function cambiarEstadoAnalisis(req, res, next) {
   try {
     const { doc, activo } = await cambiarEstadoAnalisisService(req.params.id, req.body || {});
-    res.json(new ApiResponse(doc, activo ? 'Analisis activado' : 'Analisis desactivado'));
+    res.json(new ApiResponse(doc, activo ? 'Análisis activado' : 'Análisis desactivado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'analisis' }));
   }
 }
 
 // ---------------------------------------------------------------------------
-// Configuracion del sistema
+// Configuración del sistema
 // ---------------------------------------------------------------------------
 
 async function listarConfiguracion(req, res, next) {
   try {
     const items = await listarConfiguracionService();
-    res.json(new ApiResponse(items, 'Configuracion listada'));
+    res.json(new ApiResponse(items, 'Configuración listada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'configuracion', femenino: true }));
   }
@@ -269,7 +273,7 @@ async function listarConfiguracion(req, res, next) {
 async function obtenerConfiguracionPorClave(req, res, next) {
   try {
     const doc = await obtenerConfiguracionService(req.params.clave);
-    res.json(new ApiResponse(doc, 'Configuracion obtenida'));
+    res.json(new ApiResponse(doc, 'Configuración obtenida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'configuracion', femenino: true }));
   }
@@ -278,9 +282,31 @@ async function obtenerConfiguracionPorClave(req, res, next) {
 async function actualizarConfiguracion(req, res, next) {
   try {
     const doc = await actualizarConfiguracionService(req.params.clave, req.body || {});
-    res.json(new ApiResponse(doc, 'Configuracion actualizada'));
+    res.json(new ApiResponse(doc, 'Configuración actualizada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'configuracion', femenino: true }));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// DIVIPOLA — departamentos y municipios (RF-01)
+// ---------------------------------------------------------------------------
+
+async function listarDepartamentos(req, res, next) {
+  try {
+    const items = await listarDepartamentosService();
+    res.json(new ApiResponse(items, 'Departamentos listados'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'departamento' }));
+  }
+}
+
+async function listarMunicipios(req, res, next) {
+  try {
+    const items = await listarMunicipiosService(req.params.codigo);
+    res.json(new ApiResponse(items, 'Municipios listados'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'municipio' }));
   }
 }
 
@@ -335,4 +361,6 @@ export default {
   listarConfiguracion,
   obtenerConfiguracionPorClave,
   actualizarConfiguracion,
+  listarDepartamentos,
+  listarMunicipios,
 };

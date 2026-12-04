@@ -21,6 +21,13 @@ export const requerido =
     `${campo} es obligatorio`;
 
 /**
+ * Regla requerida con mensaje completo, para campos cuyo género no encaja con
+ * "es obligatorio" (por ejemplo "La contraseña es obligatoria").
+ */
+export const requeridoCon = (mensaje) => (v) =>
+  (v !== null && v !== undefined && String(v).trim() !== "") || mensaje;
+
+/**
  * Exige el campo solo cuando la condicion es verdadera.
  * @param {boolean|(() => boolean)} condicion
  * @param {string} campo

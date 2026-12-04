@@ -88,20 +88,20 @@ const openapi = {
   servers: [{ url: '/', description: 'Servidor actual' }],
   tags: [
     { name: 'Auth' },
-    { name: 'Catalogos' },
+    { name: 'Catálogos' },
     { name: 'Clientes' },
     { name: 'Solicitudes' },
     { name: 'Cotizaciones' },
     { name: 'Cupones' },
     { name: 'Pagos' },
     { name: 'Muestras' },
-    { name: 'Ordenes' },
+    { name: 'Órdenes' },
     { name: 'Informes' },
     { name: 'Encuestas' },
     { name: 'Reclamaciones' },
     { name: 'Reportes' },
     { name: 'Trazabilidad' },
-    { name: 'Auditoria' },
+    { name: 'Auditoría' },
   ],
   components: {
     securitySchemes: {
@@ -155,7 +155,7 @@ const openapi = {
           numero_documento: { type: 'string' },
           correo: { type: 'string', format: 'email' },
           contrasena: { type: 'string', minLength: 8 },
-          tipologia: { type: 'string', description: 'ObjectId de la tipologia' },
+          tipologia: { type: 'string', description: 'ObjectId de la tipología' },
           telefono: { type: 'string', nullable: true },
           razon_social: { type: 'string', nullable: true },
           nit: { type: 'string', nullable: true },
@@ -207,7 +207,7 @@ const openapi = {
     '/api/v1/auth/login': {
       post: {
         tags: ['Auth'],
-        summary: 'Iniciar sesion',
+        summary: 'Iniciar sesión',
         security: [],
         requestBody: jsonBody({ $ref: '#/components/schemas/LoginRequest' }),
         responses: { 200: ok('Token y usuario'), ...errores },
@@ -226,7 +226,7 @@ const openapi = {
       get: op('Auth', 'Perfil del usuario autenticado'),
     },
     '/api/v1/auth/contrasena': {
-      patch: op('Auth', 'Cambiar contrasena', {
+      patch: op('Auth', 'Cambiar contraseña', {
         requestBody: jsonBody({
           type: 'object',
           required: ['actual', 'nueva'],
@@ -240,8 +240,8 @@ const openapi = {
 
     '/api/v1/catalogos/tipologias': {
       get: {
-        tags: ['Catalogos'],
-        summary: 'Listar tipologias activas',
+        tags: ['Catálogos'],
+        summary: 'Listar tipologías activas',
         security: [],
         parameters: [
           { name: 'soloActivas', in: 'query', schema: { type: 'boolean' } },
@@ -250,16 +250,16 @@ const openapi = {
       },
     },
     '/api/v1/catalogos/tipos-muestra': {
-      get: op('Catalogos', 'Listar tipos de muestra'),
+      get: op('Catálogos', 'Listar tipos de muestra'),
     },
     '/api/v1/catalogos/parametros': {
-      get: op('Catalogos', 'Listar parametros'),
+      get: op('Catálogos', 'Listar parámetros'),
     },
     '/api/v1/catalogos/etapas': {
-      get: op('Catalogos', 'Listar etapas del proceso'),
+      get: op('Catálogos', 'Listar etapas del proceso'),
     },
     '/api/v1/catalogos/analisis': {
-      get: op('Catalogos', 'Listar analisis del catalogo'),
+      get: op('Catálogos', 'Listar análisis del catálogo'),
     },
 
     '/api/v1/clientes': {
@@ -272,10 +272,6 @@ const openapi = {
     '/api/v1/clientes/{id}': {
       get: op('Clientes', 'Obtener cliente', {
         parameters: [idParam('id')],
-      }),
-      put: op('Clientes', 'Actualizar cliente', {
-        parameters: [idParam('id')],
-        requestBody: jsonBody({ type: 'object' }),
       }),
     },
 
@@ -295,6 +291,11 @@ const openapi = {
     },
     '/api/v1/solicitudes/mias': {
       get: op('Solicitudes', 'Solicitudes del cliente autenticado'),
+    },
+    '/api/v1/solicitudes/mias/{id}/documentos': {
+      get: op('Solicitudes', 'Documentos asociados a una solicitud del cliente', {
+        parameters: [idParam('id')],
+      }),
     },
     '/api/v1/solicitudes/{id}': {
       get: op('Solicitudes', 'Detalle de solicitud', {
@@ -325,7 +326,7 @@ const openapi = {
 
     '/api/v1/cotizaciones': {
       get: op('Cotizaciones', 'Listar cotizaciones (coordinador)'),
-      post: op('Cotizaciones', 'Crear cotizacion', {
+      post: op('Cotizaciones', 'Crear cotización', {
         requestBody: jsonBody({
           type: 'object',
           required: ['solicitud', 'items'],
@@ -343,18 +344,18 @@ const openapi = {
       get: op('Cotizaciones', 'Cotizaciones del cliente'),
     },
     '/api/v1/cotizaciones/{id}': {
-      get: op('Cotizaciones', 'Detalle de cotizacion', {
+      get: op('Cotizaciones', 'Detalle de cotización', {
         parameters: [idParam('id')],
       }),
     },
     '/api/v1/cotizaciones/{id}/decision': {
-      patch: op('Cotizaciones', 'Aceptar o rechazar cotizacion', {
+      patch: op('Cotizaciones', 'Aceptar o rechazar cotización', {
         parameters: [idParam('id')],
         requestBody: jsonBody({ $ref: '#/components/schemas/DecisionRequest' }),
       }),
     },
     '/api/v1/cotizaciones/{id}/nueva-version': {
-      post: op('Cotizaciones', 'Crear nueva version de cotizacion', {
+      post: op('Cotizaciones', 'Crear nueva versión de cotización', {
         parameters: [idParam('id')],
         responses: { ...created(), ...errores },
       }),
@@ -380,7 +381,7 @@ const openapi = {
 
     '/api/v1/cupones': {
       get: op('Cupones', 'Listar cupones (coordinador)'),
-      post: op('Cupones', 'Crear cupon', {
+      post: op('Cupones', 'Crear cupón', {
         requestBody: jsonBody({ type: 'object' }),
         responses: { ...created(), ...errores },
       }),
@@ -389,7 +390,7 @@ const openapi = {
       get: op('Cupones', 'Cupones del cliente'),
     },
     '/api/v1/cupones/{id}/generar': {
-      patch: op('Cupones', 'Generar cupon', {
+      patch: op('Cupones', 'Generar cupón', {
         parameters: [idParam('id')],
         requestBody: jsonBody({ type: 'object' }),
       }),
@@ -436,17 +437,17 @@ const openapi = {
       get: op('Muestras', 'Muestras del cliente'),
     },
     '/api/v1/muestras/{id}/acta-recepcion': {
-      get: op('Muestras', 'Descargar acta de recepcion en Excel', {
+      get: op('Muestras', 'Descargar acta de recepción en Excel', {
         parameters: [idParam('id')],
-        responses: excelResponse('Acta de recepcion'),
+        responses: excelResponse('Acta de recepción'),
       }),
     },
     '/api/v1/muestras/{id}/rotulo': {
-      get: op('Muestras', 'Descargar rotulo PDF con QR', {
+      get: op('Muestras', 'Descargar rótulo PDF con QR', {
         parameters: [idParam('id')],
-        responses: pdfResponse('Rotulo PDF'),
+        responses: pdfResponse('Rótulo PDF'),
       }),
-      post: op('Muestras', 'Generar rotulo PDF', {
+      post: op('Muestras', 'Generar rótulo PDF', {
         parameters: [idParam('id')],
         requestBody: jsonBody({
           type: 'object',
@@ -457,23 +458,23 @@ const openapi = {
     },
 
     '/api/v1/ordenes': {
-      get: op('Ordenes', 'Listar ordenes'),
-      post: op('Ordenes', 'Crear orden', {
+      get: op('Órdenes', 'Listar órdenes'),
+      post: op('Órdenes', 'Crear orden', {
         requestBody: jsonBody({ type: 'object' }),
         responses: { ...created(), ...errores },
       }),
     },
     '/api/v1/ordenes/mias': {
-      get: op('Ordenes', 'Ordenes del cliente'),
+      get: op('Órdenes', 'Órdenes del cliente'),
     },
     '/api/v1/ordenes/{id}/estado': {
-      patch: op('Ordenes', 'Avanzar estado de orden', {
+      patch: op('Órdenes', 'Avanzar estado de orden', {
         parameters: [idParam('id')],
         requestBody: jsonBody({ type: 'object' }),
       }),
     },
     '/api/v1/ordenes/{id}/resultados': {
-      put: op('Ordenes', 'Registrar resultados', {
+      put: op('Órdenes', 'Registrar resultados', {
         parameters: [idParam('id')],
         requestBody: jsonBody({ type: 'object' }),
       }),
@@ -521,12 +522,12 @@ const openapi = {
       get: op('Encuestas', 'Encuestas del cliente'),
     },
     '/api/v1/encuestas/resumen/global': {
-      get: op('Encuestas', 'Resumen global de satisfaccion'),
+      get: op('Encuestas', 'Resumen global de satisfacción'),
     },
 
     '/api/v1/reclamaciones': {
       get: op('Reclamaciones', 'Listar reclamaciones (coordinador)'),
-      post: op('Reclamaciones', 'Crear reclamacion', {
+      post: op('Reclamaciones', 'Crear reclamación', {
         requestBody: jsonBody({
           type: 'object',
           required: ['solicitud', 'motivo'],
@@ -542,7 +543,7 @@ const openapi = {
       get: op('Reclamaciones', 'Reclamaciones del cliente'),
     },
     '/api/v1/reclamaciones/{id}/evidencias': {
-      post: op('Reclamaciones', 'Subir evidencias de reclamacion', {
+      post: op('Reclamaciones', 'Subir evidencias de reclamación', {
         parameters: [idParam('id')],
         requestBody: {
           required: true,
@@ -578,7 +579,7 @@ const openapi = {
       get: op('Reportes', 'Resumen operativo'),
     },
     '/api/v1/reportes/satisfaccion': {
-      get: op('Reportes', 'Resumen de satisfaccion'),
+      get: op('Reportes', 'Resumen de satisfacción'),
     },
 
     '/api/v1/trazabilidad/seguimiento': {
@@ -588,7 +589,7 @@ const openapi = {
       }),
     },
     '/api/v1/trazabilidad/muestra/{muestraId}': {
-      get: op('Trazabilidad', 'Linea de tiempo de la muestra', {
+      get: op('Trazabilidad', 'Línea de tiempo de la muestra', {
         parameters: [idParam('muestraId')],
       }),
     },
@@ -600,16 +601,16 @@ const openapi = {
     },
 
     '/api/v1/auditoria': {
-      get: op('Auditoria', 'Listar bitacora (coordinador)'),
-      post: op('Auditoria', 'Registrar accion manual', {
+      get: op('Auditoría', 'Listar bitácora (coordinador)'),
+      post: op('Auditoría', 'Registrar acción manual', {
         requestBody: jsonBody({ type: 'object' }),
         responses: { ...created(), ...errores },
       }),
     },
     '/api/v1/auditoria/recuperacion/solicitar': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Solicitar recuperacion de contrasena',
+        tags: ['Auditoría'],
+        summary: 'Solicitar recuperación de contraseña',
         security: [],
         requestBody: jsonBody({
           type: 'object',
@@ -621,8 +622,8 @@ const openapi = {
     },
     '/api/v1/auditoria/recuperacion/consumir': {
       post: {
-        tags: ['Auditoria'],
-        summary: 'Consumir token de recuperacion',
+        tags: ['Auditoría'],
+        summary: 'Consumir token de recuperación',
         security: [],
         requestBody: jsonBody({
           type: 'object',
@@ -632,7 +633,7 @@ const openapi = {
             nueva: { type: 'string', minLength: 8 },
           },
         }),
-        responses: { 200: ok('Contrasena restablecida'), ...errores },
+        responses: { 200: ok('Contraseña restablecida'), ...errores },
       },
     },
   },

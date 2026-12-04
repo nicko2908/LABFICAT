@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: auditoria (capa C de MVC).
+ * Controlador del módulo: auditoría (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/auditoria.service.js.
+ * services/auditoría.service.js.
  */
 import ApiResponse from '../utils/ApiResponse.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
@@ -14,17 +14,17 @@ import {
   consumirRecuperacion as consumirToken,
 } from '../services/auditoria.service.js';
 
-/** GET /auditoria */
+/** GET /auditoría */
 async function listar(req, res, next) {
   try {
     const datos = await listarAuditoria(req.query);
-    res.json(new ApiResponse(datos, 'Auditoria listada'));
+    res.json(new ApiResponse(datos, 'Auditoría listada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'registro' }));
   }
 }
 
-/** GET /auditoria/:id */
+/** GET /auditoría/:id */
 async function obtenerPorId(req, res, next) {
   try {
     const doc = await obtenerRegistro(req.params.id);
@@ -34,17 +34,17 @@ async function obtenerPorId(req, res, next) {
   }
 }
 
-/** POST /auditoria */
+/** POST /auditoría */
 async function registrar(req, res, next) {
   try {
     const doc = await registrarAccion(req.body || {}, req.ip);
-    res.status(201).json(new ApiResponse(doc, 'Accion registrada'));
+    res.status(201).json(new ApiResponse(doc, 'Acción registrada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'registro' }));
   }
 }
 
-/** POST /auditoria/recuperacion/solicitar — RF-27. */
+/** POST /auditoría/recuperación/solicitar — RF-27. */
 async function solicitarRecuperacion(req, res, next) {
   try {
     await solicitarToken(req.body?.correo);
@@ -53,7 +53,7 @@ async function solicitarRecuperacion(req, res, next) {
       .json(
         new ApiResponse(
           null,
-          'Si el correo existe, se enviaron instrucciones de recuperacion'
+          'Si el correo existe, se envíaron instrucciones de recuperación'
         )
       );
   } catch (err) {
@@ -61,11 +61,11 @@ async function solicitarRecuperacion(req, res, next) {
   }
 }
 
-/** POST /auditoria/recuperacion/consumir — RF-27. */
+/** POST /auditoría/recuperación/consumir — RF-27. */
 async function consumirRecuperacion(req, res, next) {
   try {
     await consumirToken(req.body || {});
-    res.json(new ApiResponse(null, 'Contrasena restablecida'));
+    res.json(new ApiResponse(null, 'Contraseña restablecida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'token' }));
   }

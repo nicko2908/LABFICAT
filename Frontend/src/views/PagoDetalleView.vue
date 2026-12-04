@@ -84,8 +84,7 @@ async function confirmarDecision() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Detalle de pago"
-      :subtitulo="pago?.cupon?.codigo_cupon ? `Cupon ${pago.cupon.codigo_cupon}` : 'Soporte de pago reportado'"
-      icono="payments"
+      :subtitulo="pago?.cupon?.codigo_cupon ? `Cupón ${pago.cupon.codigo_cupon}` : 'Soporte de pago reportado'"
     >
       <template #acciones>
         <q-btn
@@ -116,7 +115,6 @@ async function confirmarDecision() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
             Datos del pago
           </div>
 
@@ -144,7 +142,7 @@ async function confirmarDecision() {
               </div>
             </div>
             <div class="col-12 col-sm-6">
-              <div class="data-label">Fecha de validacion</div>
+              <div class="data-label">Fecha de validación</div>
               <div class="data-value">{{ formatDateTime(pago.fecha_validacion) }}</div>
             </div>
             <div class="col-12">
@@ -156,25 +154,24 @@ async function confirmarDecision() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="confirmation_number" size="18px" class="q-mr-sm" />
-            Cupon
+            Cupón
           </div>
 
           <div class="q-pa-md row q-col-gutter-md">
             <div class="col-12 col-sm-6">
-              <div class="data-label">Codigo</div>
-              <div class="data-value">{{ pago.cupon?.codigo_cupon || "Sin codigo" }}</div>
+              <div class="data-label">Código</div>
+              <div class="data-value">{{ pago.cupon?.codigo_cupon || "Sin código" }}</div>
             </div>
             <div class="col-12 col-sm-6">
               <div class="data-label">Valor</div>
               <div class="data-value">{{ formatMoney(pago.cupon?.valor) }}</div>
             </div>
             <div class="col-12 col-sm-6">
-              <div class="data-label">Estado del cupon</div>
+              <div class="data-label">Estado del cupón</div>
               <EstadoChip :estado="pago.cupon?.estado" />
             </div>
             <div class="col-12 col-sm-6">
-              <div class="data-label">Cotizacion</div>
+              <div class="data-label">Cotización</div>
               <q-btn
                 v-if="pago.cupon?.cotizacion"
                 flat
@@ -182,7 +179,7 @@ async function confirmarDecision() {
                 no-caps
                 color="primary"
                 icon="request_quote"
-                label="Ver cotizacion"
+                label="Ver cotización"
                 :to="{
                   name: 'cotizacion-detalle',
                   params: { id: pago.cupon.cotizacion._id || pago.cupon.cotizacion },
@@ -197,8 +194,7 @@ async function confirmarDecision() {
       <div class="col-12 col-lg-4">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="fact_check" size="18px" class="q-mr-sm" />
-            Validacion
+            Validación
           </div>
 
           <div class="q-pa-md">
@@ -244,8 +240,8 @@ async function confirmarDecision() {
           </div>
           <div class="text-caption texto-suave">
             {{ decision === "APROBADO"
-              ? "El cupon se marcara como UTILIZADO y la solicitud pasara a Pago aprobado."
-              : "La solicitud pasara a Pago rechazado y el cliente podra reenviar." }}
+              ? "El cupón se marcará como UTILIZADO y la solicitud pasará a Pago aprobado."
+              : "La solicitud pasará a Pago rechazado y el cliente podrá reenviar." }}
           </div>
         </q-card-section>
 
@@ -254,7 +250,7 @@ async function confirmarDecision() {
             v-model="observaciones"
             outlined
             type="textarea"
-            label="Observaciones de la validacion"
+            label="Observaciones de la validación"
             counter
             autogrow
             :maxlength="LONGITUDES.pago.observaciones"

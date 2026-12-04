@@ -6,16 +6,16 @@
  *
  * Decisiones:
  *  - codigo_muestra: NNNN-AAAA (ej. 0015-2026), autogenerado con un contador
- *    atomico anual. Se acepta tambien el formato legado LAB-AAAA-NNNN.
- *  - cotizacion + cotizacion_item: una muestra corresponde a UN item de la
- *    cotizacion aceptada. El indice unico parcial (cotizacion, cotizacion_item)
+ *    atomico anual. Se acepta también el formato legado LAB-AAAA-NNNN.
+ *  - cotización + cotizacion_item: una muestra corresponde a UN item de la
+ *    cotización aceptada. El indice único parcial (cotización, cotizacion_item)
  *    solo aplica a muestras ACEPTADAS, de modo que un rechazo se puede
  *    reintentar con otra muestra del mismo item.
  *  - matriz: texto libre (ej. "Cacao"); tipo_muestra es la presentacion
  *    (Pasta, Polvo, Liquido, Grano, etc.).
- *  - cantidad_recibida / unidad_medida: opcionales. El acta de recepcion no
+ *  - cantidad_recibida / unidad_medida: opcionales. El acta de recepción no
  *    las imprime; se conservan para control interno cuando se conocen.
- *  - numero_envases NO es unico (el numero_envases_UNIQUE del SQL era un error).
+ *  - numero_envases NO es único (el numero_envases_UNIQUE del SQL era un error).
  *  - prioridad: entero 1-10 (los RF definen Alta=1, Media=3, Baja=5).
  */
 import mongoose from 'mongoose';
@@ -35,7 +35,7 @@ const muestraSchema = new mongoose.Schema(
       type: String,
       unique: true,
       trim: true,
-      match: [REGEX_CODIGO, 'El codigo de muestra debe tener el formato NNNN-AAAA'],
+      match: [REGEX_CODIGO, 'El código de muestra debe tener el formato NNNN-AAAA'],
     },
 
     solicitud: {
@@ -98,8 +98,8 @@ const muestraSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Una sola muestra ACEPTADA por item de cotizacion. El filtro exige que la
-// muestra tenga cotizacion para no chocar con registros legados sin ella.
+// Una sola muestra ACEPTADA por item de cotización. El filtro exige que la
+// muestra tenga cotización para no chocar con registros legados sin ella.
 muestraSchema.index(
   { cotizacion: 1, cotizacion_item: 1 },
   {
@@ -115,8 +115,8 @@ muestraSchema.index(
 muestraSchema.index({ prioridad: 1, fecha_recepcion: 1 });
 
 /**
- * Genera el codigo NNNN-AAAA (consecutivo anual atomico) si no viene asignado.
- * Usa la sesion de la transaccion cuando el documento se crea con una.
+ * Genera el código NNNN-AAAA (consecutivo anual atomico) si no viene asignado.
+ * Usa la sesión de la transaccion cuando el documento se crea con una.
  */
 muestraSchema.pre('validate', async function () {
   if (this.codigo_muestra) return;

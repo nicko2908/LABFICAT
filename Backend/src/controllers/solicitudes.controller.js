@@ -1,9 +1,9 @@
 ﻿/**
- * Controlador del modulo: solicitudes (capa C de MVC).
+ * Controlador del módulo: solicitudes (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/solicitud.service.js; la autorizacion por propietario se valida
- * aqui antes de responder.
+ * services/solicitud.service.js; la autorización por propietario se valida
+ * aquí antes de responder.
  */
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
@@ -17,6 +17,7 @@ import {
   obtenerPorId as obtenerSolicitud,
   actualizar as actualizarSolicitud,
   obtenerHistorial as obtenerHistorialSolicitud,
+  documentosRelacionados as documentosDeSolicitud,
   cambiarEstado as cambiarEstadoSolicitud,
 } from '../services/solicitud.service.js';
 import {
@@ -41,6 +42,17 @@ async function listarMias(req, res, next) {
     const cliente = await obtenerClienteDelUsuario(req.usuarioId);
     const datos = await listarSolicitudes(req.query, { clienteId: cliente._id });
     res.json(new ApiResponse(datos, 'Mis solicitudes listadas'));
+  } catch (err) {
+    next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
+  }
+}
+
+/** GET /solicitudes/mias/:id/documentos */
+async function documentosRelacionados(req, res, next) {
+  try {
+    const cliente = await obtenerClienteDelUsuario(req.usuarioId);
+    const datos = await documentosDeSolicitud(req.params.id, cliente._id);
+    res.json(new ApiResponse(datos, 'Documentos relacionados obtenidos'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'solicitud', femenino: true }));
   }
@@ -130,6 +142,7 @@ async function obtenerHistorial(req, res, next) {
 export {
   listar,
   listarMias,
+  documentosRelacionados,
   obtenerPorId,
   crear,
   actualizar,
@@ -139,6 +152,7 @@ export {
 export default {
   listar,
   listarMias,
+  documentosRelacionados,
   obtenerPorId,
   crear,
   actualizar,

@@ -10,6 +10,7 @@ import { useConfirmar } from "@/composables/useConfirmar";
 import { useNotificar } from "@/composables/useNotificar";
 import * as informesService from "@/services/informes.service";
 import * as solicitudesService from "@/services/solicitudes.service";
+import { etiquetaEstado } from "@/utils/estados";
 import { formatDate, formatDateTime } from "@/utils/formatDate";
 
 const route = useRoute();
@@ -54,10 +55,10 @@ async function cargar() {
 
 async function registrarEnvio() {
   const confirmado = await confirmar({
-    titulo: "Registrar envio",
+    titulo: "Registrar envío",
     mensaje:
-      "Se marcara el informe como enviado al cliente. Si todos los informes estan enviados, la solicitud pasara a Finalizada.",
-    textoOk: "Registrar envio",
+      "Se marcará el informe como enviado al cliente. Si todos los informes están enviados, la solicitud pasará a Finalizada.",
+    textoOk: "Registrar envío",
     color: "primary",
   });
   if (!confirmado) return;
@@ -65,7 +66,7 @@ async function registrarEnvio() {
   procesando.value = true;
   try {
     await informesService.registrarEnvio(informe.value._id);
-    notificarOk("Envio registrado.");
+    notificarOk("Envío registrado.");
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -80,7 +81,6 @@ async function registrarEnvio() {
     <EncabezadoPagina
       titulo="Detalle de informe"
       :subtitulo="muestra?.codigo_muestra ? `Muestra ${muestra.codigo_muestra}` : 'Informe de resultados'"
-      icono="summarize"
     >
       <template #acciones>
         <q-btn
@@ -120,7 +120,6 @@ async function registrarEnvio() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
             Datos del informe
           </div>
 
@@ -142,7 +141,7 @@ async function registrarEnvio() {
             </div>
             <div class="col-12 col-sm-6">
               <div class="data-label">Estado de la solicitud</div>
-              <div class="data-value">{{ solicitud?.estado || "-" }}</div>
+              <div class="data-value">{{ etiquetaEstado(solicitud?.estado) }}</div>
             </div>
             <div class="col-12 col-sm-6">
               <div class="data-label">Generado</div>
@@ -173,20 +172,19 @@ async function registrarEnvio() {
       <div class="col-12 col-lg-4">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="send" size="18px" class="q-mr-sm" />
-            Envio al cliente
+            Envío al cliente
           </div>
           <div class="q-pa-md">
             <template v-if="!yaEnviado">
               <p class="texto-suave q-mb-md">
-                Registra el envio cuando el informe haya sido entregado al cliente.
+                Registra el envío cuando el informe haya sido entregado al cliente.
               </p>
               <q-btn
                 unelevated
                 no-caps
                 color="primary"
                 icon="send"
-                label="Registrar envio"
+                label="Registrar envío"
                 class="full-width"
                 :loading="procesando"
                 @click="registrarEnvio"

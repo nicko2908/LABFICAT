@@ -14,10 +14,22 @@ import {
 import { puedeTransicionarSolicitud } from '../config/estados.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import HistorialEstadoSolicitud from '../models/servicios/HistorialEstadoSolicitud.js';
+import { notificarCliente } from './notificacion.service.js';
 
 const OPCIONES_POR_DEFECTO = {
   readConcern: { level: 'snapshot' },
   writeConcern: { w: 'majority' },
+};
+
+const MENSAJES_ESTADO_CLIENTE = {
+  [ESTADO_SOLICITUD.ACEPTADA]: ['Cotización aceptada', 'Tu solicitud continúa al proceso de recepción.'],
+  [ESTADO_SOLICITUD.DESISTIDA]: ['Solicitud desistida', 'Tu solicitud fue desistida. Consulta el motivo en el detalle.'],
+  [ESTADO_SOLICITUD.PAGO_PENDIENTE_VERIFICACION]: ['Pago en revisión', 'Tu pago fue reportado y está pendiente de verificación.'],
+  [ESTADO_SOLICITUD.PAGO_APROBADO]: ['Pago aprobado', 'Tu pago fue aprobado. Ya puedes coordinar la entrega de la muestra.'],
+  [ESTADO_SOLICITUD.PAGO_RECHAZADO]: ['Pago rechazado', 'Tu pago fue rechazado. Revisa el detalle para reenviar la información.'],
+  [ESTADO_SOLICITUD.INFORME_LISTO]: ['Informe listo', 'Tus resultados están listos para generar o enviar el informe.'],
+  [ESTADO_SOLICITUD.FINALIZADA]: ['Solicitud finalizada', 'Todos los informes de tu solicitud fueron enviados.'],
+  [ESTADO_SOLICITUD.CERRADA]: ['Solicitud cerrada', 'Tu solicitud fue cerrada.'],
 };
 
 /**
@@ -25,7 +37,7 @@ const OPCIONES_POR_DEFECTO = {
  *
  * - Si el callback termina bien, hace commit de todos los cambios.
  * - Si lanza un error, hace abort y no deja cambios parciales.
- * - La sesion se pasa al callback para que todas las operaciones la usen.
+ * - La sesión se pasa al callback para que todas las operaciones la usen.
  *
  * Uso:
  *   await conTransaccion(async (session) => {
@@ -56,10 +68,10 @@ async function conTransaccion(fn, opciones = {}) {
 }
 
 /**
- * Cambia el estado de una solicitud validando la transicion y registrando
+ * Cambia el estado de una solicitud validando la transición y registrando
  * el historial dentro de la misma transaccion.
  *
- * Si no se recibe una sesion, abre una transaccion propia. Si se recibe,
+ * Si no se recibe una sesión, abre una transaccion propia. Si se recibe,
  * se une a la transaccion del llamador (recomendado para flujos que tocan
  * varios documentos).
  *
@@ -68,7 +80,7 @@ async function conTransaccion(fn, opciones = {}) {
  * @param {{
  *   session?: import('mongoose').ClientSession,
  *   usuario?: string|import('mongoose').Types.ObjectId|null,
- *   observacion?: string|null,
+ *   observación?: string|null,
  *   motivoDesistimiento?: string|null,
  * }} [opciones]
  * @returns {Promise<import('mongoose').Document>}
@@ -81,7 +93,7 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
     motivoDesistimiento = null,
   } = opciones;
 
-  // Comodidad: si el llamador no abrio una transaccion, la abrimos aqui.
+  // Comodidad: si el llamador no abrio una transaccion, la abrimos aquí.
   if (!session) {
     return conTransaccion((nuevaSession) =>
       transicionarSolicitud(solicitudId, estadoNuevo, {
@@ -92,7 +104,7 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
   }
 
   if (!ESTADO_SOLICITUD_LISTA.includes(estadoNuevo)) {
-    throw ApiError.badRequest('Estado de solicitud invalido');
+    throw ApiError.badRequest('Estado de solicitud inválido');
   }
 
   let actual;
@@ -100,14 +112,14 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
     actual = await Solicitud.findById(solicitudId).session(session);
   } catch (err) {
     if (err && err.name === 'CastError') {
-      throw ApiError.badRequest('Identificador de solicitud invalido');
+      throw ApiError.badRequest('Identificador de solicitud inválido');
     }
     throw err;
   }
 
   if (!actual) throw ApiError.notFound('Solicitud no encontrada');
 
-  // Idempotencia: repetir la misma transicion no duplica el historial.
+  // Idempotencia: repetir la misma transición no duplica el historial.
   if (actual.estado === estadoNuevo) return actual;
 
   if (!puedeTransicionarSolicitud(actual.estado, estadoNuevo)) {
@@ -132,7 +144,7 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
     cambios.fecha_cierre = actual.fecha_cierre || new Date();
   }
 
-  // Actualizacion condicional: evita que dos requests concurrentes
+  // Actualización condicional: evita que dos requests concurrentes
   // transicionen la misma solicitud desde el mismo estado.
   const actualizada = await Solicitud.findOneAndUpdate(
     { _id: solicitudId, estado: actual.estado },
@@ -141,7 +153,7 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
   );
 
   if (!actualizada) {
-    throw ApiError.conflict('La solicitud cambio de estado durante la operacion');
+    throw ApiError.conflict('La solicitud cambió de estado durante la operación');
   }
 
   await HistorialEstadoSolicitud.create(
@@ -155,6 +167,21 @@ async function transicionarSolicitud(solicitudId, estadoNuevo, opciones = {}) {
     ],
     { session }
   );
+
+  const mensaje = MENSAJES_ESTADO_CLIENTE[estadoNuevo];
+  if (mensaje) {
+    await notificarCliente({
+      clienteId: actualizada.cliente,
+      tipo: `SOLICITUD_${estadoNuevo.toUpperCase().replaceAll(' ', '_')}`,
+      titulo: mensaje[0],
+      mensaje: motivoDesistimiento && estadoNuevo === ESTADO_SOLICITUD.DESISTIDA
+        ? `${mensaje[1]} Motivo: ${String(motivoDesistimiento).trim()}.`
+        : mensaje[1],
+      recurso_tipo: 'solicitudes',
+      recurso_id: actualizada._id,
+      ruta: `/mis-solicitudes/${actualizada._id}`,
+    });
+  }
 
   return actualizada;
 }

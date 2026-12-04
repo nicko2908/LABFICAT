@@ -11,6 +11,7 @@ import {
   resumenSatisfaccion,
   resumenSolicitudes,
 } from "@/services/reportes.service";
+import { etiquetaEstado } from "@/utils/estados";
 
 const { notificarError } = useNotificar();
 
@@ -107,7 +108,6 @@ function limpiarFiltros() {
     <EncabezadoPagina
       titulo="Reportes"
       subtitulo="Indicadores de operacion y satisfaccion del laboratorio"
-      icono="bar_chart"
     >
       <template #acciones>
         <q-btn
@@ -146,7 +146,7 @@ function limpiarFiltros() {
         </div>
       </div>
       <div class="text-caption texto-suave q-mt-sm">
-        El rango aplica a solicitudes, muestras y encuestas. La operacion se muestra completa.
+        El rango aplica a solicitudes, muestras y encuestas. La operación se muestra completa.
       </div>
     </q-card>
 
@@ -160,7 +160,7 @@ function limpiarFiltros() {
             :valor="Number(solicitudes.total) || 0"
             icono="description"
             color="primary"
-            detalle="En el periodo"
+            detalle="En el período"
           />
         </div>
         <div class="col-12 col-sm-6 col-md-4">
@@ -214,16 +214,15 @@ function limpiarFiltros() {
         <div class="col-12 col-lg-6">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="description" size="18px" class="q-mr-sm" />
               Solicitudes por estado
             </div>
             <div class="q-pa-md">
               <div v-if="solicitudes.items.length === 0" class="text-caption texto-suave">
-                Sin solicitudes en el periodo.
+                Sin solicitudes en el período.
               </div>
               <q-list v-else separator>
                 <q-item v-for="fila in solicitudes.items" :key="fila._id">
-                  <q-item-section>{{ fila._id }}</q-item-section>
+                  <q-item-section>{{ etiquetaEstado(fila._id) }}</q-item-section>
                   <q-item-section side>
                     <strong>{{ fila.total }}</strong>
                   </q-item-section>
@@ -236,18 +235,17 @@ function limpiarFiltros() {
         <div class="col-12 col-lg-6">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="science" size="18px" class="q-mr-sm" />
               Muestras
             </div>
             <div class="q-pa-md">
-              <div class="data-label q-mb-xs">Por recepcion</div>
+              <div class="data-label q-mb-xs">Por recepción</div>
               <q-list v-if="muestras.porRecepcion.length > 0" separator>
                 <q-item v-for="fila in muestras.porRecepcion" :key="fila._id">
-                  <q-item-section>{{ fila._id }}</q-item-section>
+                  <q-item-section>{{ etiquetaEstado(fila._id) }}</q-item-section>
                   <q-item-section side><strong>{{ fila.total }}</strong></q-item-section>
                 </q-item>
               </q-list>
-              <div v-else class="text-caption texto-suave">Sin muestras en el periodo.</div>
+              <div v-else class="text-caption texto-suave">Sin muestras en el período.</div>
 
               <div class="data-label q-mt-md q-mb-xs">Por prioridad</div>
               <q-list v-if="muestras.porPrioridad.length > 0" separator>
@@ -264,14 +262,13 @@ function limpiarFiltros() {
         <div class="col-12 col-lg-6">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="fact_check" size="18px" class="q-mr-sm" />
               Operacion
             </div>
             <div class="q-pa-md">
               <div class="data-label q-mb-xs">Ordenes por estado</div>
               <q-list v-if="operacion.ordenes.length > 0" separator>
                 <q-item v-for="fila in operacion.ordenes" :key="fila._id">
-                  <q-item-section>{{ fila._id }}</q-item-section>
+                  <q-item-section>{{ etiquetaEstado(fila._id) }}</q-item-section>
                   <q-item-section side><strong>{{ fila.total }}</strong></q-item-section>
                 </q-item>
               </q-list>
@@ -280,7 +277,7 @@ function limpiarFiltros() {
               <div class="data-label q-mt-md q-mb-xs">Reclamaciones por estado</div>
               <q-list v-if="operacion.reclamaciones.length > 0" separator>
                 <q-item v-for="fila in operacion.reclamaciones" :key="fila._id">
-                  <q-item-section>{{ fila._id }}</q-item-section>
+                  <q-item-section>{{ etiquetaEstado(fila._id) }}</q-item-section>
                   <q-item-section side><strong>{{ fila.total }}</strong></q-item-section>
                 </q-item>
               </q-list>
@@ -292,7 +289,6 @@ function limpiarFiltros() {
         <div class="col-12 col-lg-6">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="poll" size="18px" class="q-mr-sm" />
               Satisfaccion
             </div>
             <div class="q-pa-md">

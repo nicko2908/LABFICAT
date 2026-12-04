@@ -1,0 +1,1 @@
+import{c6 as t,c7 as a,c8 as c}from"./index-C-_sMQfC.js";const r=(s={})=>t("/clientes",{params:s}),i=s=>t(`/clientes/${s}`),n=s=>a("/clientes",s),o=s=>c(`/clientes/${s}/desactivar`),l=s=>c(`/clientes/${s}/reactivar`);export{n as c,o as d,r as l,i as o,l as r};

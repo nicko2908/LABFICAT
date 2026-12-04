@@ -46,8 +46,7 @@ async function cargar() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Trazabilidad de la muestra"
-      :subtitulo="muestra?.codigo_muestra || 'Avance del analisis'"
-      icono="timeline"
+      :subtitulo="muestra?.codigo_muestra || 'Avance del análisis'"
     >
       <template #acciones>
         <q-btn
@@ -78,7 +77,6 @@ async function cargar() {
       <div class="col-12 col-lg-4">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="science" size="18px" class="q-mr-sm" />
             Muestra
           </div>
           <div class="q-pa-md">
@@ -95,7 +93,6 @@ async function cargar() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="timeline" size="18px" class="q-mr-sm" />
             Avance del proceso
           </div>
           <div class="q-pa-md">

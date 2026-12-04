@@ -1,8 +1,8 @@
 ﻿/**
  * Modelo Mongoose: HistorialEstadoSolicitud (dominio: servicios).
  *
- * Bitacora (append-only) de cada cambio de estado de una solicitud
- * (RF-26 trazabilidad / RNF-03 auditoria). Es la linea de tiempo que
+ * Bitácora (append-only) de cada cambio de estado de una solicitud
+ * (RF-26 trazabilidad / RNF-03 auditoría). Es la línea de tiempo que
  * consulta el cliente.
  *
  * Decisiones:
@@ -37,7 +37,7 @@ const historialEstadoSolicitudSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'fecha_hora', updatedAt: false } }
 );
 
-// Indice para reconstruir la linea de tiempo de una solicitud.
+// Indice para reconstruir la línea de tiempo de una solicitud.
 historialEstadoSolicitudSchema.index({ solicitud: 1, fecha_hora: 1 });
 
 export default mongoose.model('HistorialEstadoSolicitud', historialEstadoSolicitudSchema);

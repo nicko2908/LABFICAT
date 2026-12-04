@@ -1,7 +1,7 @@
 ﻿/**
- * Modelo Mongoose: Auditoria (dominio: seguridad).
+ * Modelo Mongoose: Auditoría (dominio: seguridad).
  *
- * Bitacora de accesos y acciones (RNF-03). Append-only.
+ * Bitácora de accesos y acciones (RNF-03). Append-only.
  *
  * Decisiones:
  *  - fecha_hora = timestamps.createdAt; sin updatedAt (log inmutable).

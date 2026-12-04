@@ -80,7 +80,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Encuestas"
       subtitulo="Satisfaccion de los clientes del laboratorio"
-      icono="poll"
     />
 
     <div v-if="promedios.total > 0" class="row q-col-gutter-md q-mb-lg">

@@ -1,8 +1,8 @@
 ﻿/**
  * Modelo Mongoose: ValidacionResultado (dominio: laboratorio).
  *
- * Decision del coordinador sobre los resultados de una orden (RF-13).
- * Si se rechaza, el resultado regresa a analisis (RF-14).
+ * Decisión del coordinador sobre los resultados de una orden (RF-13).
+ * Si se rechaza, el resultado regresa a análisis (RF-14).
  *
  * Decisiones:
  *  - append-only: fecha_hora = timestamps.createdAt; sin updatedAt.
@@ -29,8 +29,8 @@ const validacionResultadoSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'fecha_hora', updatedAt: false } }
 );
 
-// Una sola validacion por orden. Nombre explicito para no chocar con el
-// indice no unico "orden_1" de bases creadas con el esquema anterior.
+// Una sola validación por orden. Nombre explicito para no chocar con el
+// indice no único "orden_1" de bases creadas con el esquema anterior.
 validacionResultadoSchema.index(
   { orden: 1 },
   { unique: true, name: 'uq_validacion_orden' }

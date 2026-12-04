@@ -1,9 +1,9 @@
 ﻿/**
- * Rutas del modulo: muestras (capa de enrutado).
+ * Rutas del módulo: muestras (capa de enrutado).
  * RF-09 / RF-10 / RF-11 / RF-22.
  *
  * - Lectura: coordinador, analista y cliente propietario.
- * - Recepcion, edicion, priorizacion y rotulo: solo coordinador.
+ * - Recepción, edicion, priorizacion y rótulo: solo coordinador.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';

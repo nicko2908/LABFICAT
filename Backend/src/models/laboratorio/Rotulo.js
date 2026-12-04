@@ -1,11 +1,11 @@
 ﻿/**
- * Modelo Mongoose: Rotulo (dominio: laboratorio).
+ * Modelo Mongoose: Rótulo (dominio: laboratorio).
  *
- * Etiqueta PDF de identificacion de una muestra (RF-11). Relacion 1:1 con Muestra.
+ * Etiqueta PDF de identificación de una muestra (RF-11). Relacion 1:1 con Muestra.
  *
  * Decisiones:
- *  - analisis: lista de referencias (reemplaza la tabla rotulo_parametro).
- *    El rotulo se arma con los analisis solicitados de la muestra.
+ *  - análisis: lista de referencias (reemplaza la tabla rotulo_parametro).
+ *    El rótulo se arma con los análisis solicitados de la muestra.
  *  - archivo_pdf guarda los metadatos del PDF en R2.
  *  - ruta_pdf se conserva como legado.
  *  - fecha_generacion = timestamps.createdAt.

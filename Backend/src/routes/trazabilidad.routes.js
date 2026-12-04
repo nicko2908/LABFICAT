@@ -1,10 +1,10 @@
 ﻿/**
- * Rutas del modulo: trazabilidad (capa de enrutado).
+ * Rutas del módulo: trazabilidad (capa de enrutado).
  * RF-12 / RF-13 / RF-26.
  *
  * - El analista registra el avance por etapa.
  * - El coordinador valida resultados.
- * - El cliente y el personal consultan la linea de tiempo.
+ * - El cliente y el personal consultan la línea de tiempo.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';

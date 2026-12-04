@@ -2,7 +2,7 @@
  * Middleware: carga de archivos en memoria con Multer.
  *
  * Los archivos no se escriben en disco: llegan como Buffer y el service de
- * storage los sube a R2. La validacion de MIME real se hace con
+ * storage los sube a R2. La validación de MIME real se hace con
  * utils/archivos.js -> validarArchivo() antes de subir.
  */
 import multer from 'multer';

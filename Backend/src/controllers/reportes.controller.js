@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: reportes (capa C de MVC).
+ * Controlador del módulo: reportes (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/reporte.service.js.
@@ -33,7 +33,7 @@ async function resumenMuestras(req, res, next) {
   }
 }
 
-/** GET /reportes/operacion */
+/** GET /reportes/operación */
 async function resumenOperacion(req, res, next) {
   try {
     const datos = await resumenOperacionService();
@@ -43,11 +43,11 @@ async function resumenOperacion(req, res, next) {
   }
 }
 
-/** GET /reportes/satisfaccion */
+/** GET /reportes/satisfacción */
 async function resumenSatisfaccion(req, res, next) {
   try {
     const datos = await resumenSatisfaccionService(req.query);
-    res.json(new ApiResponse(datos, 'Satisfaccion promediada'));
+    res.json(new ApiResponse(datos, 'Satisfacción promediada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'reporte' }));
   }

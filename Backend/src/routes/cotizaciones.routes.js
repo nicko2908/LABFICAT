@@ -1,9 +1,9 @@
 ﻿/**
- * Rutas del modulo: cotizaciones (capa de enrutado).
+ * Rutas del módulo: cotizaciones (capa de enrutado).
  * RF-04 / RF-05.
  *
  * - El coordinador crea y gestiona las cotizaciones.
- * - El cliente consulta las suyas y firma (acepta/rechaza) en PATCH /:id/decision.
+ * - El cliente consulta las suyas y firma (acepta/rechaza) en PATCH /:id/decisión.
  *   La firma digital (PNG) se guarda de forma PRIVADA en Cloudflare R2; el cliente
  *   no accede a ella. Solo el coordinador la descarga (GET /:id/firma).
  */

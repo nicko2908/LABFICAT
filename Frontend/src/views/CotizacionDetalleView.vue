@@ -132,7 +132,7 @@ async function guardarEdicion() {
         propuesta.value.observaciones_propuesta.trim() || null,
       fecha_validez: propuesta.value.fecha_validez || null,
     });
-    notificarOk("Cotizacion actualizada.");
+    notificarOk("Cotización actualizada.");
     editando.value = false;
     await cargar();
   } catch (err) {
@@ -146,7 +146,7 @@ async function crearNuevaVersion() {
   const confirmado = await confirmar({
     titulo: "Nueva version",
     mensaje:
-      "La version actual quedara reemplazada y el cliente debera revisar la nueva oferta.",
+      "La versión actual quedará reemplazada y el cliente deberá revisar la nueva oferta.",
     textoOk: "Crear version",
   });
   if (!confirmado) return;
@@ -170,11 +170,11 @@ async function crearNuevaVersion() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Detalle de cotizacion"
+      titulo="Detalle de cotización"
       :subtitulo="codigo || 'Oferta de servicios emitida al cliente'"
-      icono="request_quote"
     >
       <template #acciones>
+        <div class="cotizacion-acciones">
         <q-btn
           flat
           no-caps
@@ -188,10 +188,10 @@ async function crearNuevaVersion() {
         <template v-if="cotizacion && !editando">
           <BotonDescarga
             :obtener="() => cotizaciones.descargarExcel(cotizacion._id)"
-            label="Excel"
+            label="Descargar Excel"
             icono="download"
             color="primary"
-            mensaje="Cotizacion descargada"
+            mensaje="Cotización descargada"
             class="q-mr-sm"
           />
           <BotonDescarga
@@ -210,7 +210,7 @@ async function crearNuevaVersion() {
             no-caps
             color="primary"
             icon="content_copy"
-            label="Nueva version"
+            label="Nueva versión"
             class="q-mr-sm"
             :loading="procesando"
             @click="crearNuevaVersion"
@@ -225,6 +225,7 @@ async function crearNuevaVersion() {
             @click="activarEdicion"
           />
         </template>
+        </div>
       </template>
     </EncabezadoPagina>
 
@@ -232,8 +233,8 @@ async function crearNuevaVersion() {
 
     <EmptyState
       v-else-if="error || !cotizacion"
-      titulo="No se pudo cargar la cotizacion"
-      detalle="Verifica que la cotizacion exista."
+      titulo="No se pudo cargar la cotización"
+      detalle="Verifica que la cotización exista."
       icono="error_outline"
     >
       <template #acciones>
@@ -243,7 +244,7 @@ async function crearNuevaVersion() {
 
     <template v-else-if="editando">
       <q-card flat class="tarjeta q-pa-lg">
-        <div class="section-box__title q-mb-md">Editar cotizacion</div>
+        <div class="section-box__title q-mb-md">Editar cotización</div>
 
         <CotizacionItems
           v-model="items"
@@ -293,23 +294,51 @@ async function crearNuevaVersion() {
       <template #extra>
         <q-card v-if="clienteSnapshot" flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="badge" size="18px" class="q-mr-sm" />
             Cliente
           </div>
-          <div class="q-pa-md">
-            <div class="data-label">Nombre</div>
-            <div class="data-value q-mb-sm">{{ clienteSnapshot.nombre || "-" }}</div>
-            <div class="data-label">NIT</div>
-            <div class="data-value q-mb-sm">{{ clienteSnapshot.nit || "-" }}</div>
-            <div class="data-label">Correo</div>
-            <div class="data-value q-mb-sm">{{ clienteSnapshot.correo || "-" }}</div>
-            <div class="data-label">Telefono</div>
-            <div class="data-value q-mb-sm">{{ clienteSnapshot.telefono || "-" }}</div>
-            <div class="data-label">Tipologia</div>
-            <div class="data-value">{{ clienteSnapshot.tipologia || "-" }}</div>
+          <div class="q-pa-md cliente-datos">
+            <div>
+              <div class="data-label">Nombre</div>
+              <div class="data-value">{{ clienteSnapshot.nombre || "No registrado" }}</div>
+            </div>
+            <div>
+              <div class="data-label">NIT</div>
+              <div class="data-value">{{ clienteSnapshot.nit || "No registrado" }}</div>
+            </div>
+            <div>
+              <div class="data-label">Correo</div>
+              <div class="data-value">{{ clienteSnapshot.correo || "No registrado" }}</div>
+            </div>
+            <div>
+              <div class="data-label">Teléfono</div>
+              <div class="data-value">{{ clienteSnapshot.telefono || "No registrado" }}</div>
+            </div>
+            <div>
+              <div class="data-label">Tipología</div>
+              <div class="data-value">{{ clienteSnapshot.tipologia || "No registrada" }}</div>
+            </div>
           </div>
         </q-card>
       </template>
     </DetalleCotizacion>
   </q-page>
 </template>
+
+<style scoped>
+.cotizacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.cotizacion-acciones > * {
+  margin: 0;
+}
+
+.cliente-datos {
+  display: grid;
+  gap: var(--spacing-24);
+  overflow-wrap: anywhere;
+}
+</style>

@@ -1,5 +1,5 @@
 ﻿/**
- * Generadores PDF de informe de resultados y rotulo de muestra.
+ * Generadores PDF de informe de resultados y rótulo de muestra.
  *
  * Se generan en memoria; el service correspondiente los sube a R2.
  */
@@ -123,7 +123,7 @@ function piePagina(doc) {
  *   solicitud?: object,
  *   cliente?: object,
  *   usuario?: object,
- *   ordenes?: Array<object>,
+ *   órdenes?: Array<object>,
  * }} datos
  * @returns {Promise<Buffer>}
  */
@@ -142,7 +142,7 @@ export async function generarInformePdf({
   const y = doc.y;
   dato(doc, 'Muestra', muestra?.codigo_muestra, 48, y, 120);
   dato(doc, 'Solicitud', solicitud?.codigo_solicitud, 180, y, 120);
-  dato(doc, 'Fecha de generacion', formatearFecha(informe?.fecha_generacion), 315, y, 120);
+  dato(doc, 'Fecha de generación', formatearFecha(informe?.fecha_generacion), 315, y, 120);
   dato(doc, 'Cliente', nombreCliente(cliente), 450, y, 97);
 
   doc.y = y + 38;
@@ -157,7 +157,7 @@ export async function generarInformePdf({
     { titulo: 'Parametro', x: 168, ancho: 92 },
     { titulo: 'Resultado', x: 260, ancho: 65 },
     { titulo: 'Unidad', x: 325, ancho: 58 },
-    { titulo: 'Metodo / tecnica', x: 383, ancho: 100 },
+    { titulo: 'Método / técnica', x: 383, ancho: 100 },
     { titulo: 'Estado', x: 483, ancho: 64 },
   ];
 
@@ -216,12 +216,12 @@ export async function generarInformePdf({
   }
 
   if (ordenes.length === 0) {
-    doc.fillColor(MUTED).font('Helvetica').fontSize(10).text('No hay ordenes registradas.', 48, filaY + 10);
+    doc.fillColor(MUTED).font('Helvetica').fontSize(10).text('No hay órdenes registradas.', 48, filaY + 10);
   }
 
   doc.moveDown(2);
   doc.fillColor(MUTED).font('Helvetica').fontSize(8);
-  doc.text('Documento generado por LABFICAT. Los resultados corresponden a las ordenes finalizadas y validadas.', 48, doc.y, {
+  doc.text('Documento generado por LABFICAT. Los resultados corresponden a las órdenes finalizadas y validadas.', 48, doc.y, {
     width: 499,
   });
 
@@ -231,13 +231,13 @@ export async function generarInformePdf({
 }
 
 /**
- * Rotulo de identificacion de una muestra.
+ * Rótulo de identificación de una muestra.
  *
  * @param {{
  *   muestra?: object,
  *   solicitud?: object,
  *   cliente?: object,
- *   analisis?: Array<object|string>,
+ *   análisis?: Array<object|string>,
  *   qrTexto?: string,
  * }} datos
  * @returns {Promise<Buffer>}
@@ -252,8 +252,8 @@ export async function generarRotuloPdf({
   const codigo = texto(muestra?.codigo_muestra, 'SIN-CODIGO');
   const qr = await generarQrBuffer(qrTexto || codigo);
 
-  const { doc, listo } = crearDocumento('Rotulo de muestra');
-  encabezado(doc, 'Rotulo de muestra');
+  const { doc, listo } = crearDocumento('Rótulo de muestra');
+  encabezado(doc, 'Rótulo de muestra');
 
   doc.fillColor(AZUL).font('Helvetica-Bold').fontSize(28).text(codigo, 48, 130, {
     width: 320,
@@ -269,7 +269,7 @@ export async function generarRotuloPdf({
   const y = 228;
   dato(doc, 'Cliente', nombreCliente(cliente), 56, y, 220);
   dato(doc, 'Solicitud', solicitud?.codigo_solicitud, 300, y, 120);
-  dato(doc, 'Fecha de recepcion', formatearFecha(muestra?.fecha_recepcion), 430, y, 110);
+  dato(doc, 'Fecha de recepción', formatearFecha(muestra?.fecha_recepcion), 430, y, 110);
 
   dato(doc, 'Tipo de muestra', muestra?.tipo_muestra?.nombre, 56, y + 45, 220);
   dato(doc, 'Matriz', muestra?.matriz, 300, y + 45, 120);
@@ -285,7 +285,7 @@ export async function generarRotuloPdf({
   });
 
   doc.fillColor(MUTED).font('Helvetica').fontSize(8).text(
-    'Conservar el rotulo junto con la muestra. El codigo QR permite consultar la trazabilidad.',
+    'Conservar el rótulo junto con la muestra. El código QR permite consultar la trazabilidad.',
     56,
     y + 245,
     { width: 480 }

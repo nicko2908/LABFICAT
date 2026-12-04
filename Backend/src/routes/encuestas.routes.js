@@ -1,5 +1,5 @@
 ﻿/**
- * Rutas del modulo: encuestas (capa de enrutado).
+ * Rutas del módulo: encuestas (capa de enrutado).
  * RF-17 / RF-20.
  *
  * - El cliente responde y consulta las suyas.

@@ -1,8 +1,8 @@
 /**
  * Util: traduccion de errores de Mongoose a errores de la API.
  *
- * Los controladores delegan aqui los errores de escritura para no repetir
- * la misma traduccion en cada modulo. El error.middleware sigue siendo la
+ * Los controladores delegan aquí los errores de escritura para no repetir
+ * la misma traduccion en cada módulo. El error.middleware sigue siendo la
  * red final para todo lo que no se traduzca.
  */
 import ApiError from './ApiError.js';
@@ -25,7 +25,7 @@ function traducirErrorMongoose(err, { entidad = 'registro', femenino = false } =
     return ApiError.badRequest('Datos invalidos', err.errors);
   }
   if (err && err.name === 'CastError') {
-    return ApiError.badRequest('Identificador invalido');
+    return ApiError.badRequest('Identificador inválido');
   }
   return err;
 }

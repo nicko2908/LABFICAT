@@ -32,8 +32,6 @@ const vistasPendientes = {
   "mis-muestras": () => import("@/views/MisMuestrasView.vue"),
   "mi-informe": () => import("@/views/MiInformeView.vue"),
   "mis-informes": () => import("@/views/MisInformesView.vue"),
-  "mi-encuesta": () => import("@/views/MiEncuestaView.vue"),
-  "mis-encuestas": () => import("@/views/MisEncuestasView.vue"),
   "nueva-reclamacion": () => import("@/views/NuevaReclamacionView.vue"),
   "mis-reclamaciones": () => import("@/views/MisReclamacionesView.vue"),
   "cliente-detalle": () => import("@/views/ClienteDetalleView.vue"),
@@ -58,6 +56,7 @@ const vistasPendientes = {
   reclamaciones: () => import("@/views/ReclamacionesView.vue"),
   reportes: () => import("@/views/ReportesView.vue"),
   auditoria: () => import("@/views/AuditoriaView.vue"),
+  coordinadores: () => import("@/views/CoordinadoresView.vue"),
 };
 
 function vistaPendiente(path, name, titulo, roles, descripcion = "") {
@@ -130,8 +129,6 @@ const routes = [
       vistaPendiente("mis-muestras", "mis-muestras", "Mis muestras", CLIENTE),
       vistaPendiente("mis-informes/:id", "mi-informe", "Detalle de informe", CLIENTE),
       vistaPendiente("mis-informes", "mis-informes", "Mis informes", CLIENTE),
-      vistaPendiente("mis-encuestas/:id", "mi-encuesta", "Encuesta de satisfaccion", CLIENTE),
-      vistaPendiente("mis-encuestas", "mis-encuestas", "Mis encuestas", CLIENTE),
       vistaPendiente("mis-reclamaciones/nueva", "nueva-reclamacion", "Nueva reclamacion", CLIENTE),
       vistaPendiente("mis-reclamaciones", "mis-reclamaciones", "Mis reclamaciones", CLIENTE),
 
@@ -159,7 +156,8 @@ const routes = [
       vistaPendiente("reclamaciones/:id", "reclamacion-detalle", "Detalle de reclamacion", COORDINADOR),
       vistaPendiente("reclamaciones", "reclamaciones", "Reclamaciones", COORDINADOR),
       vistaPendiente("reportes", "reportes", "Reportes", COORDINADOR),
-      vistaPendiente("auditoria", "auditoria", "Auditoria", COORDINADOR),
+       vistaPendiente("auditoria", "auditoria", "Auditoria", COORDINADOR),
+       vistaPendiente("coordinadores", "coordinadores", "Crear coordinador", COORDINADOR),
 
       {
         path: ":pathMatch(.*)*",
@@ -174,7 +172,9 @@ const routes = [
 export const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior: () => ({ left: 0, top: 0 }),
+  scrollBehavior(to, from, savedPosition) {
+    return savedPosition || { left: 0, top: 0 };
+  },
 });
 
 function protegerRutas(to) {
@@ -188,6 +188,14 @@ function protegerRutas(to) {
       position: "top-right",
     });
     return { name: "login" };
+  }
+
+  if (
+    auth.estaAutenticado &&
+    auth.usuario?.debe_cambiar_contrasena &&
+    to.name !== "perfil"
+  ) {
+    return { name: "perfil", query: { cambio: "obligatorio" } };
   }
 
   if (to.meta.soloInvitados === true && auth.estaAutenticado) {

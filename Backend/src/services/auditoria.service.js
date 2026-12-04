@@ -1,8 +1,8 @@
 ﻿/**
- * Service del modulo: auditoria (RNF-03 / RF-27).
+ * Service del módulo: auditoría (RNF-03 / RF-27).
  *
- * - La bitacora es append-only: solo se registra y se consulta.
- * - Los tokens de recuperacion se guardan hasheados y son de un solo uso.
+ * - La bitácora es append-only: solo se registra y se consulta.
+ * - Los tokens de recuperación se guardan hasheados y son de un solo uso.
  */
 import crypto from 'node:crypto';
 import { crearRegexBusqueda } from '../utils/regex.js';
@@ -20,7 +20,7 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
 
-/** GET /auditoria — lista paginada de solo lectura. */
+/** GET /auditoría — lista paginada de solo lectura. */
 async function listar(query = {}) {
   const { page, limit, skip } = paginacion(query);
   const filtro = {};
@@ -41,17 +41,17 @@ async function listar(query = {}) {
   return { items, total, page, pages: Math.ceil(total / limit) || 1 };
 }
 
-/** GET /auditoria/:id */
+/** GET /auditoría/:id */
 async function obtenerPorId(id) {
   const doc = await Auditoria.findById(id).populate(POPULATE_AUDITORIA);
   if (!doc) throw ApiError.notFound('Registro no encontrado');
   return doc;
 }
 
-/** POST /auditoria — registra una accion. */
+/** POST /auditoría — registra una acción. */
 async function registrar(body = {}, ipPorDefecto = null) {
   const { usuario, accion, ip } = body;
-  if (!usuario || !accion) throw ApiError.badRequest('usuario y accion son obligatorios');
+  if (!usuario || !accion) throw ApiError.badRequest('usuario y acción son obligatorios');
 
   const existe = await Usuario.exists({ _id: usuario });
   if (!existe) throw ApiError.badRequest('El usuario indicado no existe');
@@ -66,8 +66,9 @@ async function registrar(body = {}, ipPorDefecto = null) {
 }
 
 /**
- * POST /auditoria/recuperacion/solicitar — RF-27.
+ * POST /auditoría/recuperación/solicitar — RF-27.
  * Siempre devuelve null: no revela si el correo existe ni expone el token.
+ * Genera un código numérico de 6 dígitos para recuperación.
  */
 async function solicitarRecuperacion(correo) {
   if (!correo) throw ApiError.badRequest('correo es obligatorio');
@@ -75,7 +76,8 @@ async function solicitarRecuperacion(correo) {
   const usuario = await Usuario.findOne({ correo: String(correo).toLowerCase().trim() });
   if (!usuario) return null;
 
-  const plano = crypto.randomBytes(32).toString('hex');
+  // Código numérico de 6 dígitos (100000-999999) con generador criptográfico.
+  const plano = String(crypto.randomInt(100000, 1000000));
   const minutos = env.negocio.tokenRecuperacionMinutos || 30;
 
   const registro = await TokenRecuperacion.create({
@@ -88,33 +90,37 @@ async function solicitarRecuperacion(correo) {
   try {
     await enviarCorreoRecuperacion({ usuario, token: plano, minutos });
   } catch (error) {
-    // Si el correo no se pudo enviar, el token no sirve: se elimina.
+    // Si el correo no se pudo envíar, el token no sirve: se elimina.
     await TokenRecuperacion.deleteOne({ _id: registro._id }).catch(() => {});
-    console.error('[recuperacion] No se pudo enviar el correo:', error.message);
+    console.error('[recuperación] No se pudo enviar el correo:', error.message);
   }
 
   return null;
 }
 
-/** POST /auditoria/recuperacion/consumir — RF-27. */
+/** POST /auditoría/recuperación/consumir — RF-27.
+ * Acepta `codigo` (6 dígitos numéricos, preferido) o `token` (legacy), nunca ambos.
+ */
 async function consumirRecuperacion(body = {}) {
-  const { token, nueva } = body;
-  if (!token || !nueva) throw ApiError.badRequest('token y nueva son obligatorios');
+  const { codigo, token, nueva } = body;
+  const valor = String(codigo ?? token ?? '').trim();
+  if (!valor || !nueva) throw ApiError.badRequest('codigo y nueva son obligatorios');
   if (String(nueva).length < 8) {
-    throw ApiError.badRequest('La nueva contrasena debe tener minimo 8 caracteres');
+    throw ApiError.badRequest('La nueva contraseña debe tener mínimo 8 caracteres');
   }
 
   const registro = await TokenRecuperacion.findOne({
-    token_hash: hashToken(token),
+    token_hash: hashToken(valor),
     usado: false,
   });
-  if (!registro) throw ApiError.badRequest('Token invalido o ya usado');
+  if (!registro) throw ApiError.badRequest('Token inválido o ya usado');
   if (registro.fecha_expiracion < new Date()) throw ApiError.badRequest('Token vencido');
 
   const usuario = await Usuario.findById(registro.usuario).select('+contrasena_hash');
   if (!usuario) throw ApiError.notFound('Usuario no encontrado');
 
   await usuario.establecerContrasena(String(nueva));
+  usuario.debe_cambiar_contrasena = false;
   await usuario.save();
   registro.usado = true;
   await registro.save();

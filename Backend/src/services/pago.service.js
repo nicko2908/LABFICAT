@@ -1,12 +1,12 @@
 ﻿/**
- * Service del modulo: pago.
+ * Service del módulo: pago.
  *
  * Reglas:
- *  - Solo se carga soporte de un cupon GENERADO y vigente.
- *  - Un solo soporte por cupon.
- *  - Aprobar el pago marca el cupon UTILIZADO y la solicitud Pago aprobado.
- *  - Rechazar el pago deja el cupon GENERADO y la solicitud Pago rechazado.
- *  - El cliente puede reenviar un soporte RECHAZADO.
+ *  - Solo se carga soporte de un cupón GENERADO y vigente.
+ *  - Un solo soporte por cupón.
+ *  - Aprobar el pago marca el cupón UTILIZADO y la solicitud Pago aprobado.
+ *  - Rechazar el pago deja el cupón GENERADO y la solicitud Pago rechazado.
+ *  - El cliente puede reenvíar un soporte RECHAZADO.
  *
  * Todas las operaciones que tocan SoportePago + CuponPago + Solicitud se
  * ejecutan dentro de una transaccion.
@@ -24,6 +24,7 @@ import SoportePago from '../models/servicios/SoportePago.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import { notificarRoles } from './notificacion.service.js';
 
 function normalizarReferencia(referenciaExterna) {
   const valor = String(referenciaExterna || '').trim();
@@ -45,21 +46,21 @@ function normalizarObservaciones(observaciones) {
 
 function validarVigenciaCupon(cupon) {
   if (cupon.fecha_vencimiento && cupon.fecha_vencimiento.getTime() < Date.now()) {
-    throw ApiError.conflict('El cupon esta vencido');
+    throw ApiError.conflict('El cupón está vencido');
   }
 }
 
 async function obtenerCotizacionDeCupon(cupon, session) {
   const cotizacion = await Cotizacion.findById(cupon.cotizacion).session(session);
   if (!cotizacion) {
-    throw ApiError.badRequest('La cotizacion del cupon no existe');
+    throw ApiError.badRequest('La cotización del cupón no existe');
   }
   return cotizacion;
 }
 
 /**
- * Registra el pago reportado por el cliente para un cupon y pasa la solicitud
- * a Pago pendiente de verificacion. No se almacena ningun comprobante.
+ * Registra el pago reportado por el cliente para un cupón y pasa la solicitud
+ * a Pago pendiente de verificacion. No se almacena ningún comprobante.
  *
  * @param {{
  *   cuponId: string|import('mongoose').Types.ObjectId,
@@ -80,12 +81,12 @@ async function cargarSoportePago({
   const referencia = normalizarReferencia(referenciaExterna);
   const observacion = normalizarObservaciones(observaciones);
 
-  return conTransaccion(async (session) => {
+  const resultado = await conTransaccion(async (session) => {
     const cupon = await CuponPago.findById(cuponId).session(session);
-    if (!cupon) throw ApiError.badRequest('El cupon indicado no existe');
+    if (!cupon) throw ApiError.badRequest('El cupón indicado no existe');
 
     if (cupon.estado !== ESTADO_CUPON.GENERADO) {
-      throw ApiError.conflict('Solo se carga soporte de un cupon GENERADO');
+      throw ApiError.conflict('Solo se carga soporte de un cupón GENERADO');
     }
 
     validarVigenciaCupon(cupon);
@@ -96,7 +97,7 @@ async function cargarSoportePago({
     }).session(session);
     if (existente) {
       throw ApiError.conflict(
-        'El cupon ya tiene soporte. Use reenviar si fue rechazado'
+        'El cupón ya tiene soporte. Use reenvíar si fue rechazado'
       );
     }
 
@@ -121,8 +122,20 @@ async function cargarSoportePago({
       }
     );
 
-    return soporte;
+    return { soporte, solicitudId: cotizacion.solicitud };
   });
+
+  await notificarRoles({
+    roles: ['coordinador'],
+    tipo: 'PAGO_REPORTADO',
+    titulo: 'Pago reportado para verificación',
+    mensaje: 'Un cliente reportó un pago y requiere validación.',
+    recurso_tipo: 'pagos',
+    recurso_id: resultado.soporte._id,
+    ruta: `/pagos/${resultado.soporte._id}`,
+  });
+
+  return resultado.soporte;
 }
 
 /**
@@ -130,7 +143,7 @@ async function cargarSoportePago({
  *
  * @param {{
  *   soporteId: string|import('mongoose').Types.ObjectId,
- *   decision: 'APROBADO'|'RECHAZADO',
+ *   decisión: 'APROBADO'|'RECHAZADO',
  *   observaciones?: string|null,
  *   usuarioId: string|import('mongoose').Types.ObjectId,
  * }} params
@@ -146,7 +159,7 @@ async function validarSoportePago({
     decision !== ESTADO_SOPORTE_PAGO.APROBADO &&
     decision !== ESTADO_SOPORTE_PAGO.RECHAZADO
   ) {
-    throw ApiError.badRequest('decision debe ser APROBADO o RECHAZADO');
+    throw ApiError.badRequest('decisión debe ser APROBADO o RECHAZADO');
   }
   if (!usuarioId) throw ApiError.unauthorized();
 
@@ -161,7 +174,7 @@ async function validarSoportePago({
     }
 
     const cupon = await CuponPago.findById(soporte.cupon).session(session);
-    if (!cupon) throw ApiError.badRequest('El cupon del soporte no existe');
+    if (!cupon) throw ApiError.badRequest('El cupón del soporte no existe');
 
     const cotizacion = await obtenerCotizacionDeCupon(cupon, session);
 
@@ -199,7 +212,7 @@ async function validarSoportePago({
       );
 
       if (!cuponActualizado) {
-        throw ApiError.conflict('El cupon cambio de estado durante la operacion');
+        throw ApiError.conflict('El cupón cambió de estado durante la operación');
       }
     }
 
@@ -222,8 +235,8 @@ async function validarSoportePago({
 }
 
 /**
- * Reenvia la referencia de un pago rechazado y devuelve la solicitud a
- * Pago pendiente de verificacion. No se almacena ningun comprobante.
+ * Reenvía la referencia de un pago rechazado y devuelve la solicitud a
+ * Pago pendiente de verificacion. No se almacena ningún comprobante.
  *
  * @param {{
  *   soporteId: string|import('mongoose').Types.ObjectId,
@@ -249,14 +262,14 @@ async function reenviarSoportePago({
     if (!soporte) throw ApiError.notFound('Soporte no encontrado');
 
     if (soporte.estado !== ESTADO_SOPORTE_PAGO.RECHAZADO) {
-      throw ApiError.conflict('Solo se reenvia un soporte RECHAZADO');
+      throw ApiError.conflict('Solo se reenvía un soporte RECHAZADO');
     }
 
     const cupon = await CuponPago.findById(soporte.cupon).session(session);
-    if (!cupon) throw ApiError.badRequest('El cupon del soporte no existe');
+    if (!cupon) throw ApiError.badRequest('El cupón del soporte no existe');
 
     if (cupon.estado !== ESTADO_CUPON.GENERADO) {
-      throw ApiError.conflict('El cupon no esta vigente para reenviar');
+      throw ApiError.conflict('El cupón no está vigente para reenvíar');
     }
 
     validarVigenciaCupon(cupon);
@@ -277,7 +290,7 @@ async function reenviarSoportePago({
     );
 
     if (!actualizado) {
-      throw ApiError.conflict('El soporte cambio de estado durante la operacion');
+      throw ApiError.conflict('El soporte cambió de estado durante la operación');
     }
 
     await transicionarSolicitud(
@@ -286,7 +299,7 @@ async function reenviarSoportePago({
       {
         session,
         usuario: usuarioId,
-        observacion: 'Pago reenviado por el cliente',
+        observacion: 'Pago reenvíado por el cliente',
       }
     );
 
@@ -310,7 +323,7 @@ async function listar(query = {}) {
   const filtro = {};
   if (query.estado) {
     if (!ESTADO_SOPORTE_PAGO_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -347,7 +360,7 @@ async function listarMios(clienteId, query = {}) {
   const filtro = { cupon: { $in: cupones.map((cupon) => cupon._id) } };
   if (query.estado) {
     if (!ESTADO_SOPORTE_PAGO_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -371,17 +384,17 @@ async function obtenerPorId(id) {
   return doc;
 }
 
-/** GET /pagos/:id (solo documento, para autorizar antes de reenviar). */
+/** GET /pagos/:id (solo documento, para autorizar antes de reenvíar). */
 async function obtenerSoporte(id) {
   const doc = await SoportePago.findById(id);
   if (!doc) throw ApiError.notFound('Soporte no encontrado');
   return doc;
 }
 
-/** Cupon que se va a pagar (para validar pertenencia antes de cargar el soporte). */
+/** Cupón que se va a pagar (para validar pertenencia antes de cargar el soporte). */
 async function obtenerCuponParaCarga(cuponId) {
   const cupon = await CuponPago.findById(cuponId);
-  if (!cupon) throw ApiError.badRequest('El cupon indicado no existe');
+  if (!cupon) throw ApiError.badRequest('El cupón indicado no existe');
   return cupon;
 }
 

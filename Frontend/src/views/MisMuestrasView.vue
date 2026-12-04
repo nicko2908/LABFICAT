@@ -32,7 +32,7 @@ const columnas = [
     field: (fila) => fila.tipo_muestra?.nombre || "-",
     align: "left",
   },
-  { name: "fecha", label: "Recepcion", field: "fecha_recepcion", align: "left" },
+  { name: "fecha", label: "Recepción", field: "fecha_recepcion", align: "left" },
   { name: "estado", label: "Estado", field: "estado_recepcion", align: "left" },
   { name: "acciones", label: "", align: "right" },
 ];
@@ -56,7 +56,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Mis muestras"
       subtitulo="Muestras recibidas por el laboratorio"
-      icono="science"
     />
 
     <div class="row q-col-gutter-md q-mb-md">
@@ -67,7 +66,7 @@ function ver(fila) {
           outlined
           dense
           clearable
-          label="Estado de recepcion"
+          label="Estado de recepción"
           @update:model-value="aplicarFiltros"
         />
       </div>
@@ -79,7 +78,7 @@ function ver(fila) {
       :cargando="cargando"
       :paginacion="paginacion"
       servidor
-      mensaje-vacio="Todavia no tienes muestras registradas"
+      mensaje-vacio="Todavía no tienes muestras registradas"
       @request="onRequest"
       @buscar="(texto) => { filtros.search = texto; aplicarFiltros(); }"
     >

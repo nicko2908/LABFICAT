@@ -3,8 +3,10 @@
  * Conecta a MongoDB Atlas y levanta el servidor HTTP.
  */
 import app from './app.js';
+import { createServer } from 'node:http';
 import env from './config/env.js';
 import { connectDB, disconnectDB } from './config/database.js';
+import { iniciarSocket } from './socket.js';
 
 async function iniciar() {
   try {
@@ -15,7 +17,9 @@ async function iniciar() {
     // import { start as startVencimientoCupon } from './jobs/vencimientoCupon.job.js';
     // import { start as startLimpiezaTokens } from './jobs/limpiezaTokens.job.js';
 
-    const server = app.listen(env.port, () => {
+    const server = createServer(app);
+    iniciarSocket(server, env.corsOrigin);
+    server.listen(env.port, () => {
       console.log(`[http] LABFICAT backend escuchando en http://localhost:${env.port}${env.apiPrefix}`);
     });
 

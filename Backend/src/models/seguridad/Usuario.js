@@ -2,14 +2,14 @@
  * Modelo Mongoose: Usuario (dominio: seguridad).
  *
  * Identidad y acceso de TODAS las personas del sistema (cliente, analista,
- * coordinador). Los datos especificos del cliente (tipologia, telefono, NIT)
+ * coordinador). Los datos especificos del cliente (tipología, teléfono, NIT)
  * viven en el modelo Cliente, que referencia a Usuario 1:1.
  *
  * Reglas aplicadas (RF-02 / RF-27):
  *  - nombre y apellidos: solo letras, espacios y tildes, max. 100.
  *  - tipo_documento: enum cerrado (ver config/constants -> TIPOS_DOCUMENTO).
- *  - numero_documento: numerico 6-15 digitos, unico.
- *  - correo: formato valido, max. 100, unico, en minusculas.
+ *  - numero_documento: numerico 6-15 dígitos, único.
+ *  - correo: formato válido, max. 100, único, en minusculas.
  *  - contrasena_hash: CIFRADA y opcional (null). Nunca se devuelve (select:false).
  *  - seguridad: intentosFallidos, bloqueadoHasta, ultimoAcceso.
  */
@@ -55,7 +55,7 @@ const usuarioSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      match: [REGEX_DOCUMENTO, 'El documento debe tener entre 6 y 15 digitos'],
+      match: [REGEX_DOCUMENTO, 'El documento debe tener entre 6 y 15 dígitos'],
     },
 
     correo: {
@@ -65,11 +65,14 @@ const usuarioSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
       maxlength: 100,
-      match: [REGEX_CORREO, 'Correo electronico invalido'],
+      match: [REGEX_CORREO, 'Correo electrónico inválido'],
     },
 
     // Cifrada con bcrypt. Puede ser null (cliente registrado por operador sin credenciales).
     contrasena_hash: { type: String, default: null, select: false },
+    // Las cuentas administrativas creadas por otro coordinador deben renovar
+    // la contraseña temporal antes de usar módulos operativos.
+    debe_cambiar_contrasena: { type: Boolean, default: false },
 
     activo: { type: Boolean, default: true },
 
@@ -82,7 +85,7 @@ const usuarioSchema = new mongoose.Schema(
 );
 
 /**
- * Establece la contrasena (en texto plano) cifrandola antes de guardar.
+ * Establece la contraseña (en texto plano) cifrandola antes de guardar.
  * Uso: await usuario.establecerContrasena('...'); await usuario.save();
  */
 usuarioSchema.methods.establecerContrasena = async function (plano) {
@@ -91,7 +94,7 @@ usuarioSchema.methods.establecerContrasena = async function (plano) {
 };
 
 /**
- * Compara una contrasena en texto plano con el hash almacenado.
+ * Compara una contraseña en texto plano con el hash almacenado.
  * Requiere haber cargado el campo con .select('+contrasena_hash').
  */
 usuarioSchema.methods.compararContrasena = function (plano) {

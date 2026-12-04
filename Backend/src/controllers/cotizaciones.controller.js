@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: cotizaciones (capa C de MVC).
+ * Controlador del módulo: cotizaciones (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica de negocio vive en
- * services/cotizacion.service.js.
+ * services/cotización.service.js.
  */
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
@@ -56,7 +56,7 @@ async function obtenerPorId(req, res, next) {
     if (!esCoordinador(req.usuario)) {
       await verificarPropietarioCotizacion(doc, req.usuario);
     }
-    res.json(new ApiResponse(doc, 'Cotizacion obtenida'));
+    res.json(new ApiResponse(doc, 'Cotización obtenida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cotizacion', femenino: true }));
   }
@@ -78,7 +78,7 @@ async function crear(req, res, next) {
     });
 
     await poblarCotizacion(doc);
-    res.status(201).json(new ApiResponse(doc, 'Cotizacion creada'));
+    res.status(201).json(new ApiResponse(doc, 'Cotización creada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cotizacion', femenino: true }));
   }
@@ -96,13 +96,13 @@ async function actualizar(req, res, next) {
       fechaValidez: fecha_validez,
     });
     await poblarCotizacion(doc);
-    res.json(new ApiResponse(doc, 'Cotizacion actualizada'));
+    res.json(new ApiResponse(doc, 'Cotización actualizada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cotizacion', femenino: true }));
   }
 }
 
-/** POST /cotizaciones/:id/nueva-version */
+/** POST /cotizaciones/:id/nueva-versión */
 async function nuevaVersion(req, res, next) {
   try {
     const doc = await crearNuevaVersion({
@@ -110,13 +110,13 @@ async function nuevaVersion(req, res, next) {
       usuarioId: actorId(req),
     });
     await poblarCotizacion(doc);
-    res.status(201).json(new ApiResponse(doc, 'Nueva version de cotizacion creada'));
+    res.status(201).json(new ApiResponse(doc, 'Nueva versión de cotización creada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cotizacion', femenino: true }));
   }
 }
 
-/** PATCH /cotizaciones/:id/decision — RF-05. */
+/** PATCH /cotizaciones/:id/decisión — RF-05. */
 async function decidir(req, res, next) {
   try {
     const { decision, firma_base64, firma_ip, motivo_rechazo } = req.body || {};
@@ -125,7 +125,7 @@ async function decidir(req, res, next) {
     await verificarPropietarioCotizacion(cotizacion, req.usuario);
 
     if (cotizacion.estado !== ESTADO_COTIZACION.PENDIENTE) {
-      throw ApiError.conflict('La cotizacion ya fue decidida');
+      throw ApiError.conflict('La cotización ya fue decidida');
     }
 
     let firma = null;
@@ -134,7 +134,7 @@ async function decidir(req, res, next) {
         throw ApiError.badRequest('firma_base64 es obligatoria para aceptar (firma digital RF-05)');
       }
       // La subida a R2 es externa a la transaccion. Si la transaccion
-      // falla despues, el objeto queda huerfano y puede limpiarse con un job.
+      // falla después, el objeto queda huerfano y puede limpiarse con un job.
       firma = await subirFirma({
         base64: firma_base64,
         nombre: `firma_${cotizacion._id}_${Date.now()}.png`,

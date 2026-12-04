@@ -2,7 +2,7 @@
  * Limitadores de tasa para endpoints sensibles.
  *
  * En pruebas se desactivan para no interferir con la suite; en desarrollo y
- * produccion aplican los limites configurados.
+ * producción aplican los límites configurados.
  */
 import rateLimit from 'express-rate-limit';
 import env from '../config/env.js';
@@ -10,7 +10,7 @@ import env from '../config/env.js';
 const enPruebas = env.nodeEnv === 'test';
 const mensaje = {
   ok: false,
-  mensaje: 'Demasiadas solicitudes. Intente nuevamente mas tarde.',
+  mensaje: 'Demasiadas solicitudes. Intente nuevamente más tarde.',
 };
 
 function crearLimitador({ windowMs, limit }) {

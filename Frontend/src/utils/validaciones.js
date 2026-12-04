@@ -263,7 +263,7 @@ export function validarDecisionPago({ decision, observaciones } = {}) {
 export function validarRecepcionMuestra(datos = {}) {
   const errores = [];
 
-  if (vacio(datos.solicitud)) errores.push("La solicitud es obligatoria");
+  if (vacio(datos.informe)) errores.push("El informe es obligatorio");
   if (vacio(datos.tipo_muestra)) errores.push("Selecciona el tipo de muestra");
 
   if (vacio(datos.fecha_recepcion)) {

@@ -1,11 +1,11 @@
 ﻿/**
  * Modelo Mongoose: TokenRecuperacion (dominio: seguridad).
  *
- * Token de un solo uso para recuperar contrasena (RF-27), vigencia 30 min.
+ * Token de un solo uso para recuperar contraseña (RF-27), vigencia 30 min.
  *
  * Decisiones:
  *  - Se guarda SOLO el hash del token, nunca el token plano.
- *  - timestamps incluidos (creacion/actualizacion del registro).
+ *  - timestamps incluidos (creación/actualización del registro).
  */
 import mongoose from 'mongoose';
 

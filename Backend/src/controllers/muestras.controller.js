@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: muestras (capa C de MVC).
+ * Controlador del módulo: muestras (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/muestra.service.js y services/rotulo.service.js.
+ * services/muestra.service.js y services/rótulo.service.js.
  */
 import ApiResponse from '../utils/ApiResponse.js';
 import { actorId } from '../utils/actor.js';
@@ -148,17 +148,17 @@ async function cambiarPrioridad(req, res, next) {
   }
 }
 
-/** POST /muestras/:id/rotulo — RF-11. */
+/** POST /muestras/:id/rótulo — RF-11. */
 async function generarRotulo(req, res, next) {
   try {
     const doc = await generarRotuloService(req.params.id, req.body || {});
-    res.status(201).json(new ApiResponse(doc, 'Rotulo generado'));
+    res.status(201).json(new ApiResponse(doc, 'Rótulo generado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'rotulo' }));
   }
 }
 
-/** GET /muestras/:id/rotulo */
+/** GET /muestras/:id/rótulo */
 async function descargarRotulo(req, res, next) {
   try {
     const { buffer, nombre } = await obtenerPdfRotuloService(
@@ -174,7 +174,7 @@ async function descargarRotulo(req, res, next) {
   }
 }
 
-/** GET /muestras/:id/acta-recepcion */
+/** GET /muestras/:id/acta-recepción */
 async function exportarActa(req, res, next) {
   try {
     const muestra = await obtenerDocumento(req.params.id);

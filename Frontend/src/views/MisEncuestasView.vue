@@ -9,6 +9,7 @@ import { useNotificar } from "@/composables/useNotificar";
 import { usePaginacion } from "@/composables/usePaginacion";
 import * as encuestasService from "@/services/encuestas.service";
 import * as solicitudesService from "@/services/solicitudes.service";
+import { etiquetaEstado } from "@/utils/estados";
 import { formatDate } from "@/utils/formatDate";
 import { validarEncuesta } from "@/utils/validaciones";
 
@@ -148,12 +149,10 @@ async function responder() {
     <EncabezadoPagina
       titulo="Mis encuestas"
       subtitulo="Encuestas de satisfaccion de tus servicios"
-      icono="poll"
     />
 
     <q-card v-if="pendientes.length > 0" flat class="tarjeta q-mb-lg">
       <div class="section-box__title">
-        <q-icon name="pending_actions" size="18px" class="q-mr-sm" />
         Encuestas pendientes
       </div>
       <div class="q-pa-md">
@@ -161,7 +160,7 @@ async function responder() {
           <q-item v-for="solicitud in pendientes" :key="solicitud._id">
             <q-item-section>
               <q-item-label>{{ solicitud.codigo_solicitud }}</q-item-label>
-              <q-item-label caption>{{ solicitud.estado }}</q-item-label>
+              <q-item-label caption>{{ etiquetaEstado(solicitud.estado) }}</q-item-label>
             </q-item-section>
             <q-item-section side>
               <q-btn

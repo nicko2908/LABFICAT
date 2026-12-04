@@ -1,11 +1,11 @@
 /**
  * Modelo Mongoose: Contador (dominio: sistema).
  *
- * Secuencias atomicas para codigos legibles (solicitud, cotizacion, muestra y
- * reclamacion). Se incrementa con findOneAndUpdate + $inc para evitar
+ * Secuencias atomicas para codigos legibles (solicitud, cotización, muestra y
+ * reclamación). Se incrementa con findOneAndUpdate + $inc para evitar
  * duplicados bajo concurrencia.
  *
- * La clave incluye el ano: "muestra-2026", "cotizacion-2026", etc.
+ * La clave incluye el ano: "muestra-2026", "cotización-2026", etc.
  */
 import mongoose from 'mongoose';
 

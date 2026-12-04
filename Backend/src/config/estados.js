@@ -1,16 +1,16 @@
 /**
- * Maquina de estados del flujo LABFICAT (Fase 2A).
+ * Máquina de estados del flujo LABFICAT (Fase 2A).
  *
  * Cada mapa define, para un estado actual, los estados a los que se puede
- * transicionar. La validacion es pura (no toca la base de datos) para poder
+ * transicionar. La validación es pura (no toca la base de datos) para poder
  * probarla de forma unitaria y reutilizarla desde los servicios.
  *
  * Reglas de negocio acordadas:
  *  - Cliente interno: no pasa por pago; va de Aceptada a En analisis.
  *  - Cliente externo: Aceptada -> Pago pendiente -> Pago aprobado -> En analisis.
- *  - Cotizacion rechazada: la solicitud pasa a Desistida.
- *  - Pago rechazado: el cliente puede reenviar y vuelve a Pago pendiente.
- *  - La solicitud pasa a Finalizada cuando se envia el informe.
+ *  - Cotización rechazada: la solicitud pasa a Desistida.
+ *  - Pago rechazado: el cliente puede reenvíar y vuelve a Pago pendiente.
+ *  - La solicitud pasa a Finalizada cuando se envía el informe.
  *  - Cerrada es un cierre administrativo posterior.
  */
 import {

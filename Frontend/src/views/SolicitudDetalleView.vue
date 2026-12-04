@@ -123,7 +123,7 @@ async function crearCotizacion() {
         propuesta.value.observaciones_propuesta.trim() || null,
       fecha_validez: propuesta.value.fecha_validez || null,
     });
-    notificarOk("Cotizacion creada y enviada al cliente.");
+    notificarOk("Cotización creada y enviada al cliente.");
     router.push({
       name: "cotizacion-detalle",
       params: { id: respuesta.datos._id },
@@ -181,8 +181,7 @@ async function cerrarSolicitud() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Detalle de solicitud"
-      :subtitulo="solicitud?.codigo_solicitud || 'Gestiona la solicitud y su cotizacion'"
-      icono="description"
+      :subtitulo="solicitud?.codigo_solicitud || 'Gestiona la solicitud y su cotización'"
     >
       <template #acciones>
         <q-btn
@@ -235,7 +234,6 @@ async function cerrarSolicitud() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
             Datos generales
           </div>
 
@@ -267,15 +265,15 @@ async function cerrarSolicitud() {
               </div>
             </div>
             <div v-if="cliente?.tipologia?.nombre" class="col-12 col-sm-6">
-              <div class="data-label">Tipologia</div>
+              <div class="data-label">Tipología</div>
               <div class="data-value">{{ cliente.tipologia.nombre }}</div>
             </div>
             <div v-if="cliente?.telefono" class="col-12 col-sm-6">
-              <div class="data-label">Telefono</div>
+              <div class="data-label">Teléfono</div>
               <div class="data-value">{{ cliente.telefono }}</div>
             </div>
             <div class="col-12">
-              <div class="data-label">Descripcion</div>
+              <div class="data-label">Descripción</div>
               <div class="data-value">{{ solicitud.descripcion_inicial || "-" }}</div>
             </div>
             <div v-if="solicitud.motivo_desistimiento" class="col-12">
@@ -287,7 +285,6 @@ async function cerrarSolicitud() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="science" size="18px" class="q-mr-sm" />
             Ensayos solicitados
           </div>
 
@@ -310,7 +307,6 @@ async function cerrarSolicitud() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="request_quote" size="18px" class="q-mr-sm" />
             Cotizaciones
           </div>
 
@@ -338,7 +334,7 @@ async function cerrarSolicitud() {
 
             <div v-else-if="puedeCotizar">
               <p class="texto-suave">
-                La solicitud no tiene cotizacion. Define los items y los ensayos
+                La solicitud no tiene cotización. Define los ítems y los ensayos
                 para enviarla al cliente.
               </p>
 
@@ -377,7 +373,7 @@ async function cerrarSolicitud() {
                   no-caps
                   color="primary"
                   icon="send"
-                  label="Crear y enviar cotizacion"
+                  label="Crear y enviar cotización"
                   :loading="guardando"
                   @click="crearCotizacion"
                 />
@@ -394,7 +390,6 @@ async function cerrarSolicitud() {
       <div class="col-12 col-lg-4">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="timeline" size="18px" class="q-mr-sm" />
             Seguimiento
           </div>
 
@@ -424,9 +419,9 @@ async function cerrarSolicitud() {
     <q-dialog v-model="dialogoDesistir" persistent>
       <q-card style="width: 560px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Marcar solicitud como desistida</div>
+            <div class="text-h6">Marcar solicitud como desistida</div>
           <div class="text-caption texto-suave">
-            La solicitud quedara cerrada y no podra reactivarse.
+            La solicitud quedará cerrada y no podrá reactivarse.
           </div>
         </q-card-section>
 

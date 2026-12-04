@@ -70,9 +70,8 @@ function ver(fila) {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Auditoria"
+      titulo="Auditoría"
       subtitulo="Bitacora de acciones del sistema"
-      icono="history"
     >
       <template #acciones>
         <q-btn
@@ -124,7 +123,7 @@ function ver(fila) {
       :cargando="cargando"
       :paginacion="paginacion"
       servidor
-      mensaje-vacio="No hay registros de auditoria"
+      mensaje-vacio="No hay registros de auditoría"
       @request="onRequest"
       @buscar="buscar"
     >
@@ -156,7 +155,7 @@ function ver(fila) {
     <q-dialog v-model="dialogo">
       <q-card v-if="detalle" style="width: 560px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Registro de auditoria</div>
+          <div class="text-h6">Registro de auditoría</div>
           <div class="text-caption texto-suave">
             {{ formatDateTime(detalle.fecha_hora) }}
           </div>

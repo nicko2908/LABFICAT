@@ -31,8 +31,8 @@ const guardando = ref(false);
 const columnas = [
   {
     name: "codigo",
-    label: "Cupon",
-    field: (fila) => fila.codigo_cupon || "Sin codigo",
+    label: "Cupón",
+    field: (fila) => fila.codigo_cupon || "Sin código",
     align: "left",
   },
   { name: "valor", label: "Valor", field: "valor", align: "right" },
@@ -104,7 +104,7 @@ function alElegirCotizacion(valor) {
 
 async function crearCupon() {
   if (!formNuevo.value.cotizacion) {
-    errorNuevo.value = "Selecciona la cotizacion";
+    errorNuevo.value = "Selecciona la cotización";
     return;
   }
 
@@ -114,12 +114,12 @@ async function crearCupon() {
   );
 
   if (!Number.isFinite(valor) || valor <= 0) {
-    errorNuevo.value = "El valor del cupon debe ser mayor a 0";
+    errorNuevo.value = "El valor del cupón debe ser mayor a 0";
     return;
   }
 
   if (opcion && Math.abs(valor - opcion.valor) > 0.01) {
-    errorNuevo.value = "El valor del cupon debe coincidir con el total de la cotizacion";
+    errorNuevo.value = "El valor del cupón debe coincidir con el total de la cotización";
     return;
   }
 
@@ -130,10 +130,10 @@ async function crearCupon() {
       valor,
     });
     dialogoNuevo.value = false;
-    notificarOk("Cupon solicitado. Genera el codigo para enviarlo al cliente.");
+    notificarOk("Cupón solicitado. Genera el código para enviarlo al cliente.");
     router.push({ name: "cupon-detalle", params: { id: respuesta.datos._id } });
   } catch (err) {
-    errorNuevo.value = err?.mensaje || "No se pudo crear el cupon";
+    errorNuevo.value = err?.mensaje || "No se pudo crear el cupón";
     notificarAdvertencia(errorNuevo.value);
   } finally {
     guardando.value = false;
@@ -146,7 +146,6 @@ async function crearCupon() {
     <EncabezadoPagina
       titulo="Cupones"
       subtitulo="Cupones de pago de clientes externos"
-      icono="confirmation_number"
     >
       <template #acciones>
         <q-btn
@@ -154,7 +153,7 @@ async function crearCupon() {
           no-caps
           color="primary"
           icon="add"
-          label="Nuevo cupon"
+          label="Nuevo cupón"
           @click="abrirNuevo"
         />
       </template>
@@ -220,7 +219,7 @@ async function crearCupon() {
     <q-dialog v-model="dialogoNuevo" persistent>
       <q-card style="width: 620px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Nuevo cupon</div>
+          <div class="text-h6">Nuevo cupón</div>
           <div class="text-caption texto-suave">
             Solo aplica a cotizaciones aceptadas de clientes externos con valor mayor a 0.
           </div>
@@ -235,14 +234,14 @@ async function crearCupon() {
             emit-value
             map-options
             outlined
-            label="Cotizacion aceptada *"
+            label="Cotización aceptada *"
             :loading="cargandoCotizaciones"
             @update:model-value="alElegirCotizacion"
           >
             <template #no-option>
               <q-item>
                 <q-item-section class="text-grey">
-                  No hay cotizaciones aceptadas pendientes de cupon
+                  No hay cotizaciones aceptadas pendientes de cupón
                 </q-item-section>
               </q-item>
             </template>
@@ -252,7 +251,7 @@ async function crearCupon() {
             v-model.number="formNuevo.valor"
             type="number"
             outlined
-            label="Valor del cupon *"
+            label="Valor del cupón *"
             min="0"
             prefix="$"
           />
@@ -268,7 +267,7 @@ async function crearCupon() {
             unelevated
             no-caps
             color="primary"
-            label="Crear cupon"
+            label="Crear cupón"
             :loading="guardando"
             :disable="opcionesCotizacion.length === 0"
             @click="crearCupon"

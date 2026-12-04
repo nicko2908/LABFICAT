@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: trazabilidad (capa C de MVC).
+ * Controlador del módulo: trazabilidad (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/seguimiento.service.js y services/validacion.service.js.
+ * services/seguimiento.service.js y services/validación.service.js.
  */
 import ApiResponse from '../utils/ApiResponse.js';
 import { actorId } from '../utils/actor.js';
@@ -38,7 +38,7 @@ async function lineaTiempoMuestra(req, res, next) {
     if (!esPersonalLaboratorio(req.usuario)) {
       await verificarPropietarioMuestra(muestra, req.usuario);
     }
-    res.json(new ApiResponse(items, 'Linea de tiempo obtenida'));
+    res.json(new ApiResponse(items, 'Línea de tiempo obtenida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'seguimiento' }));
   }

@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: pagos (capa C de MVC).
+ * Controlador del módulo: pagos (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/pago.service.js.
@@ -61,14 +61,14 @@ async function obtenerPorId(req, res, next) {
 }
 
 /**
- * POST /pagos — RF-07 el cliente reporta el pago de un cupon GENERADO.
- * Body: { cupon, referencia_externa?, observaciones? }.
- * El comprobante no se almacena: lo gestiona Produccion de Centro por fuera.
+ * POST /pagos — RF-07 el cliente reporta el pago de un cupón GENERADO.
+ * Body: { cupón, referencia_externa?, observaciones? }.
+ * El comprobante no se almacena: lo gestiona Producción de Centro por fuera.
  */
 async function cargar(req, res, next) {
   try {
     const { cupon, referencia_externa, observaciones } = req.body || {};
-    if (!cupon) throw ApiError.badRequest('cupon es obligatorio');
+    if (!cupon) throw ApiError.badRequest('cupón es obligatorio');
 
     const cuponDoc = await obtenerCuponParaCarga(cupon);
     await verificarPropietarioCupon(cuponDoc, req.usuario);
@@ -87,7 +87,7 @@ async function cargar(req, res, next) {
   }
 }
 
-/** PUT /pagos/:id/reenviar — actualiza la referencia de un pago rechazado. */
+/** PUT /pagos/:id/reenvíar — actualiza la referencia de un pago rechazado. */
 async function reenviar(req, res, next) {
   try {
     const { referencia_externa, observaciones } = req.body || {};
@@ -103,7 +103,7 @@ async function reenviar(req, res, next) {
     });
 
     await poblarSoporte(doc);
-    res.json(new ApiResponse(doc, 'Pago reenviado'));
+    res.json(new ApiResponse(doc, 'Pago reenvíado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'soporte' }));
   }

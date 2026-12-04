@@ -1,8 +1,8 @@
 /**
- * Service del modulo: trazabilidad (RF-12 / RF-26).
+ * Service del módulo: trazabilidad (RF-12 / RF-26).
  *
  * Registra el avance de la muestra por las etapas del proceso y expone la
- * linea de tiempo. La validacion de resultados vive en validacion.service.js.
+ * línea de tiempo. La validación de resultados vive en validación.service.js.
  */
 import ApiError from '../utils/ApiError.js';
 import SeguimientoMuestra from '../models/laboratorio/SeguimientoMuestra.js';

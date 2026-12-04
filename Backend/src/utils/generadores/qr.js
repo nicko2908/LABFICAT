@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import ApiError from '../ApiError.js';
 
 /**
- * Genera un PNG con el codigo QR.
+ * Genera un PNG con el código QR.
  * @param {string} texto
  * @param {import('qrcode').QRCodeToBufferOptions} [opciones]
  * @returns {Promise<Buffer>}

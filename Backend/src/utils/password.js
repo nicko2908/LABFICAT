@@ -1,13 +1,13 @@
 ﻿/**
- * Util: hasheo y verificacion de contrasenas con bcryptjs.
- * Toda contrasena se guarda CIFRADA (RF-27); nunca en texto plano.
+ * Util: hasheo y verificación de contraseñas con bcryptjs.
+ * Toda contraseña se guarda CIFRADA (RF-27); nunca en texto plano.
  */
 import bcrypt from 'bcryptjs';
 
 const SALT_ROUNDS = 10;
 
 /**
- * Genera el hash de una contrasena en texto plano.
+ * Genera el hash de una contraseña en texto plano.
  * @param {string} plano
  * @returns {Promise<string>}
  */
@@ -16,7 +16,7 @@ async function hash(plano) {
 }
 
 /**
- * Compara una contrasena en texto plano contra el hash almacenado.
+ * Compara una contraseña en texto plano contra el hash almacenado.
  * @param {string} plano
  * @param {string} hashGuardado
  * @returns {Promise<boolean>}

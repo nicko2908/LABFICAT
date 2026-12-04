@@ -3,7 +3,9 @@ import { defineStore } from "pinia";
 
 import {
   listarAnalisis,
+  listarDepartamentos,
   listarEtapas,
+  listarMunicipios,
   listarParametros,
   listarTipologias,
   listarTiposMuestra,
@@ -23,11 +25,23 @@ export const useCatalogosStore = defineStore("catalogos", () => {
   const parametros = ref([]);
   const etapas = ref([]);
   const analisis = ref([]);
+
+  // Caché de departamentos y municipios (DIVIPOLA)
+  const departamentos = ref([]);
+  const municipiosPorDepartamento = ref(new Map());
   const cargando = ref(false);
 
   const tipologiasActivas = computed(() =>
     tipologias.value.filter((item) => item.activo !== false)
   );
+
+  // Getter reactivo para municipios de un departamento
+  const municipiosFiltrados = computed(() => {
+    return (departamentoCodigo) => {
+      if (!departamentoCodigo) return [];
+      return municipiosPorDepartamento.value.get(departamentoCodigo) || [];
+    };
+  });
 
   async function cargarTipologias(forzar = false) {
     if (tipologias.value.length > 0 && !forzar) return tipologias.value;
@@ -64,6 +78,26 @@ export const useCatalogosStore = defineStore("catalogos", () => {
     return analisis.value;
   }
 
+  // --- DIVIPOLA: Departamentos y Municipios ---------------------------------
+  async function cargarDepartamentos(forzar = false) {
+    if (departamentos.value.length > 0 && !forzar) return departamentos.value;
+    const respuesta = await listarDepartamentos();
+    departamentos.value = itemsDe(respuesta?.datos);
+    return departamentos.value;
+  }
+
+  async function cargarMunicipios(departamentoCodigo, forzar = false) {
+    if (!departamentoCodigo) return [];
+
+    const cachedMunicipios = municipiosPorDepartamento.value.get(departamentoCodigo);
+    if (cachedMunicipios && !forzar) return cachedMunicipios;
+
+    const respuesta = await listarMunicipios(departamentoCodigo);
+    const municipios = itemsDe(respuesta?.datos);
+    municipiosPorDepartamento.value.set(departamentoCodigo, municipios);
+    return municipios;
+  }
+
   async function cargarTodo() {
     cargando.value = true;
     try {
@@ -85,6 +119,9 @@ export const useCatalogosStore = defineStore("catalogos", () => {
     parametros,
     etapas,
     analisis,
+    departamentos,
+    municipiosPorDepartamento,
+    municipiosFiltrados,
     cargando,
     tipologiasActivas,
     cargarTipologias,
@@ -92,6 +129,8 @@ export const useCatalogosStore = defineStore("catalogos", () => {
     cargarParametros,
     cargarEtapas,
     cargarAnalisis,
+    cargarDepartamentos,
+    cargarMunicipios,
     cargarTodo,
   };
 });

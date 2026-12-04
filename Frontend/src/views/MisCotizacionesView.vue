@@ -22,7 +22,7 @@ const { filas, cargando, paginacion, filtros, cargar, onRequest } = usePaginacio
 );
 
 const columnas = [
-  { name: "codigo", label: "Cotizacion", field: "codigo_completo", align: "left" },
+  { name: "codigo", label: "Cotización", field: "codigo_completo", align: "left" },
   {
     name: "solicitud",
     label: "Solicitud",
@@ -54,7 +54,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Mis cotizaciones"
       subtitulo="Revisa, firma o rechaza las cotizaciones del laboratorio"
-      icono="request_quote"
     />
 
     <div class="row q-col-gutter-md q-mb-md">
@@ -78,7 +77,7 @@ function ver(fila) {
       :paginacion="paginacion"
       servidor
       :buscable="false"
-      mensaje-vacio="Todavia no tienes cotizaciones"
+      mensaje-vacio="Todavía no tienes cotizaciones"
       @request="onRequest"
     >
       <template #body-cell-codigo="{ row }">
@@ -118,7 +117,7 @@ function ver(fila) {
             label="Excel"
             icono="download"
             color="primary"
-            mensaje="Cotizacion descargada"
+            mensaje="Cotización descargada"
             outline
           />
         </q-td>

@@ -10,6 +10,7 @@ import BotonDescarga from "@/components/Domain/BotonDescarga.vue";
 import { useConfirmar } from "@/composables/useConfirmar";
 import { useNotificar } from "@/composables/useNotificar";
 import * as reclamacionesService from "@/services/reclamaciones.service";
+import { etiquetaEstado } from "@/utils/estados";
 import { formatDateTime } from "@/utils/formatDate";
 
 const route = useRoute();
@@ -43,10 +44,10 @@ async function cambiarEstado() {
   const nuevoEstado = resuelta ? "ABIERTA" : "RESUELTA";
 
   const confirmado = await confirmar({
-    titulo: resuelta ? "Reabrir reclamacion" : "Resolver reclamacion",
+    titulo: resuelta ? "Reabrir reclamación" : "Resolver reclamación",
     mensaje: resuelta
-      ? "La reclamacion volvera a estado ABIERTA."
-      : "La reclamacion quedara marcada como RESUELTA.",
+      ? "La reclamación volverá a estado ABIERTA."
+      : "La reclamación quedará marcada como RESUELTA.",
     textoOk: resuelta ? "Reabrir" : "Resolver",
     color: resuelta ? "primary" : "positive",
   });
@@ -57,7 +58,7 @@ async function cambiarEstado() {
     await reclamacionesService.cambiarEstado(reclamacion.value._id, {
       estado: nuevoEstado,
     });
-    notificarOk(`Reclamacion ${nuevoEstado.toLowerCase()}.`);
+    notificarOk(`Reclamación ${nuevoEstado.toLowerCase()}.`);
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -70,9 +71,8 @@ async function cambiarEstado() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Detalle de reclamacion"
-      :subtitulo="reclamacion?.codigo_soporte || 'Reclamacion del cliente'"
-      icono="report_problem"
+      titulo="Detalle de reclamación"
+      :subtitulo="reclamacion?.codigo_soporte || 'Reclamación del cliente'"
     >
       <template #acciones>
         <q-btn
@@ -101,8 +101,8 @@ async function cambiarEstado() {
 
     <EmptyState
       v-else-if="error || !reclamacion"
-      titulo="No se pudo cargar la reclamacion"
-      detalle="Verifica que la reclamacion exista."
+      titulo="No se pudo cargar la reclamación"
+      detalle="Verifica que la reclamación exista."
       icono="error_outline"
     >
       <template #acciones>
@@ -114,8 +114,7 @@ async function cambiarEstado() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
-            Datos de la reclamacion
+            Datos de la reclamación
           </div>
 
           <div class="q-pa-md row q-col-gutter-md">
@@ -145,7 +144,7 @@ async function cambiarEstado() {
             </div>
             <div class="col-12 col-sm-6">
               <div class="data-label">Estado de la solicitud</div>
-              <div class="data-value">{{ reclamacion.solicitud?.estado || "-" }}</div>
+              <div class="data-value">{{ etiquetaEstado(reclamacion.solicitud?.estado) }}</div>
             </div>
             <div class="col-12 col-sm-6">
               <div class="data-label">Fecha de registro</div>
@@ -166,7 +165,6 @@ async function cambiarEstado() {
       <div class="col-12 col-lg-4">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="attach_file" size="18px" class="q-mr-sm" />
             Evidencias ({{ (reclamacion.evidencias || []).length }})
           </div>
 

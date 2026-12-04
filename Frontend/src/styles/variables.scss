@@ -5,12 +5,13 @@
 // =============================================================================
 
 // --- Colores de marca de Quasar ---------------------------------------------
-$primary: #007832; // verde oscuro SENA: header, botones, foco
+// Deben coincidir con los tokens de `styles/main.scss` y `desing.md`.
+$primary: #007832; // verde oscuro SENA (--color-accent-strong)
 $secondary: #00304d; // azul oscuro SENA
-$accent: #71277a; // violeta SENA
+$accent: #71277a; // violeta SENA (--sena-violeta)
 $positive: #39a900; // verde SENA
-$negative: #c10015;
-$info: #50e5f9; // azul claro SENA
+$negative: #b01f30;
+$info: #456e74; // azul oscuro SENA (contraste AA sobre blanco)
 $warning: #fdc300; // amarillo SENA
 
 $dark: #001a2b;

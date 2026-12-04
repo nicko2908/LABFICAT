@@ -83,7 +83,7 @@ async function aceptar() {
       firma_base64: firma.value,
     });
     dialogoAceptar.value = false;
-    notificarOk("Cotizacion aceptada. El laboratorio continuara con el proceso.");
+    notificarOk("Cotización aceptada. El laboratorio continuará con el proceso.");
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -110,7 +110,7 @@ async function rechazar() {
       motivo_rechazo: motivo.value.trim(),
     });
     dialogoRechazar.value = false;
-    notificarOk("Cotizacion rechazada.");
+    notificarOk("Cotización rechazada.");
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -123,9 +123,8 @@ async function rechazar() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Detalle de cotizacion"
+      titulo="Detalle de cotización"
       :subtitulo="codigo || 'Revisa los ensayos y el valor propuesto'"
-      icono="request_quote"
     >
       <template #acciones>
         <q-btn
@@ -143,7 +142,7 @@ async function rechazar() {
           label="Descargar Excel"
           icono="download"
           color="primary"
-          mensaje="Cotizacion descargada"
+          mensaje="Cotización descargada"
         />
       </template>
     </EncabezadoPagina>
@@ -152,8 +151,8 @@ async function rechazar() {
 
     <EmptyState
       v-else-if="error || !cotizacion"
-      titulo="No se pudo cargar la cotizacion"
-      detalle="Verifica que la cotizacion exista y que tengas acceso a ella."
+      titulo="No se pudo cargar la cotización"
+      detalle="Verifica que la cotización exista y que tengas acceso a ella."
       icono="error_outline"
     >
       <template #acciones>
@@ -165,7 +164,6 @@ async function rechazar() {
       <template #extra>
         <q-card v-if="esPendiente" flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="edit_document" size="18px" class="q-mr-sm" />
             Decision
           </div>
           <div class="q-pa-md">
@@ -186,7 +184,7 @@ async function rechazar() {
               no-caps
               color="negative"
               icon="cancel"
-              label="Rechazar cotizacion"
+              label="Rechazar cotización"
               class="full-width"
               @click="abrirRechazar"
             />
@@ -196,10 +194,10 @@ async function rechazar() {
         <q-card v-else flat class="tarjeta q-mt-lg">
           <div class="q-pa-md text-body2">
             <template v-if="cotizacion.estado === 'ACEPTADA'">
-              Cotizacion aceptada. El laboratorio continuara con el proceso.
+              Cotización aceptada. El laboratorio continuará con el proceso.
             </template>
             <template v-else-if="cotizacion.estado === 'RECHAZADA'">
-              Cotizacion rechazada.
+              Cotización rechazada.
             </template>
             <template v-else>
               Esta version fue reemplazada por una nueva.
@@ -212,7 +210,7 @@ async function rechazar() {
     <q-dialog v-model="dialogoAceptar" persistent>
       <q-card style="width: 680px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Firmar y aceptar cotizacion</div>
+          <div class="text-h6">Firmar y aceptar cotización</div>
           <div class="text-caption texto-suave">
             La firma queda registrada como respaldo legal de la aceptacion.
           </div>
@@ -228,7 +226,7 @@ async function rechazar() {
             unelevated
             no-caps
             color="positive"
-            label="Aceptar cotizacion"
+            label="Aceptar cotización"
             :loading="procesando"
             @click="aceptar"
           />
@@ -239,7 +237,7 @@ async function rechazar() {
     <q-dialog v-model="dialogoRechazar" persistent>
       <q-card style="width: 560px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Rechazar cotizacion</div>
+          <div class="text-h6">Rechazar cotización</div>
           <div class="text-caption texto-suave">
             Indica el motivo para que el laboratorio pueda ajustar la oferta.
           </div>

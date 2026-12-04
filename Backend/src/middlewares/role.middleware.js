@@ -1,6 +1,6 @@
 ﻿/**
  * Middleware: Restringe el acceso segun rol/permisos (RNF-01).
- * Expone permitir(...roles), que se usa DESPUES de auth.middleware
+ * Expone permitir(...roles), que se usa Después de auth.middleware
  * (cuando req.usuario.rol ya esta disponible).
  *
  * Uso: router.get('/', permitir('coordinador'), ctrl.listar);
@@ -16,7 +16,7 @@ function permitir(...roles) {
     const rol = req.usuario && req.usuario.rol;
     if (!rol) return next(ApiError.unauthorized());
     if (!roles.includes(rol)) {
-      return next(ApiError.forbidden('No tiene permisos para esta accion'));
+      return next(ApiError.forbidden('No tiene permisos para esta acción'));
     }
     next();
   };

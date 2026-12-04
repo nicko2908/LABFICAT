@@ -1,8 +1,8 @@
 ﻿/**
  * Modelo Mongoose: TipoMuestra (dominio: laboratorio).
  *
- * Catalogo de tipos de muestra que recibe el laboratorio.
- * Referenciado por Muestra y por Analisis (tipos de muestra que aplica).
+ * Catálogo de tipos de muestra que recibe el laboratorio.
+ * Referenciado por Muestra y por Análisis (tipos de muestra que aplica).
  */
 import mongoose from 'mongoose';
 

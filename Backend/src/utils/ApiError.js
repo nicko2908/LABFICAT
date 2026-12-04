@@ -1,5 +1,5 @@
 ﻿/**
- * Error de aplicacion con codigo HTTP asociado.
+ * Error de aplicacion con código HTTP asociado.
  * Uso: throw new ApiError(404, 'Muestra no encontrada');
  */
 class ApiError extends Error {

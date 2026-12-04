@@ -25,6 +25,7 @@ import TokenRecuperacion from '../../src/models/seguridad/TokenRecuperacion.js';
 import Solicitud from '../../src/models/servicios/Solicitud.js';
 import Muestra from '../../src/models/laboratorio/Muestra.js';
 import Encuesta from '../../src/models/calidad/Encuesta.js';
+import Informe from '../../src/models/calidad/Informe.js';
 import Reclamacion from '../../src/models/calidad/Reclamacion.js';
 import Contador from '../../src/models/sistema/Contador.js';
 
@@ -73,6 +74,7 @@ beforeEach(async () => {
     Contador.deleteMany({}),
     Reclamacion.deleteMany({}),
     Encuesta.deleteMany({}),
+    Informe.deleteMany({}),
     Muestra.deleteMany({}),
     Solicitud.deleteMany({}),
     Auditoria.deleteMany({}),
@@ -231,7 +233,12 @@ test('reportes: resumenes de lectura y satisfaccion', async () => {
   const sinEncuestas = await pedir('/reportes/satisfaccion', { token: tokenCoordinador() });
   assert.equal(sinEncuestas.status, 404);
 
+  const informe = await Informe.create({
+    muestra: new mongoose.Types.ObjectId(),
+    usuario: coordinador._id,
+  });
   await Encuesta.create({
+    informe: informe._id,
     solicitud: solicitud._id,
     satisfaccion_general: 5,
     tiempo_entrega: 4,

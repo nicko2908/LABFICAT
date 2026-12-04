@@ -1,11 +1,11 @@
 ﻿/**
- * Service del modulo: auth.
+ * Service del módulo: auth.
  *
  * Reglas de negocio:
  *  - El autorregistro crea Usuario (rol cliente) + perfil Cliente 1:1.
- *  - El tipo_cliente se deriva de la tipologia, no del dominio del correo.
+ *  - El tipo_cliente se deriva de la tipología, no del dominio del correo.
  *  - El login bloquea la cuenta tras varios intentos fallidos.
- *  - Si falla la creacion del perfil, se revierte el usuario (rollback manual).
+ *  - Si falla la creación del perfil, se revierte el usuario (rollback manual).
  */
 import { ROLES, SEGURIDAD } from '../config/constants.js';
 import { firmar } from '../utils/jwt.js';
@@ -15,6 +15,7 @@ import ApiError from '../utils/ApiError.js';
 import Rol from '../models/seguridad/Rol.js';
 import Usuario from '../models/seguridad/Usuario.js';
 import Cliente from '../models/clientes/Cliente.js';
+import Auditoria from '../models/seguridad/Auditoria.js';
 
 function firmarToken(usuario) {
   const rolNombre = usuario.rol && usuario.rol.nombre ? usuario.rol.nombre : usuario.rol;
@@ -47,10 +48,10 @@ async function registrar(datos = {}) {
   } = datos;
 
   if (!nombres || !apellidos || !tipo_documento || !numero_documento || !correo || !contrasena) {
-    throw ApiError.badRequest('nombres, apellidos, tipo_documento, numero_documento, correo y contrasena son obligatorios');
+    throw ApiError.badRequest('nombres, apellidos, tipo_documento, numero_documento, correo y contraseña son obligatorios');
   }
   if (String(contrasena).length < 8) {
-    throw ApiError.badRequest('La contrasena debe tener minimo 8 caracteres');
+    throw ApiError.badRequest('La contraseña debe tener mínimo 8 caracteres');
   }
   if (acepta_tratamiento_datos !== true) {
     throw ApiError.badRequest('Debe aceptar el tratamiento de datos (Ley 1581)');
@@ -61,7 +62,7 @@ async function registrar(datos = {}) {
     $or: [{ correo: correoNorm }, { numero_documento: String(numero_documento).trim() }],
   }).lean();
   if (duplicado) {
-    throw ApiError.conflict('Ya existe un usuario con ese correo o numero de documento');
+    throw ApiError.conflict('Ya existe un usuario con ese correo o número de documento');
   }
 
   const rolCliente = await Rol.findOne({ nombre: ROLES.CLIENTE });
@@ -69,7 +70,7 @@ async function registrar(datos = {}) {
     throw new ApiError(500, 'Rol cliente no sembrado. Ejecute npm run seed');
   }
 
-  // Politica hibrida: el autorregistro exige tipologia (RF-01).
+  // Politica hibrida: el autorregistro exige tipología (RF-01).
   const tipologiaDoc = await resolverTipologia(tipologia);
 
   const usuario = new Usuario({
@@ -115,12 +116,12 @@ async function registrar(datos = {}) {
 
 /**
  * POST /auth/login — RF-27.
- * @param {{ correo?: string, contrasena?: string }} credenciales
+ * @param {{ correo?: string, contraseña?: string }} credenciales
  * @returns {Promise<{ token: string, usuario: object }>}
  */
 async function login({ correo, contrasena } = {}) {
   if (!correo || !contrasena) {
-    throw ApiError.badRequest('correo y contrasena son obligatorios');
+    throw ApiError.badRequest('correo y contraseña son obligatorios');
   }
 
   const usuario = await Usuario.findOne({ correo: String(correo).toLowerCase().trim() })
@@ -173,26 +174,91 @@ async function obtenerPerfil(usuarioId) {
 }
 
 /**
- * PATCH /auth/contrasena.
+ * PATCH /auth/contraseña.
  * @param {{ usuarioId: string, actual?: string, nueva?: string }} params
  */
 async function cambiarContrasena({ usuarioId, actual, nueva } = {}) {
   if (!usuarioId) throw ApiError.unauthorized();
   if (!actual || !nueva) throw ApiError.badRequest('actual y nueva son obligatorias');
   if (String(nueva).length < 8) {
-    throw ApiError.badRequest('La nueva contrasena debe tener minimo 8 caracteres');
+    throw ApiError.badRequest('La nueva contraseña debe tener mínimo 8 caracteres');
   }
 
   const usuario = await Usuario.findById(usuarioId).select('+contrasena_hash');
   if (!usuario) throw ApiError.notFound('Usuario no encontrado');
 
   const ok = await usuario.compararContrasena(String(actual));
-  if (!ok) throw ApiError.unauthorized('La contrasena actual no es correcta');
+  if (!ok) throw ApiError.unauthorized('La contraseña actual no es correcta');
 
   await usuario.establecerContrasena(String(nueva));
+  usuario.debe_cambiar_contrasena = false;
   await usuario.save();
   return null;
 }
 
-export { registrar, login, obtenerPerfil, cambiarContrasena };
-export default { registrar, login, obtenerPerfil, cambiarContrasena };
+/**
+ * Crea una cuenta de coordinador con una contraseña temporal definida por el
+ * coordinador que realiza la operación.
+ */
+async function crearCoordinador(datos = {}, creadorId = null) {
+  const {
+    nombres,
+    apellidos,
+    tipo_documento,
+    numero_documento,
+    correo,
+    contrasena,
+  } = datos;
+
+  if (!nombres || !apellidos || !tipo_documento || !numero_documento || !correo || !contrasena) {
+    throw ApiError.badRequest(
+      'nombres, apellidos, tipo_documento, numero_documento, correo y contraseña son obligatorios'
+    );
+  }
+  if (String(contrasena).length < 8) {
+    throw ApiError.badRequest('La contraseña temporal debe tener mínimo 8 caracteres');
+  }
+
+  const correoNorm = String(correo).toLowerCase().trim();
+  const documentoNorm = String(numero_documento).trim();
+  const duplicado = await Usuario.findOne({
+    $or: [{ correo: correoNorm }, { numero_documento: documentoNorm }],
+  }).lean();
+  if (duplicado) {
+    throw ApiError.conflict('Ya existe un usuario con ese correo o número de documento');
+  }
+
+  const rolCoordinador = await Rol.findOne({ nombre: ROLES.COORDINADOR, activo: true });
+  if (!rolCoordinador) {
+    throw new ApiError(500, 'Rol coordinador no sembrado o desactivado');
+  }
+
+  const usuario = new Usuario({
+    rol: rolCoordinador._id,
+    nombres: String(nombres).trim(),
+    apellidos: String(apellidos).trim(),
+    tipo_documento,
+    numero_documento: documentoNorm,
+    correo: correoNorm,
+    debe_cambiar_contrasena: true,
+  });
+  await usuario.establecerContrasena(String(contrasena));
+  await usuario.save();
+  if (creadorId) {
+    await Auditoria.create({
+      usuario: creadorId,
+      accion: `CREAR_COORDINADOR ${usuario._id}`,
+    });
+  }
+  await usuario.populate('rol');
+  return usuario;
+}
+
+export { registrar, login, obtenerPerfil, cambiarContrasena, crearCoordinador };
+export default {
+  registrar,
+  login,
+  obtenerPerfil,
+  cambiarContrasena,
+  crearCoordinador,
+};

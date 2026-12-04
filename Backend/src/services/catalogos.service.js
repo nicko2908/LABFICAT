@@ -1,12 +1,12 @@
 /**
- * Service del modulo: catalogos.
+ * Service del módulo: catálogos.
  *
- * Agrupa los catalogos del sistema:
+ * Agrupa los catálogos del sistema:
  *  - TipologiaPoblacional (clientes) — RF-01 / RF-21
- *  - TipoMuestra, Parametro, EtapaProceso, Analisis (laboratorio) — RF-25
+ *  - TipoMuestra, Parámetro, EtapaProceso, Análisis (laboratorio) — RF-25
  *  - ConfiguracionSistema (sistema) — RF-24
  *
- * Reglas comunes: nunca se elimina, solo se activa/desactiva; "nombre" es unico.
+ * Reglas comunes: nunca se elimina, solo se activa/desactiva; "nombre" es único.
  */
 import { TIPOLOGIA_CODIGO, TIPOLOGIA_NINGUNA_NOMBRE } from '../config/constants.js';
 import { parseBoolean } from '../utils/booleanos.js';
@@ -69,22 +69,22 @@ function tomarActivo(body = {}) {
 async function validarReferenciasAnalisis(parametros, tiposMuestra) {
   if (parametros !== undefined) {
     if (!Array.isArray(parametros)) {
-      throw ApiError.badRequest('parametros debe ser un arreglo');
+      throw ApiError.badRequest('parámetros debe ser un arreglo');
     }
     const n = await Parametro.countDocuments({ _id: { $in: parametros } });
-    if (n !== parametros.length) throw ApiError.badRequest('Uno o mas parametros no existen');
+    if (n !== parametros.length) throw ApiError.badRequest('Uno o más parámetros no existen');
   }
   if (tiposMuestra !== undefined) {
     if (!Array.isArray(tiposMuestra)) {
       throw ApiError.badRequest('tipos_muestra debe ser un arreglo');
     }
     const n = await TipoMuestra.countDocuments({ _id: { $in: tiposMuestra } });
-    if (n !== tiposMuestra.length) throw ApiError.badRequest('Uno o mas tipos de muestra no existen');
+    if (n !== tiposMuestra.length) throw ApiError.badRequest('Uno o más tipos de muestra no existen');
   }
 }
 
 // ---------------------------------------------------------------------------
-// Tipologias poblacionales — RF-01 / RF-21
+// Tipologías poblacionales — RF-01 / RF-21
 // ---------------------------------------------------------------------------
 
 async function listarTipologias(query = {}) {
@@ -113,7 +113,7 @@ async function listarTipologias(query = {}) {
 async function crearTipologia(body = {}) {
   const { nombre, descripcion } = body;
   if (!nombre) throw ApiError.badRequest('nombre es obligatorio');
-  // Las tipologias creadas por API son externas. Las 4 internas solo se
+  // Las tipologías creadas por API son externas. Las 4 internas solo se
   // cargan por seed/migracion para no conceder tarifa 0 por error.
   return TipologiaPoblacional.create({
     nombre: String(nombre).trim(),
@@ -123,9 +123,9 @@ async function crearTipologia(body = {}) {
 }
 
 async function actualizarTipologia(id, body = {}) {
-  // El codigo es un identificador estable: no se edita por API.
+  // El código es un identificador estable: no se edita por API.
   if (body.codigo !== undefined) {
-    throw ApiError.badRequest('El codigo de la tipologia no se puede modificar');
+    throw ApiError.badRequest('El código de la tipología no se puede modificar');
   }
 
   const cambios = {};
@@ -140,7 +140,7 @@ async function actualizarTipologia(id, body = {}) {
     new: true,
     runValidators: true,
   });
-  if (!doc) throw ApiError.notFound('Tipologia no encontrada');
+  if (!doc) throw ApiError.notFound('Tipología no encontrada');
   return doc;
 }
 
@@ -148,16 +148,16 @@ async function cambiarEstadoTipologia(id, body = {}) {
   const activo = tomarActivo(body);
 
   const doc = await TipologiaPoblacional.findById(id);
-  if (!doc) throw ApiError.notFound('Tipologia no encontrada');
+  if (!doc) throw ApiError.notFound('Tipología no encontrada');
 
-  // NINGUNA es una tipologia legado. No se puede reactivar: el catalogo
+  // NINGUNA es una tipología legado. No se puede reactivar: el catálogo
   // vigente tiene las 16 categorias comerciales.
   const esNinguna =
     doc.codigo === TIPOLOGIA_CODIGO.NINGUNA ||
     doc.nombre === TIPOLOGIA_NINGUNA_NOMBRE;
   if (esNinguna && activo === true) {
     throw ApiError.conflict(
-      'La tipologia NINGUNA es legado y no se puede reactivar; use el catalogo de 16 tipologias'
+      'La tipología NINGUNA es legado y no se puede reactivar; use el catálogo de 16 tipologías'
     );
   }
 
@@ -214,7 +214,7 @@ async function cambiarEstadoTipoMuestra(id, body = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Parametros
+// Parámetros
 // ---------------------------------------------------------------------------
 
 async function listarParametros(query = {}) {
@@ -248,14 +248,14 @@ async function actualizarParametro(id, body = {}) {
     new: true,
     runValidators: true,
   });
-  if (!doc) throw ApiError.notFound('Parametro no encontrado');
+  if (!doc) throw ApiError.notFound('Parámetro no encontrado');
   return doc;
 }
 
 async function cambiarEstadoParametro(id, body = {}) {
   const activo = tomarActivo(body);
   const doc = await Parametro.findByIdAndUpdate(id, { activo }, { new: true });
-  if (!doc) throw ApiError.notFound('Parametro no encontrado');
+  if (!doc) throw ApiError.notFound('Parámetro no encontrado');
   return { doc, activo };
 }
 
@@ -303,7 +303,7 @@ async function cambiarEstadoEtapa(id, body = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Analisis — RF-25 (tarifa interna = 0 por regla, no se almacena)
+// Análisis — RF-25 (tarifa interna = 0 por regla, no se almacena)
 // ---------------------------------------------------------------------------
 
 async function listarAnalisis(query = {}) {
@@ -320,7 +320,7 @@ async function listarAnalisis(query = {}) {
 
 async function obtenerAnalisisPorId(id) {
   const doc = await Analisis.findById(id).populate(POPULATE_ANALISIS);
-  if (!doc) throw ApiError.notFound('Analisis no encontrado');
+  if (!doc) throw ApiError.notFound('Análisis no encontrado');
   return doc;
 }
 
@@ -348,7 +348,7 @@ async function actualizarAnalisis(id, body = {}) {
     new: true,
     runValidators: true,
   }).populate(POPULATE_ANALISIS);
-  if (!doc) throw ApiError.notFound('Analisis no encontrado');
+  if (!doc) throw ApiError.notFound('Análisis no encontrado');
   return doc;
 }
 
@@ -357,12 +357,12 @@ async function cambiarEstadoAnalisis(id, body = {}) {
   const doc = await Analisis.findByIdAndUpdate(id, { activo }, { new: true }).populate(
     POPULATE_ANALISIS
   );
-  if (!doc) throw ApiError.notFound('Analisis no encontrado');
+  if (!doc) throw ApiError.notFound('Análisis no encontrado');
   return { doc, activo };
 }
 
 // ---------------------------------------------------------------------------
-// Configuracion del sistema — RF-24
+// Configuración del sistema — RF-24
 // ---------------------------------------------------------------------------
 
 async function listarConfiguracion() {
@@ -371,7 +371,7 @@ async function listarConfiguracion() {
 
 async function obtenerConfiguracionPorClave(clave) {
   const doc = await ConfiguracionSistema.findOne({ clave });
-  if (!doc) throw ApiError.notFound('Clave de configuracion no encontrada');
+  if (!doc) throw ApiError.notFound('Clave de configuración no encontrada');
   return doc;
 }
 

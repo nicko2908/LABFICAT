@@ -1,6 +1,6 @@
 ﻿/**
  * Enrutador principal de la API.
- * Monta un archivo de rutas por modulo bajo el prefijo versionado.
+ * Monta un archivo de rutas por módulo bajo el prefijo versionado.
  */
 import { Router } from 'express';
 
@@ -19,6 +19,8 @@ import catalogosRoutes from './catalogos.routes.js';
 import reportesRoutes from './reportes.routes.js';
 import trazabilidadRoutes from './trazabilidad.routes.js';
 import auditoriaRoutes from './auditoria.routes.js';
+import notificacionesRoutes from './notificaciones.routes.js';
+import usuariosRoutes from './usuarios.routes.js';
 
 const router = Router();
 
@@ -37,5 +39,7 @@ router.use('/catalogos', catalogosRoutes);
 router.use('/reportes', reportesRoutes);
 router.use('/trazabilidad', trazabilidadRoutes);
 router.use('/auditoria', auditoriaRoutes);
+router.use('/notificaciones', notificacionesRoutes);
+router.use('/usuarios', usuariosRoutes);
 
 export default router;

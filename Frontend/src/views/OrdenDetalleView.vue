@@ -139,7 +139,7 @@ async function guardarResultados() {
 async function invalidar() {
   const confirmado = await confirmar({
     titulo: "Invalidar orden",
-    mensaje: "La orden quedara invalidada y el coordinador podra repetir el analisis.",
+    mensaje: "La orden quedará invalidada y el coordinador podrá repetir el análisis.",
     textoOk: "Invalidar",
     color: "negative",
   });
@@ -215,8 +215,7 @@ async function confirmarValidacion() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Detalle de orden"
-      :subtitulo="orden?.analisis?.nombre || 'Orden de analisis'"
-      icono="biotech"
+      :subtitulo="orden?.analisis?.nombre || 'Orden de análisis'"
     >
       <template #acciones>
         <q-btn
@@ -235,7 +234,7 @@ async function confirmarValidacion() {
           no-caps
           color="primary"
           icon="play_arrow"
-          label="Iniciar analisis"
+          label="Iniciar análisis"
           :loading="procesando"
           @click="avanzar('EN_PROCESO')"
         />
@@ -265,7 +264,7 @@ async function confirmarValidacion() {
           no-caps
           color="primary"
           icon="replay"
-          label="Repetir analisis"
+          label="Repetir análisis"
           @click="abrirRepetir"
         />
       </template>
@@ -288,7 +287,6 @@ async function confirmarValidacion() {
       <div class="col-12 col-lg-5">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
             Datos de la orden
           </div>
 
@@ -356,7 +354,7 @@ async function confirmarValidacion() {
                 dense
                 no-caps
                 color="primary"
-                :label="`Iteracion ${orden.orden_anterior.numero_iteracion} (${orden.orden_anterior.estado})`"
+                :label="`Iteración ${orden.orden_anterior.numero_iteracion} (${orden.orden_anterior.estado})`"
                 :to="{ name: 'orden-detalle', params: { id: orden.orden_anterior._id } }"
               />
             </div>
@@ -367,7 +365,6 @@ async function confirmarValidacion() {
       <div class="col-12 col-lg-7">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="fact_check" size="18px" class="q-mr-sm" />
             Resultados
           </div>
 
@@ -408,7 +405,7 @@ async function confirmarValidacion() {
               </div>
 
               <div v-if="orden.estado === 'PENDIENTE'" class="text-caption texto-suave q-mt-md">
-                Inicia el analisis para poder registrar resultados.
+                Inicia el análisis para poder registrar resultados.
               </div>
             </template>
           </div>
@@ -416,8 +413,7 @@ async function confirmarValidacion() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="verified" size="18px" class="q-mr-sm" />
-            Validacion de resultados
+            Validación de resultados
           </div>
 
           <div class="q-pa-md">
@@ -457,7 +453,7 @@ async function confirmarValidacion() {
             </template>
 
             <div v-else class="text-caption texto-suave">
-              La orden debe estar FINALIZADA y sin validacion previa.
+              La orden debe estar FINALIZADA y sin validación previa.
             </div>
           </div>
         </q-card>
@@ -467,7 +463,7 @@ async function confirmarValidacion() {
     <q-dialog v-model="dialogoRepetir" persistent>
       <q-card style="width: 520px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Repetir analisis</div>
+          <div class="text-h6">Repetir análisis</div>
           <div class="text-caption texto-suave">
             Se creara una nueva iteracion de la orden.
           </div>

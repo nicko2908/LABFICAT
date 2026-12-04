@@ -48,7 +48,7 @@ const columnas = [
     field: (fila) => fila.analisis?.nombre || "-",
     align: "left",
   },
-  { name: "iteracion", label: "Iteracion", field: "numero_iteracion", align: "center" },
+  { name: "iteracion", label: "Iteración", field: "numero_iteracion", align: "center" },
   { name: "estado", label: "Estado", field: "estado", align: "left" },
   {
     name: "usuario",
@@ -198,9 +198,8 @@ async function guardar() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Ordenes de analisis"
+      titulo="Órdenes de análisis"
       subtitulo="Trabajo del laboratorio por muestra y ensayo"
-      icono="biotech"
     >
       <template v-if="auth.esCoordinador" #acciones>
         <q-btn
@@ -241,7 +240,7 @@ async function guardar() {
       :paginacion="paginacion"
       servidor
       :buscable="false"
-      mensaje-vacio="No hay ordenes registradas"
+      mensaje-vacio="No hay órdenes registradas"
       @request="onRequest"
     >
       <template #body-cell-estado="{ value }">
@@ -272,9 +271,9 @@ async function guardar() {
     <q-dialog v-model="dialogo" persistent>
       <q-card style="width: 620px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Nueva orden de analisis</div>
+          <div class="text-h6">Nueva orden de análisis</div>
           <div class="text-caption texto-suave">
-            Solo sobre muestras aceptadas de solicitudes En analisis.
+            Solo sobre muestras aceptadas de solicitudes En análisis.
           </div>
         </q-card-section>
 
@@ -321,7 +320,7 @@ async function guardar() {
                 <q-item-section>
                   <q-item-label>{{ scope.opt.nombre }}</q-item-label>
                   <q-item-label caption>
-                    {{ scope.opt.codigo ? `Codigo ${scope.opt.codigo}` : "" }}
+                    {{ scope.opt.codigo ? `Código ${scope.opt.codigo}` : "" }}
                   </q-item-label>
                 </q-item-section>
               </q-item>
@@ -332,7 +331,7 @@ async function guardar() {
             v-if="formulario.muestra && analisisDisponibles.length === 0 && !cargandoCotizacion"
             class="text-caption text-negative"
           >
-            La muestra no tiene ensayos disponibles o su cotizacion ya no esta aceptada.
+            La muestra no tiene ensayos disponibles o su cotización ya no está aceptada.
           </div>
 
           <q-input

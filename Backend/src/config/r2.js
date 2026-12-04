@@ -1,7 +1,7 @@
 /**
  * Cliente S3 compatible con Cloudflare R2.
  *
- * La inicializacion es perezosa: importar este modulo no exige credenciales.
+ * La inicializacion es perezosa: importar este módulo no exige credenciales.
  * Si R2 no esta configurado, solo los endpoints que usan storage reciben 503.
  */
 import { S3Client } from '@aws-sdk/client-s3';
@@ -37,7 +37,7 @@ export function getR2() {
   return cliente;
 }
 
-/** Indica si R2 tiene configuracion suficiente para operar. */
+/** Indica si R2 tiene configuración suficiente para operar. */
 export function r2Configurado() {
   return env.r2.configurado;
 }

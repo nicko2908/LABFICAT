@@ -1,15 +1,16 @@
 ﻿/**
- * Service del modulo: informe.
+ * Service del módulo: informe.
  *
  * Reglas:
  *  - Solo se genera informe de una muestra ACEPTADA.
- *  - Las ordenes activas del ITEM de la muestra deben estar FINALIZADAS.
- *  - La solicitud pasa a Informe listo cuando TODOS los items de la cotizacion
+ *  - Las órdenes activas del ITEM de la muestra deben estar FINALIZADAS.
+ *  - La solicitud pasa a Informe listo cuando TODOS los items de la cotización
  *    aceptada tienen muestra aceptada y TODAS las muestras aceptadas tienen
  *    informe.
  *  - Registrar el envio pasa la solicitud a Finalizada solo cuando TODOS los
- *    informes de la solicitud fueron enviados.
- *  - La descarga exige una encuesta respondida para la solicitud.
+ *    informes de la solicitud fueron envíados.
+ *  - La descarga exige una encuesta respondida para ese informe (una
+ *    encuesta por informe).
  */
 import ApiError from '../utils/ApiError.js';
 import { paginacion } from '../utils/paginacion.js';
@@ -34,6 +35,7 @@ import {
   descargarArchivo,
   eliminarArchivo,
 } from './storage.service.js';
+import { notificarCliente } from './notificacion.service.js';
 
 const POPULATE_INFORME = [
   { path: 'muestra', select: 'codigo_muestra estado_recepcion solicitud' },
@@ -48,7 +50,7 @@ function itemsDeCotizacion(cotizacion) {
 }
 
 /**
- * Devuelve los IDs de analisis del item de la muestra. Si no hay cotizacion
+ * Devuelve los IDs de análisis del item de la muestra. Si no hay cotización
  * (datos legados), usa el listado plano de la solicitud.
  */
 async function analisisDeMuestra(muestra, solicitud) {
@@ -71,8 +73,8 @@ async function analisisDeMuestra(muestra, solicitud) {
 }
 
 /**
- * Indica si todos los items de la cotizacion aceptada ya tienen muestra
- * aceptada. Para datos legados sin cotizacion devuelve true.
+ * Indica si todos los items de la cotización aceptada ya tienen muestra
+ * aceptada. Para datos legados sin cotización devuelve true.
  */
 async function todosLosItemsTienenMuestra({ solicitud, session }) {
   const cotizacion = await Cotizacion.findOne({
@@ -152,7 +154,7 @@ function validarContextoInforme({ muestra, solicitud, ordenes }) {
     solicitud.estado !== ESTADO_SOLICITUD.INFORME_LISTO
   ) {
     throw ApiError.conflict(
-      'La solicitud debe estar En analisis o Informe listo para generar el informe'
+      'La solicitud debe estar En análisis o Informe listo para generar el informe'
     );
   }
 
@@ -162,12 +164,12 @@ function validarContextoInforme({ muestra, solicitud, ordenes }) {
 
   if (activas.length === 0) {
     throw ApiError.conflict(
-      'La muestra no tiene ordenes validas para generar el informe'
+      'La muestra no tiene órdenes validas para generar el informe'
     );
   }
 
   if (activas.some((orden) => orden.estado !== ESTADO_ORDEN.FINALIZADA)) {
-    throw ApiError.conflict('Todas las ordenes activas deben estar FINALIZADAS');
+    throw ApiError.conflict('Todas las órdenes activas deben estar FINALIZADAS');
   }
 
   return activas;
@@ -195,7 +197,7 @@ async function generarInforme({ muestraId, usuarioId }) {
 
   if (faltantes.length > 0) {
     throw ApiError.conflict(
-      'Falta una orden finalizada para uno o mas analisis del item de la muestra'
+      'Falta una orden finalizada para uno o más análisis del item de la muestra'
     );
   }
 
@@ -260,7 +262,7 @@ async function generarInforme({ muestraId, usuarioId }) {
           {
             session,
             usuario: usuarioId,
-            observacion: 'Todos los informes de la solicitud estan generados',
+            observacion: 'Todos los informes de la solicitud están generados',
           }
         );
       }
@@ -275,18 +277,18 @@ async function generarInforme({ muestraId, usuarioId }) {
 
 /**
  * Registra el envio del informe al cliente. Finaliza la solicitud solo cuando
- * todos los informes de todas las muestras aceptadas fueron enviados.
+ * todos los informes de todas las muestras aceptadas fueron envíados.
  */
 async function registrarEnvioInforme({ informeId, usuarioId }) {
   if (!informeId) throw ApiError.badRequest('informe es obligatorio');
   if (!usuarioId) throw ApiError.unauthorized();
 
-  return conTransaccion(async (session) => {
+  const resultado = await conTransaccion(async (session) => {
     const informe = await Informe.findById(informeId).session(session);
     if (!informe) throw ApiError.notFound('Informe no encontrado');
 
     if (informe.fecha_envio) {
-      throw ApiError.conflict('El informe ya fue enviado');
+      throw ApiError.conflict('El informe ya fue envíado');
     }
 
     const muestra = await Muestra.findById(informe.muestra).session(session);
@@ -304,7 +306,7 @@ async function registrarEnvioInforme({ informeId, usuarioId }) {
     );
 
     if (!actualizado) {
-      throw ApiError.conflict('El informe ya fue enviado');
+      throw ApiError.conflict('El informe ya fue envíado');
     }
 
     const muestras = await Muestra.find({
@@ -327,13 +329,25 @@ async function registrarEnvioInforme({ informeId, usuarioId }) {
         {
           session,
           usuario: usuarioId,
-          observacion: 'Todos los informes fueron enviados al cliente',
+          observacion: 'Todos los informes fueron envíados al cliente',
         }
       );
     }
 
-    return actualizado;
+    return { informe: actualizado, clienteId: solicitud.cliente };
   });
+
+  await notificarCliente({
+    clienteId: resultado.clienteId,
+    tipo: 'INFORME_ENVIADO',
+    titulo: 'Informe disponible',
+    mensaje: 'Tu informe fue enviado. Responde la encuesta para habilitar su descarga.',
+    recurso_tipo: 'informes',
+    recurso_id: resultado.informe._id,
+    ruta: `/mis-informes/${resultado.informe._id}`,
+  });
+
+  return resultado.informe;
 }
 
 /**
@@ -353,10 +367,10 @@ async function registrarDescargaInforme({ informeId }) {
     throw ApiError.badRequest('El informe no tiene solicitud asociada');
   }
 
-  const encuesta = await Encuesta.exists({ solicitud: solicitudId });
+  const encuesta = await Encuesta.exists({ informe: informe._id });
   if (!encuesta) {
     throw ApiError.forbidden(
-      'Debe responder la encuesta de satisfaccion antes de descargar (RF-17)'
+      'Debe responder la encuesta de satisfacción antes de descargar (RF-17)'
     );
   }
 
@@ -391,13 +405,12 @@ async function obtenerPdfInforme({ informeId, usuario }) {
 
   const esCoordinadorUsuario = usuario?.rol === 'coordinador';
   if (!esCoordinadorUsuario) {
-    const encuesta = await Encuesta.exists({ solicitud: solicitudId });
+    const encuesta = await Encuesta.exists({ informe: informe._id });
     if (!encuesta) {
       throw ApiError.forbidden(
-        'Debe responder la encuesta de satisfaccion antes de descargar (RF-17)'
+        'Debe responder la encuesta de satisfacción antes de descargar (RF-17)'
       );
     }
-
   }
 
   const buffer = await descargarArchivo(key);

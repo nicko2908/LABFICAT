@@ -1,11 +1,11 @@
 /**
- * Service del modulo: orden de analisis.
+ * Service del módulo: orden de análisis.
  *
  * Reglas:
  *  - Solo sobre muestras ACEPTADAS de solicitudes En analisis.
- *  - El analisis debe pertenecer a la solicitud.
- *  - No puede haber dos ordenes activas para la misma muestra + analisis.
- *  - Para finalizar se requieren todos los resultados de los parametros.
+ *  - El análisis debe pertenecer a la solicitud.
+ *  - No puede haber dos órdenes activas para la misma muestra + análisis.
+ *  - Para finalizar se requieren todos los resultados de los parámetros.
  *  - Solo se repite una orden INVALIDADA.
  */
 import ApiError from '../utils/ApiError.js';
@@ -22,6 +22,7 @@ import Muestra from '../models/laboratorio/Muestra.js';
 import Analisis from '../models/laboratorio/Analisis.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
+import { notificarCliente, notificarRoles } from './notificacion.service.js';
 
 const POPULATE_ORDEN = [
   { path: 'muestra', select: 'codigo_muestra estado_recepcion prioridad solicitud' },
@@ -36,7 +37,7 @@ async function validarResultadosCompletos(orden) {
     .select('parametros')
     .lean();
 
-  if (!analisis) throw ApiError.badRequest('El analisis de la orden no existe');
+  if (!analisis) throw ApiError.badRequest('El análisis de la orden no existe');
 
   const requeridos = (analisis.parametros || []).map((id) => String(id));
   if (requeridos.length === 0) return;
@@ -48,13 +49,13 @@ async function validarResultadosCompletos(orden) {
 
   if (faltantes.length > 0) {
     throw ApiError.badRequest(
-      'Faltan resultados para uno o mas parametros del analisis'
+      'Faltan resultados para uno o más parámetros del análisis'
     );
   }
 }
 
 /**
- * Crea una orden de analisis.
+ * Crea una orden de análisis.
  *
  * @param {{
  *   muestraId: string|import('mongoose').Types.ObjectId,
@@ -73,13 +74,13 @@ async function crearOrden({
   observaciones = null,
 }) {
   if (!muestraId) throw ApiError.badRequest('muestra es obligatoria');
-  if (!analisisId) throw ApiError.badRequest('analisis es obligatorio');
+  if (!analisisId) throw ApiError.badRequest('análisis es obligatorio');
   if (!usuarioId) throw ApiError.unauthorized();
 
   const muestra = await Muestra.findById(muestraId);
   if (!muestra) throw ApiError.badRequest('La muestra indicada no existe');
   if (muestra.estado_recepcion !== ESTADO_RECEPCION_MUESTRA.ACEPTADA) {
-    throw ApiError.conflict('Solo se crean ordenes sobre muestras ACEPTADAS');
+    throw ApiError.conflict('Solo se crean órdenes sobre muestras ACEPTADAS');
   }
 
   const solicitud = await Solicitud.findById(muestra.solicitud);
@@ -87,15 +88,15 @@ async function crearOrden({
     throw ApiError.badRequest('La solicitud de la muestra no existe');
   }
   if (solicitud.estado !== ESTADO_SOLICITUD.EN_ANALISIS) {
-    throw ApiError.conflict('La solicitud no esta en estado En analisis');
+    throw ApiError.conflict('La solicitud no está en estado En análisis');
   }
 
   const analisis = await Analisis.findById(analisisId);
-  if (!analisis) throw ApiError.badRequest('El analisis indicado no existe');
-  if (!analisis.activo) throw ApiError.badRequest('El analisis indicado esta inactivo');
+  if (!analisis) throw ApiError.badRequest('El análisis indicado no existe');
+  if (!analisis.activo) throw ApiError.badRequest('El análisis indicado está inactivo');
 
-  // La orden debe usar un ensayo del ITEM de la cotizacion de la muestra.
-  // Para datos legados sin cotizacion se cae al listado de la solicitud.
+  // La orden debe usar un ensayo del ITEM de la cotización de la muestra.
+  // Para datos legados sin cotización se cae al listado de la solicitud.
   let analisisDelItem = null;
   if (muestra.cotizacion) {
     const cotizacion = await Cotizacion.findById(muestra.cotizacion).lean();
@@ -117,7 +118,7 @@ async function crearOrden({
     : (solicitud.analisis || []).some((id) => String(id) === String(analisis._id));
 
   if (!pertenece) {
-    throw ApiError.badRequest('El analisis indicado no pertenece al item de la muestra');
+    throw ApiError.badRequest('El análisis indicado no pertenece al item de la muestra');
   }
 
   if (
@@ -127,7 +128,7 @@ async function crearOrden({
       (id) => String(id) === String(muestra.tipo_muestra)
     )
   ) {
-    throw ApiError.badRequest('El tipo de muestra no corresponde al analisis');
+    throw ApiError.badRequest('El tipo de muestra no corresponde al análisis');
   }
 
   if (
@@ -135,7 +136,7 @@ async function crearOrden({
     analisis.unidad_cantidad &&
     analisis.unidad_cantidad !== muestra.unidad_medida
   ) {
-    throw ApiError.badRequest('La unidad de medida no corresponde al analisis');
+    throw ApiError.badRequest('La unidad de medida no corresponde al análisis');
   }
 
   const activa = await OrdenAnalisis.findOne({
@@ -145,7 +146,7 @@ async function crearOrden({
   });
   if (activa) {
     throw ApiError.conflict(
-      'Ya existe una orden activa para este analisis y esta muestra'
+      'Ya existe una orden activa para este análisis y esta muestra'
     );
   }
 
@@ -159,7 +160,7 @@ async function crearOrden({
 }
 
 /**
- * Avanza el estado de una orden validando la transicion.
+ * Avanza el estado de una orden validando la transición.
  *
  * @param {{
  *   ordenId: string|import('mongoose').Types.ObjectId,
@@ -170,7 +171,7 @@ async function crearOrden({
 async function avanzarEstadoOrden({ ordenId, estadoNuevo }) {
   if (!ordenId) throw ApiError.badRequest('orden es obligatoria');
   if (!ESTADO_ORDEN_LISTA.includes(estadoNuevo)) {
-    throw ApiError.badRequest('estado invalido');
+    throw ApiError.badRequest('estado inválido');
   }
 
   const orden = await OrdenAnalisis.findById(ordenId);
@@ -207,7 +208,34 @@ async function avanzarEstadoOrden({ ordenId, estadoNuevo }) {
   );
 
   if (!actualizada) {
-    throw ApiError.conflict('La orden cambio de estado durante la operacion');
+    throw ApiError.conflict('La orden cambió de estado durante la operación');
+  }
+
+  const muestra = await Muestra.findById(actualizada.muestra).populate('solicitud', 'cliente');
+  const clienteId = muestra?.solicitud?.cliente;
+  if (clienteId) {
+    await notificarCliente({
+      clienteId,
+      tipo: `ORDEN_${estadoNuevo}`,
+      titulo: estadoNuevo === ESTADO_ORDEN.FINALIZADA ? 'Análisis finalizado' : 'Análisis en proceso',
+      mensaje: estadoNuevo === ESTADO_ORDEN.FINALIZADA
+        ? 'Un análisis de tu muestra finalizó y está pendiente de validación.'
+        : 'El laboratorio inició el análisis de tu muestra.',
+      recurso_tipo: 'muestras',
+      recurso_id: muestra._id,
+      ruta: `/mis-muestras/${muestra._id}`,
+    });
+  }
+  if (estadoNuevo === ESTADO_ORDEN.FINALIZADA) {
+    await notificarRoles({
+      roles: ['coordinador'],
+      tipo: 'ORDEN_LISTA_VALIDACION',
+      titulo: 'Orden lista para validar',
+      mensaje: 'Un análisis finalizó y requiere validación de resultados.',
+      recurso_tipo: 'ordenes',
+      recurso_id: actualizada._id,
+      ruta: `/ordenes/${actualizada._id}`,
+    });
   }
 
   return actualizada;
@@ -218,14 +246,14 @@ async function avanzarEstadoOrden({ ordenId, estadoNuevo }) {
  *
  * @param {{
  *   ordenId: string|import('mongoose').Types.ObjectId,
- *   resultados: Array<{ parametro: string, valor: number }>,
+ *   resultados: Array<{ parámetro: string, valor: number }>,
  * }} params
  * @returns {Promise<import('mongoose').Document>}
  */
 async function registrarResultadosOrden({ ordenId, resultados }) {
   if (!ordenId) throw ApiError.badRequest('orden es obligatoria');
   if (!Array.isArray(resultados) || resultados.length === 0) {
-    throw ApiError.badRequest('resultados debe ser un arreglo no vacio');
+    throw ApiError.badRequest('resultados debe ser un arreglo no vacío');
   }
 
   const orden = await OrdenAnalisis.findById(ordenId);
@@ -238,13 +266,13 @@ async function registrarResultadosOrden({ ordenId, resultados }) {
   const analisis = await Analisis.findById(orden.analisis)
     .select('parametros')
     .lean();
-  if (!analisis) throw ApiError.badRequest('El analisis de la orden no existe');
+  if (!analisis) throw ApiError.badRequest('El análisis de la orden no existe');
 
   const permitidos = new Set(
     (analisis.parametros || []).map((id) => String(id))
   );
   if (permitidos.size === 0) {
-    throw ApiError.badRequest('El analisis no tiene parametros configurados');
+    throw ApiError.badRequest('El análisis no tiene parámetros configurados');
   }
 
   const ids = resultados.map((resultado) => {
@@ -253,18 +281,18 @@ async function registrarResultadosOrden({ ordenId, resultados }) {
       resultado.parametro === undefined ||
       resultado.parametro === null
     ) {
-      throw ApiError.badRequest('Cada resultado requiere parametro');
+      throw ApiError.badRequest('Cada resultado requiere parámetro');
     }
     return String(resultado.parametro);
   });
 
   if (new Set(ids).size !== ids.length) {
-    throw ApiError.badRequest('No se permiten parametros duplicados');
+    throw ApiError.badRequest('No se permiten parámetros duplicados');
   }
 
   for (const id of ids) {
     if (!permitidos.has(id)) {
-      throw ApiError.badRequest('El parametro no pertenece al analisis');
+      throw ApiError.badRequest('El parámetro no pertenece al análisis');
     }
   }
 
@@ -292,7 +320,7 @@ async function registrarResultadosOrden({ ordenId, resultados }) {
   );
 
   if (!actualizada) {
-    throw ApiError.conflict('La orden cambio de estado durante la operacion');
+    throw ApiError.conflict('La orden cambió de estado durante la operación');
   }
 
   return actualizada;
@@ -324,7 +352,7 @@ async function repetirOrden({ ordenId, usuarioId, observaciones = null }) {
     estado: { $ne: ESTADO_ORDEN.INVALIDADA },
   });
   if (activa) {
-    throw ApiError.conflict('Ya existe una repeticion activa de esta orden');
+    throw ApiError.conflict('Ya existe una repetición activa de esta orden');
   }
 
   return OrdenAnalisis.create({
@@ -343,13 +371,13 @@ function poblarOrden(doc) {
   return doc.populate(POPULATE_ORDEN);
 }
 
-/** GET /ordenes */
+/** GET /órdenes */
 async function listar(query = {}) {
   const { page, limit, skip } = paginacion(query);
   const filtro = {};
   if (query.estado) {
     if (!ESTADO_ORDEN_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -369,7 +397,7 @@ async function listar(query = {}) {
   return { items, total, page, pages: Math.ceil(total / limit) || 1 };
 }
 
-/** GET /ordenes/mias — ordenes de las muestras del cliente. */
+/** GET /órdenes/mias — órdenes de las muestras del cliente. */
 async function listarMias(clienteId, query = {}) {
   const { page, limit, skip } = paginacion(query);
 
@@ -383,7 +411,7 @@ async function listarMias(clienteId, query = {}) {
   const filtro = { muestra: { $in: muestras.map((muestra) => muestra._id) } };
   if (query.estado) {
     if (!ESTADO_ORDEN_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -400,7 +428,7 @@ async function listarMias(clienteId, query = {}) {
   return { items, total, page, pages: Math.ceil(total / limit) || 1 };
 }
 
-/** GET /ordenes/:id */
+/** GET /órdenes/:id */
 async function obtenerPorId(id) {
   const doc = await OrdenAnalisis.findById(id).populate(POPULATE_ORDEN);
   if (!doc) throw ApiError.notFound('Orden no encontrada');

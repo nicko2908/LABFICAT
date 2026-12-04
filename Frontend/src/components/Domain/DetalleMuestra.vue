@@ -35,7 +35,6 @@ const recolectada = computed(
     <div class="col-12 col-lg-8">
       <q-card flat class="tarjeta">
         <div class="section-box__title">
-          <q-icon name="science" size="18px" class="q-mr-sm" />
           Datos de la muestra
         </div>
 
@@ -103,7 +102,6 @@ const recolectada = computed(
 
       <q-card v-if="recolectada || muestra.procedimiento_muestreo" flat class="tarjeta q-mt-lg">
         <div class="section-box__title">
-          <q-icon name="place" size="18px" class="q-mr-sm" />
           Recoleccion
         </div>
 
@@ -145,7 +143,6 @@ const recolectada = computed(
 
       <q-card v-if="mostrarPrioridad && historial.length > 0" flat class="tarjeta q-mt-lg">
         <div class="section-box__title">
-          <q-icon name="flag" size="18px" class="q-mr-sm" />
           Historial de prioridad
         </div>
 

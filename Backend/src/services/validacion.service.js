@@ -1,9 +1,9 @@
 /**
- * Service del modulo: validacion de resultados.
+ * Service del módulo: validación de resultados.
  *
  * Reglas:
  *  - Solo se valida una orden FINALIZADA.
- *  - Una sola validacion por orden.
+ *  - Una sola validación por orden.
  *  - APROBADO: la orden queda FINALIZADA.
  *  - RECHAZADO: la orden pasa a INVALIDADA y puede repetirse.
  */
@@ -18,11 +18,11 @@ import ValidacionResultado from '../models/laboratorio/ValidacionResultado.js';
 import { conTransaccion } from './flujo.service.js';
 
 /**
- * Registra la decision del coordinador sobre los resultados de una orden.
+ * Registra la decisión del coordinador sobre los resultados de una orden.
  *
  * @param {{
  *   ordenId: string|import('mongoose').Types.ObjectId,
- *   decision: 'APROBADO'|'RECHAZADO',
+ *   decisión: 'APROBADO'|'RECHAZADO',
  *   motivo?: string|null,
  *   usuarioId: string|import('mongoose').Types.ObjectId,
  * }} params
@@ -36,7 +36,7 @@ async function validarOrden({
 }) {
   if (!ordenId) throw ApiError.badRequest('orden es obligatoria');
   if (!DECISION_VALIDACION.includes(decision)) {
-    throw ApiError.badRequest('decision debe ser APROBADO o RECHAZADO');
+    throw ApiError.badRequest('decisión debe ser APROBADO o RECHAZADO');
   }
   if (!usuarioId) throw ApiError.unauthorized();
 
@@ -83,7 +83,7 @@ async function validarOrden({
 
       if (!actualizada) {
         throw ApiError.conflict(
-          'La orden cambio de estado durante la operacion'
+          'La orden cambió de estado durante la operación'
         );
       }
     }

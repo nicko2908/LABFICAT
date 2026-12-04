@@ -16,6 +16,7 @@ import Usuario from '../../src/models/seguridad/Usuario.js';
 import Cliente from '../../src/models/clientes/Cliente.js';
 import TipologiaPoblacional from '../../src/models/clientes/TipologiaPoblacional.js';
 import TokenRecuperacion from '../../src/models/seguridad/TokenRecuperacion.js';
+import Auditoria from '../../src/models/seguridad/Auditoria.js';
 
 let replSet;
 let server;
@@ -45,6 +46,7 @@ after(async () => {
 beforeEach(async () => {
   await Promise.all([
     TokenRecuperacion.deleteMany({}),
+    Auditoria.deleteMany({}),
     Cliente.deleteMany({}),
     Usuario.deleteMany({}),
     Rol.deleteMany({}),
@@ -190,7 +192,75 @@ test('login rechaza credenciales invalidas y usuarios desactivados', async () =>
   assert.equal(desactivado.status, 403);
 });
 
-test('clientes: CRUD de coordinador, filtros y permisos', async () => {
+test('coordinador crea otra cuenta y esta debe cambiar su contraseña temporal', async () => {
+  const { token: tokenCoordinador } = await crearCoordinador();
+  const creada = await pedir('/usuarios/coordinadores', {
+    method: 'POST',
+    token: tokenCoordinador,
+    body: {
+      nombres: 'Nueva',
+      apellidos: 'Coordinadora',
+      tipo_documento: 'CC',
+      numero_documento: '800000001',
+      correo: 'nueva.coordinadora@test.local',
+      contrasena: 'Temporal123*',
+    },
+  });
+  assert.equal(creada.status, 201);
+  assert.equal(creada.json.datos.debe_cambiar_contrasena, true);
+  assert.equal(creada.json.datos.rol.nombre, 'coordinador');
+  assert.equal(creada.json.datos.contrasena_hash, undefined);
+  const auditoria = await Auditoria.findOne({
+    usuario: (await Usuario.findOne({ correo: 'coordinador@test.local' }))._id,
+    accion: `CREAR_COORDINADOR ${creada.json.datos._id}`,
+  });
+  assert.ok(auditoria);
+
+  const loginTemporal = await pedir('/auth/login', {
+    method: 'POST',
+    body: { correo: 'nueva.coordinadora@test.local', contrasena: 'Temporal123*' },
+  });
+  assert.equal(loginTemporal.status, 200);
+  assert.equal(loginTemporal.json.datos.usuario.debe_cambiar_contrasena, true);
+  const tokenTemporal = loginTemporal.json.datos.token;
+
+  const bloqueado = await pedir('/clientes', { token: tokenTemporal });
+  assert.equal(bloqueado.status, 403);
+
+  const cambio = await pedir('/auth/contrasena', {
+    method: 'PATCH',
+    token: tokenTemporal,
+    body: { actual: 'Temporal123*', nueva: 'Definitiva123*' },
+  });
+  assert.equal(cambio.status, 200);
+
+  const desbloqueado = await pedir('/clientes', { token: tokenTemporal });
+  assert.equal(desbloqueado.status, 200);
+
+  const cliente = await Usuario.create({
+    rol: rolCliente._id,
+    nombres: 'Cliente',
+    apellidos: 'Sin Permiso',
+    tipo_documento: 'CC',
+    numero_documento: '800000002',
+    correo: 'cliente.sin.permiso@test.local',
+  });
+  const prohibido = await pedir('/usuarios/coordinadores', {
+    method: 'POST',
+    token: firmar({ sub: String(cliente._id), rol: 'cliente' }),
+    body: {
+      nombres: 'No',
+      apellidos: 'Autorizado',
+      tipo_documento: 'CC',
+      numero_documento: '800000003',
+      correo: 'no.autorizado@test.local',
+      contrasena: 'Temporal123*',
+    },
+  });
+  assert.equal(prohibido.status, 403);
+});
+
+test('clientes: el coordinador consulta, crea y gestiona el acceso sin editar datos', async () => {
   const { token: tokenCoordinador } = await crearCoordinador();
 
   const creado = await pedir('/clientes', {
@@ -228,14 +298,19 @@ test('clientes: CRUD de coordinador, filtros y permisos', async () => {
   assert.equal(listado.json.datos.items.length, 1);
   assert.equal(listado.json.datos.total, 1);
 
-  const actualizado = await pedir(`/clientes/${creado.json.datos._id}`, {
+  const edicionNoDisponible = await pedir(`/clientes/${creado.json.datos._id}`, {
     method: 'PUT',
     token: tokenCoordinador,
     body: { telefono: '3200000000', ciudad: 'Medellin' },
   });
-  assert.equal(actualizado.status, 200);
-  assert.equal(actualizado.json.datos.telefono, '3200000000');
-  assert.equal(actualizado.json.datos.ciudad, 'Medellin');
+  assert.equal(edicionNoDisponible.status, 404);
+
+  const sinCambios = await pedir(`/clientes/${creado.json.datos._id}`, {
+    token: tokenCoordinador,
+  });
+  assert.equal(sinCambios.status, 200);
+  assert.equal(sinCambios.json.datos.telefono, '3100000000');
+  assert.equal(sinCambios.json.datos.ciudad, null);
 
   const desactivado = await pedir(`/clientes/${creado.json.datos._id}/desactivar`, {
     method: 'PATCH',

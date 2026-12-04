@@ -50,14 +50,14 @@ async function cargar() {
 
 async function generar() {
   if (!codigo.value.trim()) {
-    notificarError("El codigo del cupon es obligatorio");
+    notificarError("El código del cupón es obligatorio");
     return;
   }
 
   procesando.value = true;
   try {
     await cuponesService.generar(cupon.value._id, codigo.value.trim());
-    notificarOk("Cupon generado. Ya puede ser pagado por el cliente.");
+    notificarOk("Cupón generado. Ya puede ser pagado por el cliente.");
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -81,8 +81,8 @@ async function registrarRecordatorio() {
 
 async function marcarVencido() {
   const confirmado = await confirmar({
-    titulo: "Marcar cupon como vencido",
-    mensaje: "El cliente ya no podra reportar el pago de este cupon.",
+    titulo: "Marcar cupón como vencido",
+    mensaje: "El cliente ya no podrá reportar el pago de este cupón.",
     textoOk: "Marcar vencido",
     color: "negative",
   });
@@ -91,7 +91,7 @@ async function marcarVencido() {
   procesando.value = true;
   try {
     await cuponesService.cambiarEstado(cupon.value._id, "VENCIDO");
-    notificarOk("Cupon marcado como vencido.");
+    notificarOk("Cupón marcado como vencido.");
     await cargar();
   } catch (err) {
     notificarError(err);
@@ -104,9 +104,8 @@ async function marcarVencido() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Detalle de cupon"
-      :subtitulo="cupon?.codigo_cupon ? `Cupon ${cupon.codigo_cupon}` : 'Cupon de pago'"
-      icono="confirmation_number"
+      titulo="Detalle de cupón"
+      :subtitulo="cupon?.codigo_cupon ? `Cupón ${cupon.codigo_cupon}` : 'Cupón de pago'"
     >
       <template #acciones>
         <q-btn
@@ -124,8 +123,8 @@ async function marcarVencido() {
 
     <EmptyState
       v-else-if="error || !cupon"
-      titulo="No se pudo cargar el cupon"
-      detalle="Verifica que el cupon exista."
+      titulo="No se pudo cargar el cupón"
+      detalle="Verifica que el cupón exista."
       icono="error_outline"
     >
       <template #acciones>
@@ -137,13 +136,12 @@ async function marcarVencido() {
       <div class="col-12 col-lg-8">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="info" size="18px" class="q-mr-sm" />
-            Datos del cupon
+            Datos del cupón
           </div>
 
           <div class="q-pa-md row q-col-gutter-md">
             <div class="col-12 col-sm-6">
-              <div class="data-label">Codigo</div>
+              <div class="data-label">Código</div>
               <div class="data-value">{{ cupon.codigo_cupon || "Sin generar" }}</div>
             </div>
             <div class="col-12 col-sm-6">
@@ -179,7 +177,7 @@ async function marcarVencido() {
               </div>
             </div>
             <div class="col-12 col-sm-6">
-              <div class="data-label">Cotizacion</div>
+              <div class="data-label">Cotización</div>
               <q-btn
                 v-if="cupon.cotizacion"
                 flat
@@ -187,7 +185,7 @@ async function marcarVencido() {
                 no-caps
                 color="primary"
                 icon="request_quote"
-                label="Ver cotizacion"
+                label="Ver cotización"
                 :to="{
                   name: 'cotizacion-detalle',
                   params: { id: cupon.cotizacion._id || cupon.cotizacion },
@@ -196,7 +194,7 @@ async function marcarVencido() {
               <span v-else class="data-value">-</span>
             </div>
             <div v-if="cupon.cotizacion?.valor_total !== undefined" class="col-12 col-sm-6">
-              <div class="data-label">Total de la cotizacion</div>
+              <div class="data-label">Total de la cotización</div>
               <div class="data-value">{{ formatMoney(cupon.cotizacion.valor_total) }}</div>
             </div>
           </div>
@@ -204,7 +202,6 @@ async function marcarVencido() {
 
         <q-card flat class="tarjeta q-mt-lg">
           <div class="section-box__title">
-            <q-icon name="notifications" size="18px" class="q-mr-sm" />
             Recordatorios
           </div>
 
@@ -232,17 +229,16 @@ async function marcarVencido() {
       <div class="col-12 col-lg-4">
         <q-card v-if="puedeGenerar" flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="key" size="18px" class="q-mr-sm" />
-            Generar cupon
+            Generar cupón
           </div>
           <div class="q-pa-md">
             <p class="texto-suave">
-              Ingresa el codigo que entrega Produccion de Centro para habilitar el pago.
+              Ingresa el código que entrega Producción de Centro para habilitar el pago.
             </p>
             <q-input
               v-model="codigo"
               outlined
-              label="Codigo del cupon *"
+              label="Código del cupón *"
               counter
               :maxlength="LONGITUDES.cupon.codigo_cupon"
             />
@@ -251,7 +247,7 @@ async function marcarVencido() {
               no-caps
               color="primary"
               icon="check"
-              label="Generar cupon"
+              label="Generar cupón"
               class="full-width q-mt-md"
               :loading="procesando"
               @click="generar"
@@ -261,7 +257,6 @@ async function marcarVencido() {
 
         <q-card v-else-if="puedeUsar" flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="build" size="18px" class="q-mr-sm" />
             Acciones
           </div>
           <div class="q-pa-md">
@@ -269,7 +264,7 @@ async function marcarVencido() {
               La fecha de vencimiento ya paso.
             </div>
             <p class="texto-suave q-mb-md">
-              Recuerda al cliente el pago o cierra el cupon si ya no aplica.
+              Recuerda al cliente el pago o cierra el cupón si ya no aplica.
             </p>
             <q-btn
               outline
@@ -296,7 +291,7 @@ async function marcarVencido() {
 
         <q-card v-else flat class="tarjeta">
           <div class="q-pa-md text-body2">
-            Este cupon esta en estado {{ cupon.estado }} y no requiere acciones.
+            Este cupón está en estado {{ cupon.estado }} y no requiere acciones.
           </div>
         </q-card>
       </div>

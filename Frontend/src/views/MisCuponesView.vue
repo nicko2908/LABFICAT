@@ -23,8 +23,8 @@ const { filas, cargando, paginacion, filtros, cargar, onRequest } = usePaginacio
 const columnas = [
   {
     name: "codigo",
-    label: "Cupon",
-    field: (fila) => fila.codigo_cupon || "Sin codigo",
+    label: "Cupón",
+    field: (fila) => fila.codigo_cupon || "Sin código",
     align: "left",
   },
   { name: "valor", label: "Valor", field: "valor", align: "right" },
@@ -68,7 +68,6 @@ function reportarPago(fila) {
     <EncabezadoPagina
       titulo="Mis cupones"
       subtitulo="Cupones de pago emitidos para tus servicios"
-      icono="confirmation_number"
     />
 
     <div class="row q-col-gutter-md q-mb-md">
@@ -92,7 +91,7 @@ function reportarPago(fila) {
       :paginacion="paginacion"
       servidor
       :buscable="false"
-      mensaje-vacio="Todavia no tienes cupones"
+      mensaje-vacio="Todavía no tienes cupones"
       @request="onRequest"
     >
       <template #body-cell-valor="{ value }">

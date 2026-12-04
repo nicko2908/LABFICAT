@@ -1,9 +1,9 @@
 ﻿/**
- * Rutas del modulo: pagos (capa de enrutado).
+ * Rutas del módulo: pagos (capa de enrutado).
  * RF-07 / RF-08.
  *
- * - El cliente carga/reenvia su comprobante y consulta los suyos.
- * - La gestion y la validacion son del coordinador.
+ * - El cliente carga/reenvía su comprobante y consulta los suyos.
+ * - La gestion y la validación son del coordinador.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';

@@ -86,7 +86,7 @@ async function guardar() {
       analisis: formulario.value.analisis,
       descripcion_inicial: formulario.value.descripcion_inicial.trim() || null,
     });
-    notificarOk("Solicitud creada. El laboratorio la revisara y enviara la cotizacion.");
+    notificarOk("Solicitud creada. El laboratorio la revisará y enviará la cotización.");
     router.push({ name: "mi-solicitud", params: { id: respuesta.datos._id } });
   } catch (error) {
     notificarError(error);
@@ -101,7 +101,6 @@ async function guardar() {
     <EncabezadoPagina
       titulo="Nueva solicitud"
       subtitulo="Selecciona los ensayos que necesitas para tu muestra"
-      icono="add_circle"
     >
       <template #acciones>
         <q-btn
@@ -115,7 +114,7 @@ async function guardar() {
       </template>
     </EncabezadoPagina>
 
-    <LoadingBlock v-if="cargando" mensaje="Cargando catalogo de ensayos..." />
+    <LoadingBlock v-if="cargando" mensaje="Cargando catálogo de ensayos..." />
 
     <q-card v-else flat class="tarjeta q-pa-lg">
       <q-form ref="formularioRef" greedy @submit.prevent="guardar">
@@ -144,12 +143,12 @@ async function guardar() {
           v-model="formulario.descripcion_inicial"
           outlined
           type="textarea"
-          label="Descripcion de la solicitud (opcional)"
+          label="Descripción de la solicitud (opcional)"
           counter
           autogrow
           class="q-mt-md"
           :maxlength="LONGITUDES.solicitud.descripcion_inicial"
-          :rules="[maximo(LONGITUDES.solicitud.descripcion_inicial, 'La descripcion')]"
+          :rules="[maximo(LONGITUDES.solicitud.descripcion_inicial, 'La descripción')]"
           lazy-rules
         />
 
@@ -186,7 +185,7 @@ async function guardar() {
           <strong>{{ esInterno ? "Sin costo (cliente interno)" : formatMoney(totalEstimado) }}</strong>
         </div>
         <div class="text-caption texto-suave q-mt-md">
-          El valor definitivo lo confirma el laboratorio en la cotizacion.
+          El valor definitivo lo confirma el laboratorio en la cotización.
         </div>
       </div>
     </q-card>

@@ -24,7 +24,7 @@ const { filas, cargando, paginacion, filtros, cargar, onRequest } = usePaginacio
 const columnas = [
   {
     name: "codigo",
-    label: "Cotizacion",
+    label: "Cotización",
     field: (fila) => fila.codigo_completo || `${fila.codigo_cotizacion}V${fila.version}`,
     align: "left",
   },
@@ -60,7 +60,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Cotizaciones"
       subtitulo="Ofertas de servicio emitidas a los clientes"
-      icono="request_quote"
     />
 
     <div class="row q-col-gutter-md q-mb-md">
@@ -118,7 +117,7 @@ function ver(fila) {
             label="Excel"
             icono="download"
             color="primary"
-            mensaje="Cotizacion descargada"
+            mensaje="Cotización descargada"
             outline
           />
         </q-td>

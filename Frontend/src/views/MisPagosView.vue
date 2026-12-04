@@ -40,8 +40,8 @@ const errorReenvio = ref("");
 const columnas = [
   {
     name: "cupon",
-    label: "Cupon",
-    field: (fila) => fila.cupon?.codigo_cupon || "Sin codigo",
+    label: "Cupón",
+    field: (fila) => fila.cupon?.codigo_cupon || "Sin código",
     align: "left",
   },
   {
@@ -79,7 +79,7 @@ const cuponesDisponibles = computed(() =>
 
 const opcionesCupon = computed(() =>
   cuponesDisponibles.value.map((cupon) => ({
-    label: `${cupon.codigo_cupon || "Sin codigo"} · ${formatMoney(cupon.valor)}`,
+    label: `${cupon.codigo_cupon || "Sin código"} · ${formatMoney(cupon.valor)}`,
     value: cupon._id,
   }))
 );
@@ -113,7 +113,7 @@ function abrirDesdeQuery() {
 
   const cupon = cuponesDisponibles.value.find((item) => String(item._id) === cuponId);
   if (cupon) abrirReportar(cupon);
-  else notificarAdvertencia("Ese cupon ya tiene un pago reportado o no esta vigente");
+  else notificarAdvertencia("Ese cupón ya tiene un pago reportado o no está vigente");
 }
 
 function abrirReportar(cupon = null) {
@@ -196,7 +196,6 @@ async function reenviarPago() {
     <EncabezadoPagina
       titulo="Mis pagos"
       subtitulo="Reporta y consulta los pagos de tus cupones"
-      icono="payments"
     >
       <template #acciones>
         <q-btn
@@ -231,7 +230,7 @@ async function reenviarPago() {
       :paginacion="paginacion"
       servidor
       :buscable="false"
-      mensaje-vacio="Todavia no has reportado pagos"
+      mensaje-vacio="Todavía no has reportado pagos"
       @request="onRequest"
     >
       <template #body-cell-valor="{ value }">
@@ -270,7 +269,7 @@ async function reenviarPago() {
         <q-card-section>
           <div class="text-h6">Reportar pago</div>
           <div class="text-caption texto-suave">
-            Selecciona el cupon pagado e indica la referencia del pago.
+            Selecciona el cupón pagado e indica la referencia del pago.
           </div>
         </q-card-section>
 
@@ -283,7 +282,7 @@ async function reenviarPago() {
             emit-value
             map-options
             outlined
-            label="Cupon a pagar *"
+            label="Cupón a pagar *"
             :error="Boolean(errorReporte) && !formReporte.cupon"
             :error-message="Boolean(errorReporte) && !formReporte.cupon ? errorReporte : ''"
           >
@@ -347,8 +346,8 @@ async function reenviarPago() {
 
         <q-card-section class="q-gutter-md">
           <div class="text-body2">
-            Cupon:
-            <strong>{{ soporteReenvio?.cupon?.codigo_cupon || "Sin codigo" }}</strong>
+            Cupón:
+            <strong>{{ soporteReenvio?.cupon?.codigo_cupon || "Sin código" }}</strong>
           </div>
 
           <q-input

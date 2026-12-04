@@ -7,7 +7,7 @@
  *  - archivo_pdf guarda los metadatos del PDF en R2.
  *  - ruta_pdf se conserva como legado.
  *  - Regla del service (ex-trigger): no se puede descargar sin responder la
- *    encuesta de satisfaccion (RF-17).
+ *    encuesta de satisfacción (RF-17).
  *  - fecha_generacion = timestamps.createdAt.
  */
 import mongoose from 'mongoose';

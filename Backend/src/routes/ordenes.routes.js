@@ -1,10 +1,10 @@
 ﻿/**
- * Rutas del modulo: ordenes (capa de enrutado).
+ * Rutas del módulo: órdenes (capa de enrutado).
  * RF-12 / RF-13 / RF-14.
  *
  * - El analista crea la orden, avanza el estado y registra resultados.
- * - El coordinador gestiona, valida y repite analisis.
- * - El cliente consulta las ordenes de sus muestras.
+ * - El coordinador gestiona, valida y repite análisis.
+ * - El cliente consulta las órdenes de sus muestras.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';

@@ -1,7 +1,7 @@
 ﻿/**
  * Modelo Mongoose: HistorialPrioridad (dominio: laboratorio).
  *
- * Bitacora (append-only) de los cambios de prioridad de una muestra (RF-22).
+ * Bitácora (append-only) de los cambios de prioridad de una muestra (RF-22).
  * El motivo es obligatorio y la priorizacion no es visible para el cliente.
  *
  * Decisiones:

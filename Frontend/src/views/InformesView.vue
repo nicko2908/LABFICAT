@@ -104,7 +104,6 @@ async function generar() {
     <EncabezadoPagina
       titulo="Informes"
       subtitulo="Informes de resultados generados por el laboratorio"
-      icono="summarize"
     >
       <template #acciones>
         <q-btn
@@ -160,7 +159,7 @@ async function generar() {
         <q-card-section>
           <div class="text-h6">Generar informe</div>
           <div class="text-caption texto-suave">
-            Requiere que todas las ordenes activas de la muestra esten finalizadas.
+            Requiere que todas las órdenes activas de la muestra estén finalizadas.
           </div>
         </q-card-section>
 

@@ -24,7 +24,7 @@ const cargandoDetalle = ref(false);
 const detalle = ref(null);
 
 const columnas = [
-  { name: "codigo", label: "Reclamacion", field: "codigo_soporte", align: "left" },
+  { name: "codigo", label: "Reclamación", field: "codigo_soporte", align: "left" },
   {
     name: "solicitud",
     label: "Solicitud",
@@ -73,7 +73,6 @@ async function ver(fila) {
     <EncabezadoPagina
       titulo="Mis reclamaciones"
       subtitulo="Reclamaciones registradas sobre tus servicios"
-      icono="report_problem"
     >
       <template #acciones>
         <q-btn
@@ -81,7 +80,7 @@ async function ver(fila) {
           no-caps
           color="primary"
           icon="add"
-          label="Nueva reclamacion"
+          label="Nueva reclamación"
           :to="{ name: 'nueva-reclamacion' }"
         />
       </template>
@@ -108,7 +107,7 @@ async function ver(fila) {
       :paginacion="paginacion"
       servidor
       :buscable="false"
-      mensaje-vacio="Todavia no has registrado reclamaciones"
+      mensaje-vacio="Todavía no has registrado reclamaciones"
       @request="onRequest"
     >
       <template #body-cell-motivo="{ value }">
@@ -143,9 +142,9 @@ async function ver(fila) {
     <q-dialog v-model="dialogo">
       <q-card style="width: 640px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Detalle de la reclamacion</div>
+          <div class="text-h6">Detalle de la reclamación</div>
           <div class="text-caption texto-suave">
-            {{ detalle?.codigo_soporte || "Reclamacion" }}
+            {{ detalle?.codigo_soporte || "Reclamación" }}
           </div>
         </q-card-section>
 

@@ -1,5 +1,5 @@
 ﻿/**
- * Validaciones de entrada del modulo: muestra
+ * Validaciones de entrada del módulo: muestra
  * Refleja las restricciones de los RF (formatos, longitudes, tamanos).
  * TODO: implementar.
  */

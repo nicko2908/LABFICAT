@@ -1,5 +1,5 @@
 ﻿/**
- * Utilidades de archivos: validacion de MIME real, extensiones y nombres.
+ * Utilidades de archivos: validación de MIME real, extensiones y nombres.
  */
 import { fileTypeFromBuffer } from 'file-type';
 import ApiError from './ApiError.js';
@@ -21,7 +21,7 @@ export async function validarArchivo(buffer, {
   maxBytes,
 } = {}) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-    throw ApiError.badRequest('El archivo esta vacio');
+    throw ApiError.badRequest('El archivo está vacío');
   }
 
   if (maxBytes && buffer.length > maxBytes) {

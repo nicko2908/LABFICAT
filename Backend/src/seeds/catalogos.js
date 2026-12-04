@@ -1,16 +1,16 @@
 /**
- * Datos maestros de los catalogos LABFICAT.
+ * Datos maestros de los catálogos LABFICAT.
  *
  * Fuente de verdad:
- *  - 16 tipologias de "Clasificacion/Tipologia" de la Oferta de servicios
+ *  - 16 tipologías de "Clasificación/Tipología" de la Oferta de servicios
  *    CAT-ST-OC-F-002 v6. Las 4 marcadas con es_interno=true son las unicas
  *    que liquidan al 0 %; el resto son clientes externos.
- *  - 35 ensayos del catalogo de la misma plantilla (codigo 1..35, valor
- *    15.000). El simbolo ° se imprime cuando acreditado=true.
- *  - Presentaciones de muestra usadas en la Recepcion de muestras
+ *  - 35 ensayos del catálogo de la misma plantilla (código 1..35, valor
+ *    15.000). El símbolo ° se imprime cuando acreditado=true.
+ *  - Presentaciones de muestra usadas en la Recepción de muestras
  *    CAT-ST-MI-F-002 v2 (Pasta, Polvo, Liquido, Grano, etc.).
  *
- * Este modulo lo usan tanto el seed como las migraciones para que ambos
+ * Este módulo lo usan tanto el seed como las migraciones para que ambos
  * caminos carguen exactamente los mismos datos.
  */
 
@@ -33,7 +33,7 @@ const TIPOLOGIAS_SEMILLA = [
   { nombre: 'Persona natural', codigo: 'PERSONA_NATURAL', es_interno: false, activo: true },
 ];
 
-// Tipologias del RF-01 anterior. No se borran: se desactivan para conservar
+// Tipologías del RF-01 anterior. No se borran: se desactivan para conservar
 // la integridad de los clientes historicos que las referencian.
 const TIPOLOGIAS_LEGADO = [
   'Indígena',
@@ -63,8 +63,8 @@ const TIPOS_MUESTRA_SEMILLA = [
   { nombre: 'Semisólido', estado_fisico: 'SOLIDO', activo: true },
 ];
 
-// Parametro generico que permite registrar un resultado por ensayo. El
-// modelo OrdenAnalisis exige al menos un parametro para poder finalizar.
+// Parámetro genérico que permite registrar un resultado por ensayo. El
+// modelo OrdenAnalisis exige al menos un parámetro para poder finalizar.
 const PARAMETRO_RESULTADO = {
   nombre: 'Resultado',
   unidad_medida: 'unidades',
@@ -89,7 +89,7 @@ const ANALISIS_SEMILLA = [
   { codigo: 15, nombre: 'Plomo', unidades: 'mg/kg', metodo: 'AOAC 999.11:2023 Modificado', tecnica: 'AA Horno de grafito', acreditado: false },
   { codigo: 16, nombre: 'Azúcares totales', unidades: '%', metodo: 'Dubois, et al., (1951)', tecnica: 'Espectrofotometría UV-Vis', acreditado: false },
   { codigo: 17, nombre: 'Capacidad Antioxidante', unidades: '%', metodo: 'Pyrzynska, K., & Pękal, A. (2013)', tecnica: 'Espectrofotometría UV-Vis', acreditado: false },
-  { codigo: 18, nombre: 'Colorantes', unidades: 'Positivo - Negativo', metodo: 'NTC 1311:2021 Metodo B (de arata)', tecnica: 'Cualitativo', acreditado: false },
+  { codigo: 18, nombre: 'Colorantes', unidades: 'Positivo - Negativo', metodo: 'NTC 1311:2021 Método B (de arata)', tecnica: 'Cualitativo', acreditado: false },
   { codigo: 19, nombre: 'Sulfitos', unidades: 'Positivo - Negativo', metodo: 'AOAC 990.28:2023', tecnica: 'Cualitativo', acreditado: false },
   { codigo: 20, nombre: 'Aminoácidos', unidades: '%', metodo: 'Xu, et al., (2015)', tecnica: 'Cromatografía HPLC', acreditado: false },
   { codigo: 21, nombre: 'Fenoles totales', unidades: '%', metodo: 'Alarcón, et al., (2021)', tecnica: 'Cromatografía HPLC', acreditado: false },

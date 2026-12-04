@@ -1,8 +1,8 @@
 /**
  * Subdocumento reutilizable para archivos almacenados en R2.
  *
- * No es un modelo: se embebe en Cotizacion.firma, Reclamacion.evidencias[],
- * Informe.archivo_pdf y Rotulo.archivo_pdf.
+ * No es un modelo: se embebe en Cotización.firma, Reclamación.evidencias[],
+ * Informe.archivo_pdf y Rótulo.archivo_pdf.
  */
 import mongoose from 'mongoose';
 

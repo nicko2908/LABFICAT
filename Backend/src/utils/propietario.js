@@ -1,5 +1,5 @@
 /**
- * Util: autorizacion por propietario.
+ * Util: autorización por propietario.
  *
  * Reglas:
  *  - El coordinador puede acceder a cualquier recurso.
@@ -51,7 +51,7 @@ async function obtenerClienteDelUsuario(usuarioId, { session } = {}) {
     cliente = await query;
   } catch (err) {
     if (err && err.name === 'CastError') {
-      throw ApiError.unauthorized('Sesion invalida');
+      throw ApiError.unauthorized('Sesión inválida');
     }
     throw err;
   }
@@ -78,7 +78,7 @@ async function verificarPropietarioSolicitud(solicitud, usuario, { session } = {
   }
 
   if (usuario.rol !== ROLES.CLIENTE) {
-    throw ApiError.forbidden('No tiene permisos para esta accion');
+    throw ApiError.forbidden('No tiene permisos para esta acción');
   }
 
   const cliente = await obtenerClienteDelUsuario(
@@ -94,8 +94,8 @@ async function verificarPropietarioSolicitud(solicitud, usuario, { session } = {
 }
 
 /**
- * Verifica que el usuario pueda acceder a una cotizacion a traves de su solicitud.
- * @param {import('mongoose').Document|object} cotizacion
+ * Verifica que el usuario pueda acceder a una cotización a traves de su solicitud.
+ * @param {import('mongoose').Document|object} cotización
  * @param {{ id?: string, sub?: string, rol?: string }} usuario
  * @param {{ session?: import('mongoose').ClientSession }} [opciones]
  * @returns {Promise<{ esCoordinador: boolean, cliente: import('mongoose').Document|null }>}
@@ -131,7 +131,7 @@ async function verificarPropietarioMuestra(muestra, usuario, { session } = {}) {
   }
 
   if (usuario.rol !== ROLES.CLIENTE) {
-    throw ApiError.forbidden('No tiene permisos para esta accion');
+    throw ApiError.forbidden('No tiene permisos para esta acción');
   }
 
   const solicitudId = idDe(muestra.solicitud);
@@ -195,8 +195,8 @@ async function verificarPropietarioInforme(informe, usuario, { session } = {}) {
 }
 
 /**
- * Verifica el acceso a una reclamacion a traves de su solicitud.
- * @param {import('mongoose').Document|object} reclamacion
+ * Verifica el acceso a una reclamación a traves de su solicitud.
+ * @param {import('mongoose').Document|object} reclamación
  * @param {{ id?: string, sub?: string, rol?: string }} usuario
  * @param {{ session?: import('mongoose').ClientSession }} [opciones]
  * @returns {Promise<{ esCoordinador: boolean, cliente: import('mongoose').Document|null }>}
@@ -219,6 +219,8 @@ async function verificarPropietarioReclamacion(reclamacion, usuario, { session }
 
 /**
  * Verifica el acceso a una encuesta a traves de su solicitud.
+ * La solicitud viene denormalizada; se deriva desde el informe para datos
+ * creados antes de esa referencia.
  * @param {import('mongoose').Document|object} encuesta
  * @param {{ id?: string, sub?: string, rol?: string }} usuario
  * @param {{ session?: import('mongoose').ClientSession }} [opciones]
@@ -230,7 +232,21 @@ async function verificarPropietarioEncuesta(encuesta, usuario, { session } = {})
     return { esCoordinador: true, cliente: null };
   }
 
-  const solicitudId = idDe(encuesta.solicitud);
+  let solicitudId = idDe(encuesta?.solicitud);
+
+  if (!solicitudId && encuesta?.informe) {
+    let informeQuery = Informe.findById(idDe(encuesta.informe)).select('muestra');
+    if (session) informeQuery = informeQuery.session(session);
+    const informe = await informeQuery;
+
+    let muestraQuery = Muestra.findById(idDe(informe?.muestra)).select('solicitud');
+    if (session) muestraQuery = muestraQuery.session(session);
+    const muestra = await muestraQuery;
+    solicitudId = idDe(muestra?.solicitud);
+  }
+
+  if (!solicitudId) throw ApiError.notFound('Solicitud no encontrada');
+
   let query = Solicitud.findById(solicitudId);
   if (session) query = query.session(session);
   const solicitud = await query;
@@ -241,8 +257,8 @@ async function verificarPropietarioEncuesta(encuesta, usuario, { session } = {})
 }
 
 /**
- * Verifica el acceso a un cupon a traves de su cotizacion.
- * @param {import('mongoose').Document|object} cupon
+ * Verifica el acceso a un cupón a traves de su cotización.
+ * @param {import('mongoose').Document|object} cupón
  * @param {{ id?: string, sub?: string, rol?: string }} usuario
  * @param {{ session?: import('mongoose').ClientSession }} [opciones]
  * @returns {Promise<{ esCoordinador: boolean, cliente: import('mongoose').Document|null }>}
@@ -258,13 +274,13 @@ async function verificarPropietarioCupon(cupon, usuario, { session } = {}) {
   if (session) query = query.session(session);
   const cotizacion = await query;
 
-  if (!cotizacion) throw ApiError.notFound('Cotizacion no encontrada');
+  if (!cotizacion) throw ApiError.notFound('Cotización no encontrada');
 
   return verificarPropietarioCotizacion(cotizacion, usuario, { session });
 }
 
 /**
- * Verifica el acceso a un soporte de pago a traves de su cupon.
+ * Verifica el acceso a un soporte de pago a traves de su cupón.
  * @param {import('mongoose').Document|object} soporte
  * @param {{ id?: string, sub?: string, rol?: string }} usuario
  * @param {{ session?: import('mongoose').ClientSession }} [opciones]
@@ -281,7 +297,7 @@ async function verificarPropietarioSoportePago(soporte, usuario, { session } = {
   if (session) query = query.session(session);
   const cupon = await query;
 
-  if (!cupon) throw ApiError.notFound('Cupon no encontrado');
+  if (!cupon) throw ApiError.notFound('Cupón no encontrado');
 
   return verificarPropietarioCupon(cupon, usuario, { session });
 }

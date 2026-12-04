@@ -1,5 +1,5 @@
 ﻿/**
- * Generador: Excel de la Oferta de servicios (RF-04) y del Acta de recepcion
+ * Generador: Excel de la Oferta de servicios (RF-04) y del Acta de recepción
  * de muestras (RF-09).
  *
  * La implementacion real vive en services/excel.service.js y usa las

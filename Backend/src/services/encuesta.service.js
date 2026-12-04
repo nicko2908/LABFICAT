@@ -1,9 +1,10 @@
 ﻿/**
- * Service del modulo: encuesta.
+ * Service del módulo: encuesta.
  *
  * Reglas:
- *  - Una sola encuesta por solicitud.
- *  - Solo se responde cuando el informe esta listo o la solicitud finalizada.
+ *  - Una sola encuesta por informe (la solicitud queda denormalizada).
+ *  - Solo se responde cuando el informe existe y la solicitud esta en
+ *    Informe listo o Finalizada.
  *  - Puntajes enteros de 1 a 5.
  *  - recomendaria_servicio es booleano.
  */
@@ -12,9 +13,18 @@ import { paginacion } from '../utils/paginacion.js';
 import { ESTADO_SOLICITUD } from '../config/constants.js';
 import { parseBoolean } from '../utils/booleanos.js';
 import Encuesta from '../models/calidad/Encuesta.js';
+import Informe from '../models/calidad/Informe.js';
 import Solicitud from '../models/servicios/Solicitud.js';
+import { notificarRoles } from './notificacion.service.js';
 
-const POPULATE_ENCUESTA = [{ path: 'solicitud', select: 'codigo_solicitud estado cliente' }];
+const POPULATE_ENCUESTA = [
+  {
+    path: 'informe',
+    select: 'muestra fecha_envio fecha_descarga',
+    populate: { path: 'muestra', select: 'codigo_muestra solicitud' },
+  },
+  { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
+];
 
 const CAMPOS_PUNTAJE = [
   'satisfaccion_general',
@@ -24,20 +34,32 @@ const CAMPOS_PUNTAJE = [
 ];
 
 /**
- * Registra la respuesta de satisfaccion del cliente.
+ * Registra la respuesta de satisfacción del cliente para un informe.
  *
  * @param {{
- *   solicitudId: string|import('mongoose').Types.ObjectId,
+ *   informeId: string|import('mongoose').Types.ObjectId,
  *   datos: Record<string, unknown>,
  * }} params
  * @returns {Promise<import('mongoose').Document>}
  */
-async function responderEncuesta({ solicitudId, datos = {} }) {
-  if (!solicitudId) throw ApiError.badRequest('solicitud es obligatoria');
+async function responderEncuesta({ informeId, datos = {} }) {
+  if (!informeId) throw ApiError.badRequest('informe es obligatorio');
+
+  const informe = await Informe.findById(informeId)
+    .select('muestra')
+    .populate('muestra', 'codigo_muestra solicitud');
+  if (!informe) {
+    throw ApiError.badRequest('El informe indicado no existe');
+  }
+
+  const solicitudId = informe.muestra?.solicitud;
+  if (!solicitudId) {
+    throw ApiError.badRequest('El informe no tiene solicitud asociada');
+  }
 
   const solicitud = await Solicitud.findById(solicitudId);
   if (!solicitud) {
-    throw ApiError.badRequest('La solicitud indicada no existe');
+    throw ApiError.badRequest('La solicitud del informe no existe');
   }
 
   const estadosPermitidos = [
@@ -46,12 +68,12 @@ async function responderEncuesta({ solicitudId, datos = {} }) {
   ];
   if (!estadosPermitidos.includes(solicitud.estado)) {
     throw ApiError.conflict(
-      'La encuesta solo se responde cuando el informe esta listo'
+      'La encuesta solo se responde cuando el informe está listo'
     );
   }
 
-  const previa = await Encuesta.exists({ solicitud: solicitud._id });
-  if (previa) throw ApiError.conflict('La solicitud ya tiene encuesta');
+  const previa = await Encuesta.exists({ informe: informe._id });
+  if (previa) throw ApiError.conflict('El informe ya tiene encuesta');
 
   const puntajes = {};
   for (const campo of CAMPOS_PUNTAJE) {
@@ -74,12 +96,23 @@ async function responderEncuesta({ solicitudId, datos = {} }) {
 
   const [encuesta] = await Encuesta.create([
     {
+      informe: informe._id,
       solicitud: solicitud._id,
       ...puntajes,
       recomendaria_servicio: recomendaria,
       comentarios,
     },
   ]);
+
+  await notificarRoles({
+    roles: ['coordinador'],
+    tipo: 'ENCUESTA_RESPONDIDA',
+    titulo: 'Nueva encuesta respondida',
+    mensaje: 'Un cliente respondió la encuesta de satisfacción de un informe.',
+    recurso_tipo: 'encuestas',
+    recurso_id: encuesta._id,
+    ruta: '/encuestas',
+  });
 
   return encuesta;
 }
@@ -93,6 +126,7 @@ function poblarEncuesta(doc) {
 async function listar(query = {}) {
   const { page, limit, skip } = paginacion(query);
   const filtro = {};
+  if (query.informe) filtro.informe = query.informe;
   if (query.solicitud) filtro.solicitud = query.solicitud;
 
   const [items, total] = await Promise.all([
@@ -107,12 +141,16 @@ async function listar(query = {}) {
   return { items, total, page, pages: Math.ceil(total / limit) || 1 };
 }
 
-/** GET /encuestas/mias */
+/**
+ * GET /encuestas/mias
+ * Acepta `informe` para consultar la respuesta de un informe puntual.
+ */
 async function listarMias(clienteId, query = {}) {
   const { page, limit, skip } = paginacion(query);
 
   const solicitudes = await Solicitud.find({ cliente: clienteId }).select('_id').lean();
   const filtro = { solicitud: { $in: solicitudes.map((solicitud) => solicitud._id) } };
+  if (query.informe) filtro.informe = query.informe;
 
   const [items, total] = await Promise.all([
     Encuesta.find(filtro)

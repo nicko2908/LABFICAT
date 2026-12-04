@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: auth (capa C de MVC).
+ * Controlador del módulo: auth (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/auth.service.js.
@@ -15,9 +15,9 @@ import {
 } from '../services/auth.service.js';
 
 /**
- * Deja el usuario en `req.usuario` para que el middleware de auditoria pueda
+ * Deja el usuario en `req.usuario` para que el middleware de auditoría pueda
  * registrar el acceso (login/registro). En rutas protegidas ya lo hace
- * auth.middleware; aqui solo aplica a las rutas publicas de autenticacion.
+ * auth.middleware; aquí solo aplica a las rutas publicas de autenticación.
  */
 function marcarActorAuditoria(req, usuario) {
   if (!usuario) return;
@@ -61,12 +61,12 @@ async function obtenerPerfil(req, res, next) {
   }
 }
 
-/** PATCH /auth/contrasena. */
+/** PATCH /auth/contraseña. */
 async function cambiarContrasena(req, res, next) {
   try {
     const { actual, nueva } = req.body || {};
     await actualizarContrasena({ usuarioId: actorId(req), actual, nueva });
-    res.json(new ApiResponse(null, 'Contrasena actualizada'));
+    res.json(new ApiResponse(null, 'Contraseña actualizada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'usuario' }));
   }

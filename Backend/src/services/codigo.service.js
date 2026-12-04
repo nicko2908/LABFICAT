@@ -1,11 +1,11 @@
 /**
- * Service: generacion de codigos legibles.
+ * Service: generación de codigos legibles.
  *
  * Formatos:
  *  - Muestra:     NNNN-AAAA           (ej. 0015-2026)
- *  - Cotizacion:  NNNN-AAAA + version (ej. 0041-2026V1)
+ *  - Cotización:  NNNN-AAAA + versión (ej. 0041-2026V1)
  *  - Solicitud:   SOL-AAAA-NNNN       (se conserva el formato existente)
- *  - Reclamacion: REC-AAAA-NNNN       (se conserva el formato existente)
+ *  - Reclamación: REC-AAAA-NNNN       (se conserva el formato existente)
  *
  * Los consecutivos son anuales y se guardan en la coleccion Contador.
  */
@@ -30,7 +30,7 @@ async function generarCodigoMuestra({ session = null, anio = anioActual() } = {}
 
 /**
  * @param {{ session?: import('mongoose').ClientSession|null, anio?: number }} [opciones]
- * @returns {Promise<string>} NNNN-AAAA (sin la version)
+ * @returns {Promise<string>} NNNN-AAAA (sin la versión)
  */
 async function generarCodigoCotizacion({ session = null, anio = anioActual() } = {}) {
   const consecutivo = await siguienteConsecutivo(`cotizacion-${anio}`, session);

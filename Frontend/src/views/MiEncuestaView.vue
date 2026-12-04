@@ -48,7 +48,6 @@ async function cargar() {
     <EncabezadoPagina
       titulo="Encuesta de satisfaccion"
       :subtitulo="encuesta?.solicitud?.codigo_solicitud || 'Tu respuesta'"
-      icono="poll"
     >
       <template #acciones>
         <q-btn

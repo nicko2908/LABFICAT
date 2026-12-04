@@ -27,15 +27,12 @@ const erroresEncuesta = ref({});
 const formulario = ref(encuestaInicial());
 
 const muestra = computed(() => informe.value?.muestra || null);
-const solicitudId = computed(
-  () => muestra.value?.solicitud?._id || muestra.value?.solicitud || null
-);
 const puedeDescargar = computed(() => Boolean(encuesta.value));
 const errorGeneral = computed(() => erroresEncuesta.value.general || "");
 
 function encuestaInicial() {
   return {
-    solicitud: null,
+    informe: null,
     satisfaccion_general: null,
     tiempo_entrega: null,
     atencion_personal: null,
@@ -54,16 +51,11 @@ async function cargar() {
     const respuesta = await informesService.obtener(route.params.id);
     informe.value = respuesta.datos;
 
-    const idSolicitud =
-      respuesta.datos?.muestra?.solicitud?._id || respuesta.datos?.muestra?.solicitud;
-
-    if (idSolicitud) {
-      const respuestaEncuestas = await encuestasService.listarMias({ limit: 100 });
-      encuesta.value =
-        (respuestaEncuestas.datos?.items || []).find(
-          (item) => String(item.solicitud?._id || item.solicitud) === String(idSolicitud)
-        ) || null;
-    }
+    const respuestaEncuestas = await encuestasService.listarMias({
+      informe: respuesta.datos._id,
+      limit: 1,
+    });
+    encuesta.value = respuestaEncuestas.datos?.items?.[0] || null;
   } catch (err) {
     error.value = true;
     notificarError(err);
@@ -73,7 +65,7 @@ async function cargar() {
 }
 
 function abrirEncuesta() {
-  formulario.value = { ...encuestaInicial(), solicitud: solicitudId.value };
+  formulario.value = { ...encuestaInicial(), informe: informe.value?._id || null };
   erroresEncuesta.value = {};
   dialogoEncuesta.value = true;
 }
@@ -126,7 +118,6 @@ async function responderEncuesta() {
     <EncabezadoPagina
       titulo="Detalle de informe"
       :subtitulo="muestra?.codigo_muestra ? `Muestra ${muestra.codigo_muestra}` : 'Informe de resultados'"
-      icono="summarize"
     >
       <template #acciones>
         <q-btn
@@ -182,7 +173,7 @@ async function responderEncuesta() {
         <template #avatar>
           <q-icon name="poll" />
         </template>
-        Debes responder la encuesta de satisfaccion antes de descargar el informe (RF-17).
+        Debes responder la encuesta de satisfacción de este informe antes de descargarlo.
         <template #action>
           <q-btn flat no-caps color="orange-10" label="Responder encuesta" @click="abrirEncuesta" />
         </template>
@@ -199,7 +190,6 @@ async function responderEncuesta() {
         <div class="col-12 col-lg-8">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="info" size="18px" class="q-mr-sm" />
               Datos del informe
             </div>
 
@@ -234,8 +224,7 @@ async function responderEncuesta() {
         <div class="col-12 col-lg-4">
           <q-card flat class="tarjeta">
             <div class="section-box__title">
-              <q-icon name="poll" size="18px" class="q-mr-sm" />
-              Encuesta de satisfaccion
+              Encuesta de satisfacción
             </div>
             <div class="q-pa-md">
               <div v-if="puedeDescargar" class="text-body2">
@@ -243,7 +232,7 @@ async function responderEncuesta() {
               </div>
               <template v-else>
                 <p class="texto-suave q-mb-md">
-                  Tu opinion nos ayuda a mejorar. La encuesta es obligatoria antes de la descarga.
+                  Tu opinión sobre este informe nos ayuda a mejorar. La encuesta es obligatoria antes de la descarga.
                 </p>
                 <q-btn
                   unelevated
@@ -264,7 +253,7 @@ async function responderEncuesta() {
     <q-dialog v-model="dialogoEncuesta" persistent>
       <q-card style="width: 680px; max-width: 95vw">
         <q-card-section>
-          <div class="text-h6">Encuesta de satisfaccion</div>
+          <div class="text-h6">Encuesta de satisfacción</div>
           <div class="text-caption texto-suave">
             Califica de 1 a 5 cada aspecto del servicio.
           </div>

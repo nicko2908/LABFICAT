@@ -1,31 +1,46 @@
 ﻿/**
- * Service del modulo: solicitud.
+ * Service del módulo: solicitud.
  *
  * Crea la solicitud y su historial inicial dentro de una misma transaccion.
  */
 import ApiError from '../utils/ApiError.js';
 import { crearRegexBusqueda } from '../utils/regex.js';
 import { paginacion } from '../utils/paginacion.js';
-import { ESTADO_SOLICITUD, ESTADO_SOLICITUD_LISTA } from '../config/constants.js';
+import {
+  ESTADO_SOLICITUD,
+  ESTADO_SOLICITUD_LISTA,
+  ESTADOS_SOLICITUD_HISTORIAL,
+  GRUPOS_SOLICITUD,
+} from '../config/constants.js';
 import Solicitud from '../models/servicios/Solicitud.js';
 import HistorialEstadoSolicitud from '../models/servicios/HistorialEstadoSolicitud.js';
 import Cliente from '../models/clientes/Cliente.js';
 import Analisis from '../models/laboratorio/Analisis.js';
+import Cotizacion from '../models/servicios/Cotizacion.js';
+import CuponPago from '../models/servicios/CuponPago.js';
+import SoportePago from '../models/servicios/SoportePago.js';
+import Muestra from '../models/laboratorio/Muestra.js';
+import Informe from '../models/calidad/Informe.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import { notificarRoles } from './notificacion.service.js';
 
 const POPULATE_SOLICITUD = [
-  { path: 'cliente', select: 'tipo_cliente telefono razon_social nit usuario' },
+  {
+    path: 'cliente',
+    select: 'tipo_cliente telefono razon_social nit usuario',
+    populate: { path: 'usuario', select: 'nombres apellidos correo' },
+  },
   { path: 'analisis', select: 'nombre tarifa_externo activo' },
 ];
 
 function normalizarAnalisis(analisis) {
   if (!Array.isArray(analisis) || analisis.length === 0) {
-    throw ApiError.badRequest('analisis debe ser un arreglo no vacio');
+    throw ApiError.badRequest('análisis debe ser un arreglo no vacío');
   }
 
   const ids = analisis.map((id) => String(id));
   if (new Set(ids).size !== ids.length) {
-    throw ApiError.badRequest('No se permiten analisis duplicados');
+    throw ApiError.badRequest('No se permiten análisis duplicados');
   }
 
   return ids;
@@ -37,7 +52,7 @@ function normalizarAnalisis(analisis) {
  * @param {{
  *   clienteId: string|import('mongoose').Types.ObjectId,
  *   descripcionInicial?: string|null,
- *   analisis: Array<string|import('mongoose').Types.ObjectId>,
+ *   análisis: Array<string|import('mongoose').Types.ObjectId>,
  *   usuarioId?: string|import('mongoose').Types.ObjectId|null,
  * }} params
  * @returns {Promise<import('mongoose').Document>}
@@ -62,7 +77,7 @@ async function crearSolicitud({
     }).session(session);
 
     if (analisisDocs.length !== ids.length) {
-      throw ApiError.badRequest('Uno o mas analisis no existen o estan inactivos');
+      throw ApiError.badRequest('Uno o más análisis no existen o están inactivos');
     }
 
     const [solicitud] = await Solicitud.create(
@@ -89,6 +104,17 @@ async function crearSolicitud({
       { session }
     );
 
+    // Se ejecuta tras la transacción: un fallo de notificación no invalida la solicitud.
+    await notificarRoles({
+      roles: ['coordinador'],
+      tipo: 'SOLICITUD_CREADA',
+      titulo: 'Nueva solicitud registrada',
+      mensaje: `La solicitud ${solicitud.codigo_solicitud} requiere revisión comercial.`,
+      recurso_tipo: 'solicitudes',
+      recurso_id: solicitud._id,
+      ruta: `/solicitudes/${solicitud._id}`,
+    });
+
     return solicitud;
   });
 }
@@ -100,12 +126,29 @@ async function crearSolicitud({
  */
 function filtroSolicitudes(query = {}, clienteId = null) {
   const filtro = {};
+  const condiciones = [];
 
   if (query.estado) {
     if (!ESTADO_SOLICITUD_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
-    filtro.estado = query.estado;
+    condiciones.push({ estado: query.estado });
+  }
+
+  if (query.grupo) {
+    if (!GRUPOS_SOLICITUD.includes(query.grupo)) {
+      throw ApiError.badRequest('grupo inválido');
+    }
+    condiciones.push({
+      estado:
+        query.grupo === 'historial'
+          ? { $in: ESTADOS_SOLICITUD_HISTORIAL }
+          : { $nin: ESTADOS_SOLICITUD_HISTORIAL },
+    });
+  }
+
+  if (condiciones.length > 0) {
+    filtro.$and = condiciones;
   }
 
   if (clienteId) {
@@ -160,15 +203,15 @@ async function validarReferencias(cliente, analisis) {
   }
   if (analisis) {
     if (!Array.isArray(analisis) || analisis.length === 0) {
-      throw ApiError.badRequest('analisis debe ser un arreglo no vacio');
+      throw ApiError.badRequest('análisis debe ser un arreglo no vacío');
     }
     const n = await Analisis.countDocuments({ _id: { $in: analisis } });
-    if (n !== analisis.length) throw ApiError.badRequest('Uno o mas analisis no existen');
+    if (n !== analisis.length) throw ApiError.badRequest('Uno o más análisis no existen');
   }
 }
 
 /**
- * PUT /solicitudes/:id — solo descripcion y analisis (no estado).
+ * PUT /solicitudes/:id — solo descripción y análisis (no estado).
  */
 async function actualizar(id, body = {}) {
   const actual = await Solicitud.findById(id);
@@ -202,8 +245,8 @@ async function actualizar(id, body = {}) {
 }
 
 /**
- * GET /solicitudes/:id/historial — linea de tiempo (RF-26).
- * Devuelve tambien la solicitud para que el controlador autorice.
+ * GET /solicitudes/:id/historial — línea de tiempo (RF-26).
+ * Devuelve también la solicitud para que el controlador autorice.
  */
 async function obtenerHistorial(id) {
   const solicitud = await Solicitud.findById(id).select('cliente').lean();
@@ -217,7 +260,75 @@ async function obtenerHistorial(id) {
 }
 
 /**
- * PATCH /solicitudes/:id/estado — transicion + historial.
+ * GET /solicitudes/mias/:id/documentos.
+ *
+ * Devuelve solo los documentos realmente asociados a la solicitud del cliente.
+ * La vista del detalle usa este payload para mostrar acciones; nunca deduce
+ * un botón únicamente a partir del estado de la solicitud.
+ */
+async function documentosRelacionados(solicitudId, clienteId) {
+  const propia = await Solicitud.exists({ _id: solicitudId, cliente: clienteId });
+  if (!propia) throw ApiError.notFound('Solicitud no encontrada');
+
+  const [cotizaciones, muestras] = await Promise.all([
+    Cotizacion.find({ solicitud: solicitudId })
+      .select('_id codigo_cotizacion estado')
+      .sort({ createdAt: -1 })
+      .lean(),
+    Muestra.find({ solicitud: solicitudId }).select('_id').lean(),
+  ]);
+
+  const [cupones, informes] = await Promise.all([
+    CuponPago.find({ cotizacion: { $in: cotizaciones.map((c) => c._id) } })
+      .select('_id codigo_cupon estado')
+      .sort({ fecha_solicitud: -1 })
+      .lean(),
+    Informe.find({ muestra: { $in: muestras.map((m) => m._id) } })
+      .select('_id fecha_envio')
+      .sort({ fecha_generacion: -1 })
+      .lean(),
+  ]);
+
+  const pagos = await SoportePago.find({
+    cupon: { $in: cupones.map((c) => c._id) },
+  })
+    .select('_id cupon estado')
+    .sort({ fecha_carga: -1 })
+    .lean();
+
+  const cotizacion = cotizaciones[0];
+  const cupon = cupones[0];
+  const informe = informes[0];
+  const pago = pagos[0];
+
+  return {
+    cotizacion: cotizacion
+      ? {
+          id: String(cotizacion._id),
+          codigo: cotizacion.codigo_cotizacion || null,
+          estado: cotizacion.estado,
+        }
+      : null,
+    cupon: cupon
+      ? {
+          id: String(cupon._id),
+          codigo: cupon.codigo_cupon || null,
+          estado: cupon.estado,
+        }
+      : null,
+    pago: pago
+      ? {
+          id: String(pago._id),
+          cuponId: String(pago.cupon),
+          estado: pago.estado,
+        }
+      : null,
+    informe: informe ? { id: String(informe._id), enviado: Boolean(informe.fecha_envio) } : null,
+  };
+}
+
+/**
+ * PATCH /solicitudes/:id/estado — transición + historial.
  */
 async function cambiarEstado(id, { estado, usuario = null, observacion = null, motivoDesistimiento = null } = {}) {
   if (!estado) throw ApiError.badRequest('estado es obligatorio');
@@ -235,6 +346,7 @@ export {
   obtenerPorId,
   actualizar,
   obtenerHistorial,
+  documentosRelacionados,
   cambiarEstado,
 };
 export default {
@@ -244,5 +356,6 @@ export default {
   obtenerPorId,
   actualizar,
   obtenerHistorial,
+  documentosRelacionados,
   cambiarEstado,
 };

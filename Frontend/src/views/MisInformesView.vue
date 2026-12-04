@@ -25,6 +25,7 @@ const columnas = [
   { name: "generacion", label: "Generado", field: "fecha_generacion", align: "left" },
   { name: "envio", label: "Enviado", field: "fecha_envio", align: "left" },
   { name: "descarga", label: "Descargado", field: "fecha_descarga", align: "left" },
+  { name: "estado", label: "Estado", align: "left" },
   { name: "acciones", label: "", align: "right" },
 ];
 
@@ -40,7 +41,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Mis informes"
       subtitulo="Informes de resultados de tus muestras"
-      icono="summarize"
     />
 
     <TablaDatos
@@ -63,6 +63,13 @@ function ver(fila) {
 
       <template #body-cell-descarga="{ value }">
         <q-td>{{ formatDate(value) }}</q-td>
+      </template>
+
+      <template #body-cell-estado="{ row }">
+        <q-td>
+          <q-badge v-if="row.fecha_envio && !row.fecha_descarga" color="orange-10" label="Pendiente" />
+          <span v-else class="texto-suave">—</span>
+        </q-td>
       </template>
 
       <template #body-cell-acciones="{ row }">

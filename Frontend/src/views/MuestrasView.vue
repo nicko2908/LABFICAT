@@ -13,7 +13,7 @@ import * as muestrasService from "@/services/muestras.service";
 import * as solicitudesService from "@/services/solicitudes.service";
 import { useAuthStore } from "@/store/Auth";
 import { useCatalogosStore } from "@/store/Catalogos";
-import { PRIORIDADES } from "@/utils/estados";
+import { PRIORIDADES, etiquetaEstado } from "@/utils/estados";
 import { formatDate } from "@/utils/formatDate";
 import { validarRecepcionMuestra } from "@/utils/validaciones";
 
@@ -52,7 +52,7 @@ const columnas = [
     field: (fila) => fila.tipo_muestra?.nombre || "-",
     align: "left",
   },
-  { name: "fecha", label: "Recepcion", field: "fecha_recepcion", align: "left" },
+  { name: "fecha", label: "Recepción", field: "fecha_recepcion", align: "left" },
   { name: "prioridad", label: "Prioridad", field: "prioridad", align: "center" },
   { name: "estado", label: "Estado", field: "estado_recepcion", align: "left" },
   { name: "acciones", label: "", align: "right" },
@@ -183,7 +183,7 @@ async function guardar() {
   }
 
   if (!cotizacionActual.value) {
-    notificarAdvertencia("La solicitud no tiene una cotizacion aceptada");
+    notificarAdvertencia("La solicitud no tiene una cotización aceptada");
     return;
   }
 
@@ -231,8 +231,7 @@ async function guardar() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Muestras"
-      subtitulo="Recepcion y seguimiento de muestras del laboratorio"
-      icono="science"
+      subtitulo="Recepción y seguimiento de muestras del laboratorio"
     >
       <template v-if="auth.esCoordinador" #acciones>
         <q-btn
@@ -254,7 +253,7 @@ async function guardar() {
           outlined
           dense
           clearable
-          label="Estado de recepcion"
+          label="Estado de recepción"
           @update:model-value="aplicarFiltros"
         />
       </div>
@@ -313,9 +312,9 @@ async function guardar() {
     <q-dialog v-model="dialogo" persistent>
       <q-card style="width: 860px; max-width: 96vw">
         <q-card-section>
-          <div class="text-h6">Recepcion de muestra</div>
+          <div class="text-h6">Recepción de muestra</div>
           <div class="text-caption texto-suave">
-            Registra el ingreso de una muestra para una solicitud con cotizacion aceptada.
+            Registra el ingreso de una muestra para una solicitud con cotización aceptada.
           </div>
         </q-card-section>
 
@@ -339,7 +338,7 @@ async function guardar() {
                     <q-item-section>
                       <q-item-label>{{ scope.opt.codigo_solicitud }}</q-item-label>
                       <q-item-label caption>
-                        {{ scope.opt.estado }} · {{ scope.opt.cliente?.tipo_cliente || "" }}
+                        {{ etiquetaEstado(scope.opt.estado) }} · {{ scope.opt.cliente?.tipo_cliente || "" }}
                       </q-item-label>
                     </q-item-section>
                   </q-item>
@@ -356,7 +355,7 @@ async function guardar() {
                 emit-value
                 map-options
                 outlined
-                label="Item de la cotizacion *"
+                label="Ítem de la cotización *"
                 :disable="itemsCotizacion.length === 0"
                 :loading="cargandoCotizaciones"
               />
@@ -379,7 +378,7 @@ async function guardar() {
             </q-chip>
           </div>
           <div v-else-if="formulario.solicitud" class="text-caption text-negative">
-            Esta solicitud no tiene una cotizacion aceptada; no se puede recibir la muestra.
+            Esta solicitud no tiene una cotización aceptada; no se puede recibir la muestra.
           </div>
 
           <RecepcionMuestra
@@ -408,7 +407,7 @@ async function guardar() {
                 <q-input v-model="formulario.lugar_toma" outlined label="Lugar de toma" />
               </div>
               <div class="col-12 col-md-6">
-                <q-input v-model="formulario.direccion_toma" outlined label="Direccion de toma" />
+                <q-input v-model="formulario.direccion_toma" outlined label="Dirección de toma" />
               </div>
               <div class="col-12 col-md-6">
                 <q-input v-model="formulario.recolectada_por" outlined label="Recolectada por" />
@@ -433,7 +432,7 @@ async function guardar() {
                 <q-input v-model="formulario.nombre" outlined label="Nombre de la muestra" />
               </div>
               <div class="col-12 col-md-6">
-                <q-input v-model="formulario.descripcion" outlined label="Descripcion" />
+                <q-input v-model="formulario.descripcion" outlined label="Descripción" />
               </div>
             </div>
           </q-expansion-item>

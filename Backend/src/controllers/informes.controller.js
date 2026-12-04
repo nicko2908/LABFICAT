@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: informes (capa C de MVC).
+ * Controlador del módulo: informes (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/informe.service.js.

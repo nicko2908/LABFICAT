@@ -160,12 +160,12 @@ async function main() {
     }) || await TipologiaPoblacional.findOne({ activo: true, es_interno: false });
 
     if (!tipologiaInterna || !tipologiaExterna) {
-      throw new Error('Faltan tipologias. Ejecute npm run seed');
+      throw new Error('Faltan tipologías. Ejecute npm run seed');
     }
 
     const analisis = await Analisis.find({ activo: true }).sort({ codigo: 1 }).limit(2);
     if (analisis.length < 2) {
-      throw new Error('Se necesitan al menos 2 analisis activos. Ejecute npm run seed');
+      throw new Error('Se necesitan al menos 2 análisis activos. Ejecute npm run seed');
     }
 
     const usuarioCliente = await upsertUsuario({

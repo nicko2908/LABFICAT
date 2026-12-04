@@ -1,11 +1,11 @@
 ﻿/**
- * Service del modulo: cupon.
+ * Service del módulo: cupón.
  *
  * Reglas:
- *  - Solo clientes EXTERNOS requieren cupon.
- *  - Solo se genera cupon de una cotizacion ACEPTADA.
- *  - Un solo cupon por cotizacion.
- *  - El valor del cupon debe coincidir con el total de la cotizacion.
+ *  - Solo clientes EXTERNOS requieren cupón.
+ *  - Solo se genera cupón de una cotización ACEPTADA.
+ *  - Un solo cupón por cotización.
+ *  - El valor del cupón debe coincidir con el total de la cotización.
  */
 import ApiError from '../utils/ApiError.js';
 import { paginacion } from '../utils/paginacion.js';
@@ -30,7 +30,7 @@ const POPULATE_CUPON = [
 ];
 
 /**
- * Crea el cupon manual de una cotizacion aceptada de cliente externo.
+ * Crea el cupón manual de una cotización aceptada de cliente externo.
  *
  * @param {{
  *   cotizacionId: string|import('mongoose').Types.ObjectId,
@@ -45,20 +45,20 @@ async function crearCupon({ cotizacionId, valor, usuarioId }) {
   return conTransaccion(async (session) => {
     const cotizacion = await Cotizacion.findById(cotizacionId).session(session);
     if (!cotizacion) {
-      throw ApiError.badRequest('La cotizacion indicada no existe');
+      throw ApiError.badRequest('La cotización indicada no existe');
     }
 
     if (cotizacion.estado !== ESTADO_COTIZACION.ACEPTADA) {
-      throw ApiError.conflict('Solo se genera cupon de una cotizacion ACEPTADA');
+      throw ApiError.conflict('Solo se genera cupón de una cotización ACEPTADA');
     }
 
     const solicitud = await Solicitud.findById(cotizacion.solicitud).session(session);
     if (!solicitud) {
-      throw ApiError.badRequest('La solicitud de la cotizacion no existe');
+      throw ApiError.badRequest('La solicitud de la cotización no existe');
     }
 
     if (solicitud.estado !== ESTADO_SOLICITUD.ACEPTADA) {
-      throw ApiError.conflict('La solicitud no esta en estado Aceptada');
+      throw ApiError.conflict('La solicitud no está en estado Aceptada');
     }
 
     const cliente = await Cliente.findById(solicitud.cliente).session(session);
@@ -67,21 +67,21 @@ async function crearCupon({ cotizacionId, valor, usuarioId }) {
     }
 
     if (cliente.tipo_cliente !== TIPO_CLIENTE.EXTERNO) {
-      throw ApiError.conflict('Solo los clientes externos requieren cupon');
+      throw ApiError.conflict('Solo los clientes externos requieren cupón');
     }
 
     const existente = await CuponPago.findOne({
       cotizacion: cotizacion._id,
     }).session(session);
     if (existente) {
-      throw ApiError.conflict('La cotizacion ya tiene cupon');
+      throw ApiError.conflict('La cotización ya tiene cupón');
     }
 
     const valorEsperado = Number(cotizacion.valor_total);
 
-    // Los clientes internos y las cotizaciones en 0 no requieren cupon.
+    // Los clientes internos y las cotizaciones en 0 no requieren cupón.
     if (valorEsperado === 0) {
-      throw ApiError.conflict('La cotizacion no requiere cupon porque su valor es 0');
+      throw ApiError.conflict('La cotización no requiere cupón porque su valor es 0');
     }
 
     const valorFinal =
@@ -92,7 +92,7 @@ async function crearCupon({ cotizacionId, valor, usuarioId }) {
       Math.abs(valorFinal - valorEsperado) > 0.01
     ) {
       throw ApiError.badRequest(
-        'El valor del cupon debe coincidir con el total de la cotizacion'
+        'El valor del cupón debe coincidir con el total de la cotización'
       );
     }
 
@@ -112,7 +112,7 @@ async function crearCupon({ cotizacionId, valor, usuarioId }) {
 }
 
 /**
- * Registra el codigo del cupon y lo pasa a GENERADO.
+ * Registra el código del cupón y lo pasa a GENERADO.
  * Calcula la fecha de vencimiento con CUPON_VIGENCIA_DIAS.
  *
  * @param {{ cuponId: string, codigoCupon: string }} params
@@ -143,14 +143,14 @@ async function generarCupon({ cuponId, codigoCupon }) {
 
   if (!cupon) {
     const existe = await CuponPago.exists({ _id: cuponId });
-    if (!existe) throw ApiError.notFound('Cupon no encontrado');
-    throw ApiError.conflict('Solo se genera un cupon PENDIENTE');
+    if (!existe) throw ApiError.notFound('Cupón no encontrado');
+    throw ApiError.conflict('Solo se genera un cupón PENDIENTE');
   }
 
   return cupon;
 }
 
-/** Popula el cupon con sus referencias. */
+/** Popula el cupón con sus referencias. */
 function poblarCupon(doc) {
   return doc.populate(POPULATE_CUPON);
 }
@@ -161,7 +161,7 @@ async function listar(query = {}) {
   const filtro = {};
   if (query.estado) {
     if (!ESTADO_CUPON_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -196,7 +196,7 @@ async function listarMios(clienteId, query = {}) {
 
   if (query.estado) {
     if (!ESTADO_CUPON_LISTA.includes(query.estado)) {
-      throw ApiError.badRequest('estado invalido');
+      throw ApiError.badRequest('estado inválido');
     }
     filtro.estado = query.estado;
   }
@@ -216,14 +216,14 @@ async function listarMios(clienteId, query = {}) {
 /** GET /cupones/:id */
 async function obtenerPorId(id) {
   const doc = await CuponPago.findById(id).populate(POPULATE_CUPON);
-  if (!doc) throw ApiError.notFound('Cupon no encontrado');
+  if (!doc) throw ApiError.notFound('Cupón no encontrado');
   return doc;
 }
 
 /** POST /cupones/:id/recordatorios — RF-24. */
 async function registrarRecordatorio(id) {
   const doc = await CuponPago.findById(id);
-  if (!doc) throw ApiError.notFound('Cupon no encontrado');
+  if (!doc) throw ApiError.notFound('Cupón no encontrado');
   doc.recordatorios.push({ fecha_envio: new Date() });
   await doc.save();
   await doc.populate(POPULATE_CUPON);
@@ -238,7 +238,7 @@ async function cambiarEstado(id, body = {}) {
   }
 
   const doc = await CuponPago.findById(id);
-  if (!doc) throw ApiError.notFound('Cupon no encontrado');
+  if (!doc) throw ApiError.notFound('Cupón no encontrado');
 
   if (!puedeTransicionarCupon(doc.estado, estado)) {
     throw ApiError.conflict(`Transicion invalida de cupon: "${doc.estado}" -> "${estado}"`);

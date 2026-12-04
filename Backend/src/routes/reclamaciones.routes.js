@@ -1,8 +1,8 @@
 ﻿/**
- * Rutas del modulo: reclamaciones (capa de enrutado).
+ * Rutas del módulo: reclamaciones (capa de enrutado).
  * RF-18.
  *
- * - El cliente registra la reclamacion y agrega evidencias.
+ * - El cliente registra la reclamación y agrega evidencias.
  * - El coordinador consulta y gestiona el estado.
  */
 import { Router } from 'express';

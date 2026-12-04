@@ -1,5 +1,5 @@
 ﻿/**
- * Validaciones de entrada del modulo: cupon
+ * Validaciones de entrada del módulo: cupón
  * Refleja las restricciones de los RF (formatos, longitudes, tamanos).
  * TODO: implementar.
  */

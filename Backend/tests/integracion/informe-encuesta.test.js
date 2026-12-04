@@ -316,7 +316,7 @@ test('responde una encuesta y no permite duplicarla', async () => {
   const { informe } = await crearInformeDeEscenario(escenario);
 
   const encuesta = await responderEncuesta({
-    solicitudId: escenario.solicitud._id,
+    informeId: informe._id,
     datos: DATOS_ENCUESTA,
   });
 
@@ -326,7 +326,7 @@ test('responde una encuesta y no permite duplicarla', async () => {
   await assert.rejects(
     () =>
       responderEncuesta({
-        solicitudId: escenario.solicitud._id,
+        informeId: informe._id,
         datos: DATOS_ENCUESTA,
       }),
     (err) => err.status === 409
@@ -335,16 +335,14 @@ test('responde una encuesta y no permite duplicarla', async () => {
   assert.ok(await Informe.exists({ _id: informe._id }));
 });
 
-test('no permite responder la encuesta antes del informe', async () => {
-  const escenario = await crearEscenario();
-
+test('no permite responder la encuesta para un informe inexistente', async () => {
   await assert.rejects(
     () =>
       responderEncuesta({
-        solicitudId: escenario.solicitud._id,
+        informeId: new mongoose.Types.ObjectId(),
         datos: DATOS_ENCUESTA,
       }),
-    (err) => err.status === 409
+    (err) => err.status === 400
   );
 });
 
@@ -358,7 +356,7 @@ test('bloquea la descarga sin encuesta y la permite despues', async () => {
   );
 
   await responderEncuesta({
-    solicitudId: escenario.solicitud._id,
+    informeId: informe._id,
     datos: DATOS_ENCUESTA,
   });
 
@@ -375,11 +373,11 @@ test('autoriza informe y encuesta por propietario', async () => {
   const otro = await crearCliente();
 
   await responderEncuesta({
-    solicitudId: escenario.solicitud._id,
+    informeId: informe._id,
     datos: DATOS_ENCUESTA,
   });
   const encuesta = await Encuesta.findOne({
-    solicitud: escenario.solicitud._id,
+    informe: informe._id,
   });
 
   await verificarPropietarioInforme(informe, {
@@ -423,11 +421,11 @@ test('GET /informes/mios y /encuestas/mias aislan al cliente', async () => {
   const { informe } = await crearInformeDeEscenario(escenario);
 
   await responderEncuesta({
-    solicitudId: escenario.solicitud._id,
+    informeId: informe._id,
     datos: DATOS_ENCUESTA,
   });
   const encuesta = await Encuesta.findOne({
-    solicitud: escenario.solicitud._id,
+    informe: informe._id,
   });
 
   const otro = await crearCliente();
@@ -480,7 +478,7 @@ test('flujo HTTP: informe, encuesta, descarga y envio', async () => {
     method: 'POST',
     token: tokenCliente,
     body: {
-      solicitud: String(escenario.solicitud._id),
+      informe: String(informeId),
       ...DATOS_ENCUESTA,
     },
   });

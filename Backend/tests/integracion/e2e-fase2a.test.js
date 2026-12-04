@@ -352,7 +352,7 @@ test('flujo E2E completo de la Fase 2A', async () => {
     method: 'POST',
     token: tokenCliente,
     body: {
-      solicitud: String(solicitudId),
+      informe: String(informeId),
       satisfaccion_general: 5,
       tiempo_entrega: 4,
       atencion_personal: 5,

@@ -18,6 +18,7 @@
   --color-text-strong: #001A2B;                 /* derivado: azul más profundo */
   --color-slate: #4b5563;
   --color-silver: #9ca3af;
+  --color-estado-registrada: color-mix(in oklab, var(--sena-azul-oscuro) 70%, var(--color-paper));
 
   /* Neutros (sin cambios) */
   --color-fog: #d9dbda;

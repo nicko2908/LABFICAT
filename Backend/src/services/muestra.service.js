@@ -1,17 +1,17 @@
 ﻿/**
- * Service del modulo: muestra.
+ * Service del módulo: muestra.
  *
  * Reglas:
- *  - Cada muestra corresponde a UN item de la cotizacion aceptada.
- *  - Cliente interno (tipologia.es_interno) o cotizacion en 0: recibe muestra
+ *  - Cada muestra corresponde a UN item de la cotización aceptada.
+ *  - Cliente interno (tipología.es_interno) o cotización en 0: recibe muestra
  *    desde Aceptada o En analisis, sin pago.
- *  - Cliente externo con valor > 0: solo despues de Pago aprobado.
- *  - El tipo de muestra y la unidad deben ser compatibles con los analisis
- *    del item (si el analisis define restricciones).
- *  - La primera muestra ACEPTADA pasa la solicitud a En analisis; las demas
+ *  - Cliente externo con valor > 0: solo después de Pago aprobado.
+ *  - El tipo de muestra y la unidad deben ser compatibles con los análisis
+ *    del item (si el análisis define restricciones).
+ *  - La primera muestra ACEPTADA pasa la solicitud a En analisis; las demás
  *    se reciben en el mismo estado.
  *  - Una muestra RECHAZADA no cambia el estado y permite reintentar.
- *  - La cantidad minima solo se valida si el operador envia cantidad.
+ *  - La cantidad minima solo se valida si el operador envía cantidad.
  */
 import ApiError from '../utils/ApiError.js';
 import { crearRegexBusqueda } from '../utils/regex.js';
@@ -32,6 +32,7 @@ import Solicitud from '../models/servicios/Solicitud.js';
 import Cotizacion from '../models/servicios/Cotizacion.js';
 import Cliente from '../models/clientes/Cliente.js';
 import { conTransaccion, transicionarSolicitud } from './flujo.service.js';
+import { notificarCliente } from './notificacion.service.js';
 
 const POPULATE_MUESTRA = [
   { path: 'solicitud', select: 'codigo_solicitud estado cliente' },
@@ -60,7 +61,7 @@ function normalizarObservaciones(valor) {
   const numeros = valor.map((n) => Number(n));
   for (const n of numeros) {
     if (!Number.isInteger(n) || n < 1 || n > OBSERVACIONES_RECEPCION.length) {
-      throw ApiError.badRequest('Cada observacion debe estar entre 1 y 7');
+      throw ApiError.badRequest('Cada observación debe estar entre 1 y 7');
     }
   }
   return [...new Set(numeros)];
@@ -73,7 +74,7 @@ function textoObservaciones(numeros) {
 }
 
 /**
- * Devuelve los items de la cotizacion (o un item sintetico para datos legados).
+ * Devuelve los items de la cotización (o un item sintetico para datos legados).
  */
 function itemsDeCotizacion(cotizacion) {
   if (Array.isArray(cotizacion.items) && cotizacion.items.length > 0) {
@@ -93,7 +94,7 @@ function itemsDeCotizacion(cotizacion) {
 }
 
 /**
- * Registra la recepcion de una muestra.
+ * Registra la recepción de una muestra.
  *
  * @param {{
  *   solicitudId: string,
@@ -108,7 +109,7 @@ function itemsDeCotizacion(cotizacion) {
  *   numeroEnvases?: number,
  *   condicionesConservacion?: string|null,
  *   nombre?: string|null,
- *   descripcion?: string|null,
+ *   descripción?: string|null,
  *   observaciones?: string|null,
  *   motivoRechazo?: string|null,
  *   matriz?: string|null,
@@ -177,11 +178,11 @@ async function crearMuestra({
     !String(motivoRechazo || '').trim()
   ) {
     throw ApiError.badRequest(
-      'Para rechazar indique una observacion predefinida (1-7) o el motivo_rechazo'
+      'Para rechazar indique una observación predefinida (1-7) o el motivo_rechazo'
     );
   }
 
-  return conTransaccion(async (session) => {
+  const resultado = await conTransaccion(async (session) => {
     const solicitud = await Solicitud.findById(solicitudId).session(session);
     if (!solicitud) {
       throw ApiError.badRequest('La solicitud indicada no existe');
@@ -194,10 +195,10 @@ async function crearMuestra({
 
     const tipoMuestra = await TipoMuestra.findById(tipoMuestraId).session(session);
     if (!tipoMuestra || !tipoMuestra.activo) {
-      throw ApiError.badRequest('El tipo de muestra indicado no existe o esta inactivo');
+      throw ApiError.badRequest('El tipo de muestra indicado no existe o está inactivo');
     }
 
-    // Cotizacion aceptada: por id o la unica aceptada de la solicitud.
+    // Cotización aceptada: por id o la unica aceptada de la solicitud.
     let cotizacion = null;
     if (cotizacionId) {
       cotizacion = await Cotizacion.findById(cotizacionId).session(session);
@@ -209,13 +210,13 @@ async function crearMuestra({
     }
 
     if (!cotizacion) {
-      throw ApiError.conflict('La solicitud no tiene una cotizacion aceptada');
+      throw ApiError.conflict('La solicitud no tiene una cotización aceptada');
     }
     if (String(cotizacion.solicitud) !== String(solicitud._id)) {
-      throw ApiError.badRequest('La cotizacion no pertenece a la solicitud');
+      throw ApiError.badRequest('La cotización no pertenece a la solicitud');
     }
     if (cotizacion.estado !== ESTADO_COTIZACION.ACEPTADA) {
-      throw ApiError.conflict('La cotizacion debe estar ACEPTADA para recibir muestras');
+      throw ApiError.conflict('La cotización debe estar ACEPTADA para recibir muestras');
     }
 
     const items = itemsDeCotizacion(cotizacion);
@@ -229,7 +230,7 @@ async function crearMuestra({
 
     const idsAnalisis = [...new Set((item.detalle || []).map((linea) => String(linea.analisis)))];
     if (idsAnalisis.length === 0) {
-      throw ApiError.conflict('El item de la cotizacion no tiene ensayos');
+      throw ApiError.conflict('El item de la cotización no tiene ensayos');
     }
 
     const analisisDocs = await Analisis.find({
@@ -238,7 +239,7 @@ async function crearMuestra({
     }).session(session);
 
     if (analisisDocs.length !== idsAnalisis.length) {
-      throw ApiError.conflict('Uno o mas analisis del item no existen o estan inactivos');
+      throw ApiError.conflict('Uno o más análisis del item no existen o están inactivos');
     }
 
     const esInterno = cliente.tipo_cliente === TIPO_CLIENTE.INTERNO;
@@ -291,7 +292,7 @@ async function crearMuestra({
     if (estadoRecepcion === ESTADO_RECEPCION_MUESTRA.RECHAZADA) {
       if (observacionesNumeros.length > 0) {
         motivoFinal = textoObservaciones(observacionesNumeros);
-        // La observacion 7 es "Otro": se completa con el texto libre.
+        // La observación 7 es "Otro": se completa con el texto libre.
         if (
           observacionesNumeros.includes(OBSERVACIONES_RECEPCION.length) &&
           String(motivoRechazo || '').trim()
@@ -340,7 +341,7 @@ async function crearMuestra({
           muestra: muestra._id,
           usuario: usuarioId,
           nivel: muestra.prioridad || 3,
-          motivo: 'Prioridad inicial de recepcion',
+          motivo: 'Prioridad inicial de recepción',
         },
       ],
       { session }
@@ -358,8 +359,23 @@ async function crearMuestra({
       );
     }
 
-    return muestra;
+    return { muestra, clienteId: cliente._id };
   });
+
+  const aceptada = resultado.muestra.estado_recepcion === ESTADO_RECEPCION_MUESTRA.ACEPTADA;
+  await notificarCliente({
+    clienteId: resultado.clienteId,
+    tipo: aceptada ? 'MUESTRA_ACEPTADA' : 'MUESTRA_RECHAZADA',
+    titulo: aceptada ? 'Muestra recibida' : 'Muestra rechazada',
+    mensaje: aceptada
+      ? `La muestra ${resultado.muestra.codigo_muestra} fue recibida y aceptada.`
+      : `La muestra fue rechazada: ${resultado.muestra.motivo_rechazo}.`,
+    recurso_tipo: 'muestras',
+    recurso_id: resultado.muestra._id,
+    ruta: `/mis-muestras/${resultado.muestra._id}`,
+  });
+
+  return resultado.muestra;
 }
 
 /** Popula la muestra con sus referencias. */
@@ -379,7 +395,7 @@ function filtroMuestras(query = {}, solicitudIds = null) {
   if (query.estado_recepcion) {
     const estados = Object.values(ESTADO_RECEPCION_MUESTRA);
     if (!estados.includes(query.estado_recepcion)) {
-      throw ApiError.badRequest('estado_recepcion invalido');
+      throw ApiError.badRequest('estado_recepcion inválido');
     }
     filtro.estado_recepcion = query.estado_recepcion;
   }
@@ -434,7 +450,7 @@ async function listarMias(clienteId, query = {}) {
   return { items, total, page, pages: Math.ceil(total / limit) || 1 };
 }
 
-/** GET /muestras/:id — detalle + rotulo + historial de prioridad. */
+/** GET /muestras/:id — detalle + rótulo + historial de prioridad. */
 async function obtenerPorId(id) {
   const muestra = await Muestra.findById(id).populate(POPULATE_MUESTRA);
   if (!muestra) throw ApiError.notFound('Muestra no encontrada');
@@ -449,7 +465,7 @@ async function obtenerPorId(id) {
   return { muestra, rotulo, historialPrioridad: historial };
 }
 
-/** PUT /muestras/:id — datos de recepcion. */
+/** PUT /muestras/:id — datos de recepción. */
 async function actualizar(id, body = {}) {
   const permitidos = [
     'nombre',

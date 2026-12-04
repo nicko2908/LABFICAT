@@ -1,5 +1,5 @@
 ﻿/**
- * Rutas del modulo: reportes (capa de enrutado).
+ * Rutas del módulo: reportes (capa de enrutado).
  * RF-20 / RF-24.
  *
  * Agregaciones de lectura (sin modelo propio): solo coordinador.

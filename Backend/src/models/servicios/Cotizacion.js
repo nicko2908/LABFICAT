@@ -1,20 +1,20 @@
 ﻿/**
- * Modelo Mongoose: Cotizacion (dominio: servicios).
+ * Modelo Mongoose: Cotización (dominio: servicios).
  *
- * Documento de cotizacion de una solicitud (RF-04 / RF-05). Una solicitud
- * puede tener VARIAS versiones (V1, V2...) y cada version puede tener varios
+ * Documento de cotización de una solicitud (RF-04 / RF-05). Una solicitud
+ * puede tener VARIAS versiones (V1, V2...) y cada versión puede tener varios
  * items; cada item agrupa los ensayos de una muestra.
  *
  * Decisiones:
  *  - codigo_cotizacion: NNNN-AAAA (ej. 0041-2026), consecutivo anual atomico.
- *    La version se guarda aparte y el codigo visible es NNNN-AAAAV#.
- *  - items[]: { numero, descripcion_muestra, detalle[{ analisis, cantidad,
+ *    La versión se guarda aparte y el código visible es NNNN-AAAAV#.
+ *  - items[]: { número, descripcion_muestra, detalle[{ análisis, cantidad,
  *    tarifa_aplicada }] }. Es la fuente de verdad del detalle.
  *  - detalle[]: se conserva como espejo plano de items[].detalle para no
  *    romper clientes/pruebas de la Fase 2A. Queda marcado como deprecado.
- *  - cliente_snapshot: congela los datos del cliente al emitir la cotizacion
- *    (la plantilla Excel los imprime aunque el cliente cambie despues).
- *  - Indices: (solicitud, version) y (codigo_cotizacion, version) unicos.
+ *  - cliente_snapshot: congela los datos del cliente al emitir la cotización
+ *    (la plantilla Excel los imprime aunque el cliente cambie después).
+ *  - Indices: (solicitud, versión) y (codigo_cotizacion, versión) unicos.
  *    El indice legado solicitud_1 debe eliminarse en la migracion 003.
  *  - firma digital (RF-05): PNG en Supabase, fecha/hora e IP.
  */
@@ -119,8 +119,8 @@ cotizacionSchema.virtual('codigo_completo').get(function () {
 });
 
 /**
- * Genera el codigo base NNNN-AAAA si no viene asignado. La version no cambia
- * el codigo base: una V2 copia el codigo de la V1.
+ * Genera el código base NNNN-AAAA si no viene asignado. La versión no cambia
+ * el código base: una V2 copia el código de la V1.
  */
 cotizacionSchema.pre('validate', async function () {
   if (this.codigo_cotizacion) return;

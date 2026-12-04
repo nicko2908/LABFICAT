@@ -1,8 +1,8 @@
 ﻿/**
  * Modelo Mongoose: SeguimientoMuestra (dominio: laboratorio).
  *
- * Bitacora (append-only) del avance del analisis por etapas del proceso
- * (RF-12 y trazabilidad RF-26). Es la linea de tiempo de la muestra.
+ * Bitácora (append-only) del avance del análisis por etapas del proceso
+ * (RF-12 y trazabilidad RF-26). Es la línea de tiempo de la muestra.
  *
  * Decisiones:
  *  - Coleccion aparte (crece); no embebida en Muestra.
@@ -34,7 +34,7 @@ const seguimientoMuestraSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'fecha_hora', updatedAt: false } }
 );
 
-// Linea de tiempo de una muestra.
+// Línea de tiempo de una muestra.
 seguimientoMuestraSchema.index({ muestra: 1, fecha_hora: 1 });
 
 export default mongoose.model('SeguimientoMuestra', seguimientoMuestraSchema);

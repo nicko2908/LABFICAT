@@ -23,8 +23,8 @@ const { filas, cargando, paginacion, filtros, cargar, onRequest } = usePaginacio
 const columnas = [
   {
     name: "cupon",
-    label: "Cupon",
-    field: (fila) => fila.cupon?.codigo_cupon || "Sin codigo",
+    label: "Cupón",
+    field: (fila) => fila.cupon?.codigo_cupon || "Sin código",
     align: "left",
   },
   {
@@ -67,7 +67,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Pagos"
       subtitulo="Soportes de pago reportados por los clientes"
-      icono="payments"
     />
 
     <div class="row q-col-gutter-md q-mb-md">

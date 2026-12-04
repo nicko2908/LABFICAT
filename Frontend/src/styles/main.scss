@@ -24,6 +24,7 @@
   --color-text-strong: #001a2b;
   --color-slate: #4b5563;
   --color-silver: #9ca3af;
+  --color-estado-registrada: color-mix(in oklab, var(--sena-azul-oscuro) 70%, var(--color-paper));
 
   --color-fog: #d9dbda;
   --color-mist: #e5e7eb;
@@ -99,6 +100,10 @@
   --surface-canvas: #f3f4f6;
   --surface-panel: #ffffff;
   --surface-nested: #f9fafb;
+
+  /* Estados semanticos (contraste AA sobre blanco) */
+  --color-danger: #b01f30;
+  --color-success: var(--color-accent-strong);
 }
 
 // =============================================================================
@@ -161,10 +166,40 @@ samp,
   text-transform: uppercase;
 }
 
-.input:focus {
-  border-color: var(--color-accent);
-  outline: none;
-  box-shadow: none;
+/* Foco visible consistente: nunca se elimina sin un reemplazo de alto contraste.
+   Los campos de Quasar usan el anillo de `.q-field--focused` para no duplicar
+   el indicador dentro del control. */
+a:focus-visible,
+button:focus-visible,
+input:not(.q-field__native):focus-visible,
+select:not(.q-field__native):focus-visible,
+textarea:not(.q-field__native):focus-visible,
+[tabindex]:not(.q-field__native):focus-visible {
+  outline: 3px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+/* Oculta visualmente pero mantiene el contenido en el arbol de accesibilidad. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Autofill: conserva el fondo del campo y el color de texto de la marca. */
+.q-field__native:-webkit-autofill,
+.q-field__native:-webkit-autofill:hover,
+.q-field__native:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-strong);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-panel) inset;
+  caret-color: var(--color-text-strong);
+  transition: background-color 9999s ease-out 0s;
 }
 
 // =============================================================================
@@ -299,6 +334,12 @@ samp,
   border-radius: var(--radius-inputs);
 }
 
+/* Anillo de foco ademas del cambio de color del borde. */
+.q-field--focused .q-field__control {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  transition: box-shadow 0.15s ease;
+}
+
 .q-btn {
   border-radius: var(--radius-buttons);
   text-transform: none;
@@ -310,7 +351,7 @@ samp,
 }
 
 .q-dialog .q-card {
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-xl);
 }
 
 .q-table th {
@@ -356,104 +397,34 @@ samp,
 // =============================================================================
 // 8. AUTH
 // =============================================================================
-.auth-page {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
-  background: var(--surface-canvas);
-}
-
-.auth-panel {
-  display: contents;
-}
-
-.auth-marca {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-accent-strong);
-  color: var(--color-paper);
-  display: flex;
-  align-items: center;
-  padding: 48px;
-}
-
-.auth-marca::before,
-.auth-marca::after {
-  content: "";
-  position: absolute;
-  border-radius: 9999px;
-  opacity: 0.18;
-}
-
-.auth-marca::before {
-  width: 420px;
-  height: 420px;
-  background: var(--sena-amarillo);
-  top: -120px;
-  right: -120px;
-}
-
-.auth-marca::after {
-  width: 320px;
-  height: 320px;
-  background: var(--sena-azul-claro);
-  bottom: -100px;
-  left: -80px;
-}
-
-.auth-marca__contenido {
-  position: relative;
-  z-index: 1;
-  max-width: 520px;
-}
-
-.auth-marca__eyebrow {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.auth-marca__titulo {
-  font-size: clamp(36px, 5vw, 60px);
-  line-height: 1.05;
-  letter-spacing: -1.5px;
-  font-weight: var(--font-weight-bold);
-  margin: 8px 0 16px;
-}
-
-.auth-marca__texto {
-  color: rgba(255, 255, 255, 0.82);
-  max-width: 460px;
-}
-
-.auth-marca__puntos {
-  display: grid;
-  gap: 10px;
-  margin-top: 28px;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.auth-formulario {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 20px;
-  background: var(--surface-canvas);
-}
-
-.auth-formulario__caja {
-  width: 100%;
-  max-width: 420px;
-}
-
-.auth-formulario__marca {
-  display: flex;
-  justify-content: center;
-}
-
+// El shell de autenticacion (panel de marca y tarjeta) vive en
+// `layouts/AuthLayout.vue` con estilos scoped. Aqui solo queda lo compartido
+// con el registro.
 .auth-titulo {
-  font-size: 28px;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
   font-weight: var(--font-weight-bold);
   color: var(--color-text-strong);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
+}
+
+/* Aviso de vigencia del token de recuperacion. */
+.auth-vigencia {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-nested);
+  color: var(--color-slate);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+}
+
+.auth-vigencia a {
+  color: var(--color-accent-strong);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
 }
 
 .registro-page {
@@ -468,18 +439,9 @@ samp,
   margin: 0 auto;
 }
 
-@media (max-width: 900px) {
-  .auth-page {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-marca {
-    min-height: 260px;
-    padding: 32px 24px;
-  }
-
-  .auth-marca__titulo {
-    font-size: 36px;
+@media (width < 640px) {
+  .auth-titulo {
+    font-size: 26px;
   }
 }
 
@@ -533,4 +495,79 @@ samp,
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-silver);
+}
+
+// =============================================================================
+// 11. TRANSICIONES DE VISTA
+// =============================================================================
+// Solo se anima cuando el usuario no pidio reducir el movimiento. En el resto
+// de casos el cambio de vista es inmediato (sin clases con estilos).
+@media (prefers-reduced-motion: no-preference) {
+  .vista-enter-active,
+  .vista-leave-active {
+    will-change: opacity, transform;
+  }
+
+  .vista-enter-active {
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .vista-leave-active {
+    transition:
+      opacity 120ms ease-in,
+      transform 120ms ease-in;
+  }
+
+  .vista-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .vista-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  /* En las vistas de autenticacion el panel de marca queda fijo: solo se
+     anima la columna del formulario. El root conserva una duracion para que
+     Vue espere la animacion del hijo, pero sin cambiar su opacidad. */
+  .auth-page.vista-enter-active {
+    transition: opacity 180ms linear;
+  }
+
+  .auth-page.vista-leave-active {
+    transition: opacity 120ms linear;
+  }
+
+  .auth-page.vista-enter-from,
+  .auth-page.vista-leave-to {
+    opacity: 1;
+    transform: none;
+  }
+
+  .auth-page.vista-enter-active .auth-formulario,
+  .auth-page.vista-leave-active .auth-formulario {
+    will-change: opacity, transform;
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .auth-page.vista-leave-active .auth-formulario {
+    transition:
+      opacity 120ms ease-in,
+      transform 120ms ease-in;
+  }
+
+  .auth-page.vista-enter-from .auth-formulario {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .auth-page.vista-leave-to .auth-formulario {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }

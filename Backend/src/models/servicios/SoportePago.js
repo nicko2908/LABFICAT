@@ -1,14 +1,14 @@
 ﻿/**
  * Modelo Mongoose: SoportePago (dominio: servicios).
  *
- * Registro del pago que el cliente externo reporta para un cupon (RF-07) y que
+ * Registro del pago que el cliente externo reporta para un cupón (RF-07) y que
  * el coordinador valida (RF-08).
  *
  * Decisiones:
- *  - El comprobante NO se almacena en el sistema: Produccion de Centro lo
+ *  - El comprobante NO se almacena en el sistema: Producción de Centro lo
  *    gestiona por un proceso externo. Solo se guarda una referencia opcional.
- *  - Relacion 1:1 con el cupon (un solo soporte por cupon). Si se rechaza y el
- *    cliente reenvia, se ACTUALIZA el mismo documento.
+ *  - Relacion 1:1 con el cupón (un solo soporte por cupón). Si se rechaza y el
+ *    cliente reenvía, se ACTUALIZA el mismo documento.
  *  - validador: usuario coordinador que aprueba/rechaza; null mientras no se valide.
  *  - fecha_carga = timestamps.createdAt.
  */
@@ -34,7 +34,7 @@ const soportePagoSchema = new mongoose.Schema(
     },
 
     // Referencia externa del pago (opcional). El comprobante vive en
-    // Produccion de Centro, no en LABFICAT.
+    // Producción de Centro, no en LABFICAT.
     referencia_externa: { type: String, trim: true, maxlength: 100, default: null },
 
     estado: {

@@ -1,5 +1,5 @@
 ﻿/**
- * Configuracion de la aplicacion Express.
+ * Configuración de la aplicacion Express.
  * Separado de server.js para poder testear la app sin abrir puerto.
  */
 import express from 'express';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import env from './config/env.js';
 import openapi from './docs/openapi.js';
 // Registra todos los modelos antes de montar las rutas. Sin esto, populate()
-// depende de que otro modulo haya importado el modelo por casualidad.
+// depende de que otro módulo haya importado el modelo por casualidad.
 import './models/index.js';
 import routes from './routes/index.js';
 import notFound from './middlewares/notFound.middleware.js';
@@ -74,7 +74,7 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 // Un body JSON "null" deja req.body en null; normalizarlo evita TypeError en
-// controladores que leen req.body.campo despues de las validaciones basicas.
+// controladores que leen req.body.campo después de las validaciones basicas.
 app.use((req, res, next) => {
   if (req.body === null || req.body === undefined) req.body = {};
   next();
@@ -95,8 +95,8 @@ app.use(
 );
 
 // Rutas de la API (versionadas)
-// La auditoria escucha el evento `finish`, cuando req.usuario ya fue adjuntado
-// por el middleware de autenticacion del modulo correspondiente.
+// La auditoría escucha el evento `finish`, cuando req.usuario ya fue adjuntado
+// por el middleware de autenticación del módulo correspondiente.
 app.use(auditar);
 app.use(env.apiPrefix, routes);
 

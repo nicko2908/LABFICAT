@@ -1,8 +1,8 @@
 ﻿/**
- * Notificacion por correo para recuperacion de contrasena (RF-27).
+ * Notificación por correo para recuperación de contraseña (RF-27).
  *
- * El token se envia al correo del usuario; nunca se devuelve en la respuesta
- * HTTP. El enlace/uso del token queda a cargo del frontend.
+ * El código numérico de 6 dígitos se envía al correo del usuario; nunca se devuelve en la respuesta
+ * HTTP. El uso del código queda a cargo del frontend.
  */
 import { enviarCorreo } from '../../config/mailer.js';
 
@@ -27,7 +27,7 @@ function construirHtml({ nombres, token, minutos }) {
 }
 
 /**
- * Envia el correo con el token de recuperacion.
+ * Envia el correo con el token de recuperación.
  * @param {{ usuario: object, token: string, minutos: number }} params
  */
 export async function enviarCorreoRecuperacion({ usuario, token, minutos }) {
@@ -42,7 +42,7 @@ export async function enviarCorreoRecuperacion({ usuario, token, minutos }) {
 
   return enviarCorreo({
     para: usuario.correo,
-    asunto: 'LABFICAT - Recuperacion de contrasena',
+    asunto: 'LABFICAT - Recuperación de contraseña',
     html: construirHtml({ nombres: nombre, token, minutos }),
     texto: `Hola ${nombre || 'usuario'}. Tu codigo de recuperacion LABFICAT es: ${token}. Vence en ${minutos} minutos y solo puede usarse una vez.`,
   });

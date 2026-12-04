@@ -1,5 +1,5 @@
 ﻿/**
- * Middleware: registra accesos y cambios en la bitacora de auditoria (RNF-03).
+ * Middleware: registra accesos y cambios en la bitácora de auditoría (RNF-03).
  *
  * Se monta una sola vez en `app.js`. No bloquea la peticion: escucha el evento
  * `finish` de la respuesta y escribe en segundo plano. Cualquier fallo al
@@ -7,13 +7,13 @@
  *
  * Que se audita:
  *  - Cambios: POST, PUT, PATCH y DELETE autenticados.
- *  - Accesos a documentos: GET de PDF, Excel, acta, rotulo, firma y evidencias.
+ *  - Accesos a documentos: GET de PDF, Excel, acta, rótulo, firma y evidencias.
  *
  * Que NO se audita:
- *  - GET de consulta general (evita llenar la bitacora con lecturas).
- *  - Rutas sin usuario autenticado (login, registro, recuperacion).
- *  - El propio modulo /auditoria (evita registrar la auditoria de la auditoria).
- *  - Respuestas 401 (sesion invalida) y errores 5xx.
+ *  - GET de consulta general (evita llenar la bitácora con lecturas).
+ *  - Rutas sin usuario autenticado (login, registro, recuperación).
+ *  - El propio módulo /auditoría (evita registrar la auditoría de la auditoría).
+ *  - Respuestas 401 (sesión inválida) y errores 5xx.
  */
 import Auditoria from '../models/seguridad/Auditoria.js';
 
@@ -27,7 +27,7 @@ const MAX_ACCION = 60;
 
 /**
  * Devuelve la ruta solicitada con los IDs de Mongo normalizados a `:id`, para
- * que la bitacora sea estable: `/api/v1/solicitudes/:id/estado`.
+ * que la bitácora sea estable: `/api/v1/solicitudes/:id/estado`.
  *
  * Se usa `originalUrl` (no `req.baseUrl`/`req.route`) porque en respuestas de
  * error el router ya se desmonto y esas propiedades pueden venir vacias.
@@ -81,12 +81,12 @@ function ipDe(req) {
 }
 
 /**
- * Middleware de auditoria.
+ * Middleware de auditoría.
  * @type {import('express').RequestHandler}
  */
 function auditar(req, res, next) {
   // En pruebas se desactiva para no interferir con los conteos de la suite
-  // (el endpoint POST /auditoria sigue disponible para probar la bitacora).
+  // (el endpoint POST /auditoría sigue disponible para probar la bitácora).
   if (process.env.NODE_ENV === 'test') return next();
 
   // Se evalua al final, cuando auth.middleware ya adjunto req.usuario
@@ -104,8 +104,8 @@ function auditar(req, res, next) {
       const status = res.statusCode;
       if (status === 401 || status >= 500) return;
 
-      // 403: intento de acceso denegado con sesion valida. Se marca para
-      // distinguirlo de una accion completada.
+      // 403: intento de acceso denegado con sesión valida. Se marca para
+      // distinguirlo de una acción completada.
       const accion =
         status === 403
           ? `DENEGADO ${construirAccion(req)}`.slice(0, MAX_ACCION)
@@ -116,10 +116,10 @@ function auditar(req, res, next) {
         accion,
         ip: ipDe(req),
       }).catch((error) => {
-        console.error('[audit] No se pudo registrar la accion:', error.message);
+        console.error('[audit] No se pudo registrar la acción:', error.message);
       });
     } catch (error) {
-      // La auditoria nunca debe romper la peticion.
+      // La auditoría nunca debe romper la peticion.
       console.error('[audit] Error inesperado:', error.message);
     }
   });

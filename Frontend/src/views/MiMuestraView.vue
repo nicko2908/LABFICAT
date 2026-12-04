@@ -41,8 +41,7 @@ async function cargar() {
   <q-page class="contenedor-app">
     <EncabezadoPagina
       titulo="Detalle de muestra"
-      :subtitulo="muestra?.codigo_muestra || 'Informacion de tu muestra'"
-      icono="science"
+      :subtitulo="muestra?.codigo_muestra || 'Información de tu muestra'"
     >
       <template #acciones>
         <q-btn
@@ -73,14 +72,13 @@ async function cargar() {
       <template #acciones>
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="download" size="18px" class="q-mr-sm" />
             Documentos
           </div>
 
           <div class="q-pa-md column q-gutter-sm">
             <BotonDescarga
               :obtener="() => muestrasService.descargarActa(muestra._id)"
-              label="Acta de recepcion"
+              label="Acta de recepción"
               icono="description"
               color="primary"
               mensaje="Acta descargada"
@@ -90,7 +88,7 @@ async function cargar() {
             <BotonDescarga
               v-if="rotulo"
               :obtener="() => muestrasService.descargarRotulo(muestra._id)"
-              label="Rotulo de la muestra"
+              label="Rótulo de la muestra"
               icono="qr_code"
               color="primary"
               mensaje="Rotulo descargado"

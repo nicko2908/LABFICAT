@@ -1,10 +1,10 @@
 ﻿/**
- * Semilla de datos iniciales: roles, configuracion del sistema, catalogos
+ * Semilla de datos iniciales: roles, configuración del sistema, catálogos
  * del laboratorio y usuario de prueba.
  *
- * Los catalogos se siembran de forma idempotente. Las tipologias se
- * sincronizan por nombre para que la opcion NINGUNA exista tambien en bases
- * que ya tenian las 12 tipologias originales.
+ * Los catálogos se siembran de forma idempotente. Las tipologías se
+ * sincronizan por nombre para que la opción NINGUNA exista también en bases
+ * que ya tenian las 12 tipologías originales.
  * Ejecutar con:  npm run seed
  */
 import 'dotenv/config';
@@ -90,22 +90,22 @@ const CONFIGURACION_SEMILLA = [
   {
     clave: CONFIGURACION_CLAVES.PRODUCCION_CENTRO_EMAIL,
     valor: process.env.MAIL_TO_PRODUCCION || 'produccioncentro@sena.edu.co',
-    descripcion: 'Correo de Produccion de Centro (destinatario de alertas de cupones, RF-06/RF-24).',
+    descripcion: 'Correo de Producción de Centro (destinatario de alertas de cupones, RF-06/RF-24).',
   },
   {
     clave: CONFIGURACION_CLAVES.PRODUCCION_CENTRO_NOMBRE,
-    valor: 'Produccion de Centro',
+    valor: 'Producción de Centro',
     descripcion: 'Nombre del area que provee los cupones de pago.',
   },
   {
     clave: CONFIGURACION_CLAVES.CUPON_UMBRAL_RECORDATORIO_DIAS,
     valor: String(process.env.CUPON_UMBRAL_RECORDATORIO_DIAS || 5),
-    descripcion: 'Dias habiles sin generar cupon para disparar el recordatorio (RF-24).',
+    descripcion: 'Días hábiles sin generar cupón para disparar el recordatorio (RF-24).',
   },
   {
     clave: CONFIGURACION_CLAVES.TOKEN_RECUPERACION_MINUTOS,
     valor: String(process.env.TOKEN_RECUPERACION_MINUTOS || 30),
-    descripcion: 'Vigencia del token de recuperacion de contrasena (RF-27).',
+    descripcion: 'Vigencia del token de recuperación de contraseña (RF-27).',
   },
   {
     clave: CONFIGURACION_CLAVES.RESPONSABLE_LABORATORIO,
@@ -114,8 +114,8 @@ const CONFIGURACION_SEMILLA = [
   },
 ];
 
-// Parametros: se conservan los de ejemplo y se agrega "Resultado", que es el
-// parametro generico que permite registrar un valor por ensayo en la orden.
+// Parámetros: se conservan los de ejemplo y se agrega "Resultado", que es el
+// parámetro genérico que permite registrar un valor por ensayo en la orden.
 const PARAMETROS_SEMILLA = [
   { nombre: 'pH', unidad_medida: 'unidades', activo: true },
   { nombre: 'Turbidez', unidad_medida: 'NTU', activo: true },
@@ -127,19 +127,19 @@ const PARAMETROS_SEMILLA = [
 
 // Etapas del proceso (segun el mapa de procesos LABFICAT).
 const ETAPAS_SEMILLA = [
-  { nombre: 'Recepcion y rotulado', orden: 1, activo: true },
-  { nombre: 'Ejecucion de analisis', orden: 2, activo: true },
+  { nombre: 'Recepción y rotulado', orden: 1, activo: true },
+  { nombre: 'Ejecución de análisis', orden: 2, activo: true },
   { nombre: 'Validacion', orden: 3, activo: true },
   { nombre: 'Informe', orden: 4, activo: true },
   { nombre: 'Entrega y encuesta', orden: 5, activo: true },
 ];
 
-// Analisis de ejemplo del catalogo anterior: se desactivan, no se borran,
-// para no romper solicitudes/cotizaciones historicas que los referencian.
+// Análisis de ejemplo del catálogo anterior: se desactivan, no se borran,
+// para no romper solicitudes/cotizaciones históricas que los referencian.
 const ANALISIS_LEGADO_NOMBRES = [
-  'Analisis fisicoquimico de agua',
-  'Analisis microbiologico de agua',
-  'Analisis de suelo',
+  'Análisis fisicoquímico de agua',
+  'Análisis microbiológico de agua',
+  'Análisis de suelo',
 ];
 
 // Usuario de prueba con rol coordinador (para poder entrar al sistema).
@@ -167,8 +167,8 @@ async function sembrarSiVacio(Modelo, datos, etiqueta) {
 }
 
 /**
- * Sincroniza las 16 tipologias comerciales. Las 4 internas liquidan al 0 %.
- * Las 12 tipologias del RF-01 anterior se desactivan (no se borran) para
+ * Sincroniza las 16 tipologías comerciales. Las 4 internas liquidan al 0 %.
+ * Las 12 tipologías del RF-01 anterior se desactivan (no se borran) para
  * conservar la integridad de los clientes historicos.
  */
 async function sembrarTipologias() {
@@ -198,7 +198,7 @@ async function sembrarTipologias() {
   console.log(`[seed] Tipologias activas: ${total}`);
 }
 
-/** Sincroniza las presentaciones de muestra de la recepcion. */
+/** Sincroniza las presentaciones de muestra de la recepción. */
 async function sembrarTiposMuestra() {
   await TipoMuestra.bulkWrite(
     TIPOS_MUESTRA_SEMILLA.map((tipo) => ({
@@ -210,8 +210,8 @@ async function sembrarTiposMuestra() {
     }))
   );
 
-  // Los tipos de muestra del catalogo anterior quedan inactivos, pero no se
-  // eliminan porque pueden estar referenciados por muestras historicas.
+  // Los tipos de muestra del catálogo anterior quedan inactivos, pero no se
+  // eliminan porque pueden estar referenciados por muestras históricas.
   await TipoMuestra.updateMany(
     { nombre: { $in: ['Agua', 'Sangre', 'Orina', 'Suelo', 'Alimento'] } },
     { $set: { activo: false } }
@@ -221,7 +221,7 @@ async function sembrarTiposMuestra() {
   console.log(`[seed] Tipos de muestra activos: ${total}`);
 }
 
-/** Sincroniza los parametros, incluido el generico "Resultado". */
+/** Sincroniza los parámetros, incluido el genérico "Resultado". */
 async function sembrarParametros() {
   await Parametro.bulkWrite(
     PARAMETROS_SEMILLA.map((parametro) => ({
@@ -238,13 +238,13 @@ async function sembrarParametros() {
 }
 
 /**
- * Sincroniza los 35 ensayos por codigo. Cada ensayo referencia el parametro
- * generico "Resultado" para que una orden pueda registrar un valor y finalizar.
+ * Sincroniza los 35 ensayos por código. Cada ensayo referencia el parámetro
+ * genérico "Resultado" para que una orden pueda registrar un valor y finalizar.
  */
 async function sembrarAnalisis() {
   const resultado = await Parametro.findOne({ nombre: PARAMETRO_RESULTADO.nombre });
   if (!resultado) {
-    throw new Error('No se encontro el parametro generico "Resultado"');
+    throw new Error('No se encontró el parámetro genérico "Resultado"');
   }
 
   await Analisis.bulkWrite(
@@ -279,7 +279,7 @@ async function sembrarAnalisis() {
     })
   );
 
-  // Los tres analisis de ejemplo del catalogo anterior se desactivan.
+  // Los tres análisis de ejemplo del catálogo anterior se desactivan.
   await Analisis.updateMany(
     { nombre: { $in: ANALISIS_LEGADO_NOMBRES } },
     { $set: { activo: false } }
@@ -305,7 +305,7 @@ async function seed() {
     );
     console.log(`[seed] Roles sembrados: ${ROLES_SEMILLA.length}`);
 
-    // 2. Configuracion del sistema
+    // 2. Configuración del sistema
     // $setOnInsert: no sobrescribe valores editados por el coordinador (RF-24).
     await ConfiguracionSistema.bulkWrite(
       CONFIGURACION_SEMILLA.map((cfg) => ({
@@ -314,7 +314,7 @@ async function seed() {
     );
     console.log(`[seed] Configuracion sincronizada: ${CONFIGURACION_SEMILLA.length}`);
 
-    // 3. Catalogos
+    // 3. Catálogos
     await sembrarTipologias();
     await sembrarTiposMuestra();
     await sembrarParametros();
@@ -347,7 +347,7 @@ async function seed() {
         existente.numero_documento = USUARIO_PRUEBA.numero_documento;
         existente.activo = true;
         // Si el usuario fue creado como prospecto (sin credenciales),
-        // el seed le asigna la contrasena de prueba. No la sobrescribe
+        // el seed le asigna la contraseña de prueba. No la sobrescribe
         // si el usuario ya tiene una.
         if (!existente.contrasena_hash) existente.contrasena_hash = hash;
         await existente.save();

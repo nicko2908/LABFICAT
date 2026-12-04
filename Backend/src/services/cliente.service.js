@@ -1,10 +1,10 @@
 ﻿/**
- * Service del modulo: clientes.
+ * Service del módulo: clientes.
  *
  * Decisiones del modelo (Cliente.js):
- *  - Los datos personales viven en Usuario; aqui solo lo especifico del cliente.
- *  - tipologia obligatoria en el registro; el operador puede omitirla.
- *  - nit unico parcial (solo colisiona cuando tiene valor string).
+ *  - Los datos personales viven en Usuario; aquí solo lo especifico del cliente.
+ *  - tipología obligatoria en el registro; el operador puede omitirla.
+ *  - nit único parcial (solo colisiona cuando tiene valor string).
  *  - Sin borrado fisico: desactivar = Usuario.activo=false (RF-23).
  */
 import { TIPO_CLIENTE, ROLES } from '../config/constants.js';
@@ -85,7 +85,7 @@ async function obtenerPorId(id) {
 
 /**
  * POST /clientes — prospecto registrado por el coordinador.
- * Crea Usuario SIN contrasena (contrasena_hash=null) + Cliente.
+ * Crea Usuario SIN contraseña (contrasena_hash=null) + Cliente.
  */
 async function crear(datos = {}) {
   const {
@@ -114,13 +114,13 @@ async function crear(datos = {}) {
     $or: [{ correo: correoNorm }, { numero_documento: String(numero_documento).trim() }],
   }).lean();
   if (duplicado) {
-    throw ApiError.conflict('Ya existe un usuario con ese correo o numero de documento');
+    throw ApiError.conflict('Ya existe un usuario con ese correo o número de documento');
   }
 
   const rolCliente = await Rol.findOne({ nombre: ROLES.CLIENTE });
   if (!rolCliente) throw new ApiError(500, 'Rol cliente no sembrado. Ejecute npm run seed');
 
-  // Politica hibrida: el operador puede no conocer la tipologia.
+  // Politica hibrida: el operador puede no conocer la tipología.
   const tipologiaDoc = await resolverTipologia(tipologia, { obligatoria: false });
 
   let usuarioCreado = null;
@@ -166,47 +166,6 @@ async function crear(datos = {}) {
 }
 
 /**
- * PUT /clientes/:id — solo campos del perfil (RF-23 parcial).
- * Si cambia la tipologia, se recalcula tipo_cliente.
- */
-async function actualizar(id, body = {}) {
-  const permitidos = [
-    'telefono',
-    'razon_social',
-    'nit',
-    'tipologia',
-    'direccion',
-    'ciudad',
-    'departamento',
-    'cargo',
-    'persona_contacto',
-  ];
-  const cambios = {};
-  for (const k of permitidos) {
-    if (body[k] !== undefined) cambios[k] = body[k];
-  }
-  if (Object.keys(cambios).length === 0) {
-    throw ApiError.badRequest('No hay campos validos para actualizar');
-  }
-
-  if (cambios.tipologia !== undefined) {
-    if (cambios.tipologia === null || String(cambios.tipologia).trim() === '') {
-      throw ApiError.badRequest('tipologia no puede ser null ni vacia');
-    }
-    const t = await resolverTipologia(cambios.tipologia);
-    cambios.tipologia = t._id;
-    cambios.tipo_cliente = tipoClienteDeTipologia(t);
-  }
-
-  const cliente = await Cliente.findByIdAndUpdate(id, cambios, {
-    new: true,
-    runValidators: true,
-  }).populate(POPULATE_CLIENTE);
-  if (!cliente) throw ApiError.notFound('Cliente no encontrado');
-  return cliente;
-}
-
-/**
  * PATCH /clientes/:id/desactivar|reactivar — RF-23.
  * No elimina el Cliente; cambia Usuario.activo.
  */
@@ -217,5 +176,5 @@ async function establecerActivo(id, activo) {
   return Cliente.findById(cliente._id).populate(POPULATE_CLIENTE);
 }
 
-export { listar, obtenerPorId, crear, actualizar, establecerActivo };
-export default { listar, obtenerPorId, crear, actualizar, establecerActivo };
+export { listar, obtenerPorId, crear, establecerActivo };
+export default { listar, obtenerPorId, crear, establecerActivo };

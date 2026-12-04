@@ -1,8 +1,8 @@
 ﻿/**
- * Service del modulo: rotulo (RF-11).
+ * Service del módulo: rótulo (RF-11).
  *
- * Genera el PDF + QR del rotulo de una muestra ACEPTADA, lo sube a R2 y
- * guarda sus metadatos en Rotulo.
+ * Genera el PDF + QR del rótulo de una muestra ACEPTADA, lo sube a R2 y
+ * guarda sus metadatos en Rótulo.
  */
 import { ESTADO_COTIZACION, ESTADO_RECEPCION_MUESTRA } from '../config/constants.js';
 import ApiError from '../utils/ApiError.js';
@@ -49,9 +49,9 @@ async function analisisDeMuestra(muestra, solicitud) {
 }
 
 /**
- * POST /muestras/:id/rotulo.
+ * POST /muestras/:id/rótulo.
  * @param {string} muestraId
- * @param {{ analisis?: Array<string> }} [body]
+ * @param {{ análisis?: Array<string> }} [body]
  */
 async function generarRotulo(muestraId, body = {}) {
   const { analisis } = body;
@@ -62,7 +62,7 @@ async function generarRotulo(muestraId, body = {}) {
 
   if (!muestra) throw ApiError.notFound('Muestra no encontrada');
   if (muestra.estado_recepcion !== ESTADO_RECEPCION_MUESTRA.ACEPTADA) {
-    throw ApiError.conflict('Solo se genera rotulo de una muestra ACEPTADA');
+    throw ApiError.conflict('Solo se genera rótulo de una muestra ACEPTADA');
   }
 
   const solicitud = muestra.solicitud;
@@ -72,11 +72,11 @@ async function generarRotulo(muestraId, body = {}) {
 
   if (analisis !== undefined) {
     if (!Array.isArray(analisis) || analisis.length === 0) {
-      throw ApiError.badRequest('analisis debe ser un arreglo no vacio');
+      throw ApiError.badRequest('análisis debe ser un arreglo no vacío');
     }
     const n = await Analisis.countDocuments({ _id: { $in: analisis } });
     if (n !== analisis.length) {
-      throw ApiError.badRequest('Uno o mas analisis no existen');
+      throw ApiError.badRequest('Uno o más análisis no existen');
     }
     idsAnalisis = analisis;
   } else {
@@ -129,7 +129,7 @@ async function generarRotulo(muestraId, body = {}) {
 }
 
 /**
- * GET /muestras/:id/rotulo — descarga autenticada.
+ * GET /muestras/:id/rótulo — descarga autenticada.
  * @param {string} muestraId
  * @param {object} usuario
  */
@@ -140,10 +140,10 @@ async function obtenerPdfRotulo(muestraId, usuario) {
   await verificarPropietarioMuestra(muestra, usuario);
 
   const rotulo = await Rotulo.findOne({ muestra: muestra._id });
-  if (!rotulo) throw ApiError.notFound('La muestra no tiene rotulo generado');
+  if (!rotulo) throw ApiError.notFound('La muestra no tiene rótulo generado');
 
   const key = rotulo.archivo_pdf?.key || rotulo.ruta_pdf;
-  if (!key) throw ApiError.notFound('El rotulo no tiene PDF generado');
+  if (!key) throw ApiError.notFound('El rótulo no tiene PDF generado');
 
   const buffer = await descargarArchivo(key);
   const nombre = `rotulo-${muestra.codigo_muestra || muestra._id}.pdf`;

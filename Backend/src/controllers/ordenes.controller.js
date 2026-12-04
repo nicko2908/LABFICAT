@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: ordenes (capa C de MVC).
+ * Controlador del módulo: órdenes (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/orden.service.js.
@@ -23,28 +23,28 @@ import {
   verificarPropietarioOrden,
 } from '../utils/propietario.js';
 
-/** GET /ordenes */
+/** GET /órdenes */
 async function listar(req, res, next) {
   try {
     const datos = await listarOrdenes(req.query);
-    res.json(new ApiResponse(datos, 'Ordenes listadas'));
+    res.json(new ApiResponse(datos, 'Órdenes listadas'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'orden', femenino: true }));
   }
 }
 
-/** GET /ordenes/mias */
+/** GET /órdenes/mias */
 async function listarMias(req, res, next) {
   try {
     const cliente = await obtenerClienteDelUsuario(req.usuarioId);
     const datos = await listarOrdenesMias(cliente._id, req.query);
-    res.json(new ApiResponse(datos, 'Mis ordenes listadas'));
+    res.json(new ApiResponse(datos, 'Mis órdenes listadas'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'orden', femenino: true }));
   }
 }
 
-/** GET /ordenes/:id */
+/** GET /órdenes/:id */
 async function obtenerPorId(req, res, next) {
   try {
     const doc = await obtenerOrden(req.params.id);
@@ -57,7 +57,7 @@ async function obtenerPorId(req, res, next) {
   }
 }
 
-/** POST /ordenes */
+/** POST /órdenes */
 async function crear(req, res, next) {
   try {
     const { muestra, analisis, proceso, observaciones } = req.body || {};
@@ -75,7 +75,7 @@ async function crear(req, res, next) {
   }
 }
 
-/** PATCH /ordenes/:id/estado */
+/** PATCH /órdenes/:id/estado */
 async function avanzarEstado(req, res, next) {
   try {
     const { estado } = req.body || {};
@@ -90,7 +90,7 @@ async function avanzarEstado(req, res, next) {
   }
 }
 
-/** PUT /ordenes/:id/resultados — RF-13. */
+/** PUT /órdenes/:id/resultados — RF-13. */
 async function registrarResultados(req, res, next) {
   try {
     const { resultados } = req.body || {};
@@ -105,7 +105,7 @@ async function registrarResultados(req, res, next) {
   }
 }
 
-/** POST /ordenes/:id/repetir — RF-14. */
+/** POST /órdenes/:id/repetir — RF-14. */
 async function repetir(req, res, next) {
   try {
     const doc = await repetirOrden({

@@ -1,5 +1,5 @@
 ﻿/**
- * Controlador del modulo: encuestas (capa C de MVC).
+ * Controlador del módulo: encuestas (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
  * services/encuesta.service.js.
@@ -13,14 +13,14 @@ import {
   listar as listarEncuestas,
   listarMias as listarEncuestasMias,
   obtenerPorId as obtenerEncuesta,
-  obtenerSolicitud,
   resumen as resumenEncuestas,
 } from '../services/encuesta.service.js';
+import { obtenerPorId as obtenerInforme } from '../services/informe.service.js';
 import {
   esCoordinador,
   obtenerClienteDelUsuario,
   verificarPropietarioEncuesta,
-  verificarPropietarioSolicitud,
+  verificarPropietarioInforme,
 } from '../utils/propietario.js';
 
 /** GET /encuestas */
@@ -60,14 +60,14 @@ async function obtenerPorId(req, res, next) {
 /** POST /encuestas */
 async function responder(req, res, next) {
   try {
-    const { solicitud } = req.body || {};
-    if (!solicitud) throw ApiError.badRequest('solicitud es obligatoria');
+    const { informe } = req.body || {};
+    if (!informe) throw ApiError.badRequest('informe es obligatorio');
 
-    const sol = await obtenerSolicitud(solicitud);
-    await verificarPropietarioSolicitud(sol, req.usuario);
+    const informeDoc = await obtenerInforme(informe);
+    await verificarPropietarioInforme(informeDoc, req.usuario);
 
     const doc = await responderEncuesta({
-      solicitudId: sol._id,
+      informeId: informe,
       datos: req.body || {},
     });
 

@@ -1,5 +1,5 @@
 /**
- * Service: generacion de Excel (Oferta de servicios y Acta de recepcion).
+ * Service: generación de Excel (Oferta de servicios y Acta de recepción).
  *
  * Usa las plantillas sanitizadas de src/templates/excel y solo escribe celdas
  * de entrada. Las plantillas no se editan a mano.
@@ -73,7 +73,7 @@ async function responsableLaboratorio() {
 }
 
 /**
- * Completa un snapshot a partir del cliente cuando la cotizacion es legada.
+ * Completa un snapshot a partir del cliente cuando la cotización es legada.
  */
 async function snapshotDeCotizacion(cotizacion) {
   if (cotizacion.cliente_snapshot && cotizacion.cliente_snapshot.nombre) {
@@ -135,7 +135,7 @@ function limpiarFilaEnsayo(ws, fila) {
 }
 
 /**
- * Genera el buffer de la Oferta de servicios de una cotizacion.
+ * Genera el buffer de la Oferta de servicios de una cotización.
  *
  * @param {string} cotizacionId
  * @returns {Promise<{buffer: Buffer, nombre: string}>}
@@ -145,7 +145,7 @@ async function generarCotizacionXlsx(cotizacionId) {
     .populate('items.detalle.analisis', 'codigo nombre unidades metodo tecnica acreditado')
     .populate('detalle.analisis', 'codigo nombre unidades metodo tecnica acreditado');
 
-  if (!cotizacion) throw ApiError.notFound('Cotizacion no encontrada');
+  if (!cotizacion) throw ApiError.notFound('Cotización no encontrada');
 
   const snapshot = await snapshotDeCotizacion(cotizacion);
   const responsable = await responsableLaboratorio();
@@ -185,7 +185,7 @@ async function generarCotizacionXlsx(cotizacionId) {
   ws.getCell('F12').value = snapshot.correo || null;
   ws.getCell('F13').value = snapshot.telefono ? String(snapshot.telefono) : null;
 
-  // Un solo bloque de item en la plantilla. Si la cotizacion tiene varios,
+  // Un solo bloque de item en la plantilla. Si la cotización tiene varios,
   // se imprime el primero y se advierte en la respuesta del endpoint.
   const items = Array.isArray(cotizacion.items) && cotizacion.items.length > 0
     ? cotizacion.items
@@ -202,7 +202,7 @@ async function generarCotizacionXlsx(cotizacionId) {
   }
 
   const totalItem = lineas.reduce(
-    (acc, linea) => acc + Number(linea.tarifa_aplicada || 0) * Number(linea.cantidad || 1),
+    (acc, línea) => acc + Number(línea.tarifa_aplicada || 0) * Number(línea.cantidad || 1),
     0
   );
   ws.getCell('I21').value = { formula: 'SUM(I18:I20)', result: totalItem };
@@ -229,7 +229,7 @@ async function generarCotizacionXlsx(cotizacionId) {
         editAs: 'oneCell',
       });
     } catch (err) {
-      // La cotizacion se genera igual; solo se omite la firma.
+      // La cotización se genera igual; solo se omite la firma.
     }
   }
 
@@ -238,7 +238,7 @@ async function generarCotizacionXlsx(cotizacionId) {
 
   const advertencias = [];
   if (items.length > 1) {
-    advertencias.push('La plantilla imprime solo el primer item de la cotizacion');
+    advertencias.push('La plantilla imprime solo el primer item de la cotización');
   }
   if ((item.detalle || []).length > 3) {
     advertencias.push('La plantilla imprime solo los primeros 3 ensayos del item');
@@ -252,7 +252,7 @@ async function generarCotizacionXlsx(cotizacionId) {
 }
 
 /**
- * Genera el buffer del Acta de recepcion de muestras.
+ * Genera el buffer del Acta de recepción de muestras.
  *
  * @param {string} muestraId
  * @returns {Promise<{buffer: Buffer, nombre: string}>}
@@ -350,7 +350,7 @@ async function generarActaRecepcionXlsx(muestraId) {
       cell.font = { ...(cell.font || {}), bold: true, color: { argb: 'FFC00000' } };
     }
   }
-  // La observacion 7 vive en la fila 24, oculta por defecto en el formato.
+  // La observación 7 vive en la fila 24, oculta por defecto en el formato.
   if (seleccionadas.has(7)) {
     ws.getRow(24).hidden = false;
   }

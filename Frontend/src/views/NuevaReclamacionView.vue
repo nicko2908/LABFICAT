@@ -9,6 +9,7 @@ import { useNotificar } from "@/composables/useNotificar";
 import * as reclamacionesService from "@/services/reclamaciones.service";
 import { listarMias } from "@/services/solicitudes.service";
 import { LONGITUDES } from "@/utils/contrato";
+import { etiquetaEstado } from "@/utils/estados";
 import { maximo, seleccionRequerida } from "@/utils/reglas";
 import { validarEvidencias, validarReclamacion } from "@/utils/validaciones";
 
@@ -66,7 +67,7 @@ async function guardar() {
       }
     }
 
-    notificarOk("Reclamacion registrada.");
+    notificarOk("Reclamación registrada.");
     router.push({ name: "mis-reclamaciones" });
   } catch (err) {
     notificarError(err);
@@ -79,9 +80,8 @@ async function guardar() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Nueva reclamacion"
-      subtitulo="Registra una reclamacion sobre un servicio del laboratorio"
-      icono="report_problem"
+      titulo="Nueva reclamación"
+      subtitulo="Registra una reclamación sobre un servicio del laboratorio"
     >
       <template #acciones>
         <q-btn
@@ -98,7 +98,7 @@ async function guardar() {
     <LoadingBlock v-if="cargando" mensaje="Cargando tus solicitudes..." />
 
     <q-card v-else flat class="tarjeta q-pa-lg">
-      <div class="section-box__title q-mb-md">Datos de la reclamacion</div>
+      <div class="section-box__title q-mb-md">Datos de la reclamación</div>
 
       <q-form greedy @submit.prevent="guardar">
         <q-select
@@ -117,7 +117,7 @@ async function guardar() {
             <q-item v-bind="scope.itemProps">
               <q-item-section>
                 <q-item-label>{{ scope.opt.codigo_solicitud }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.estado }}</q-item-label>
+                <q-item-label caption>{{ etiquetaEstado(scope.opt.estado) }}</q-item-label>
               </q-item-section>
             </q-item>
           </template>
@@ -134,7 +134,7 @@ async function guardar() {
           v-model="formulario.motivo"
           outlined
           type="textarea"
-          label="Motivo de la reclamacion *"
+          label="Motivo de la reclamación *"
           counter
           autogrow
           class="q-mt-md"
@@ -154,7 +154,7 @@ async function guardar() {
             type="submit"
             color="primary"
             icon="send"
-            label="Registrar reclamacion"
+            label="Registrar reclamación"
             :loading="guardando"
           />
         </div>

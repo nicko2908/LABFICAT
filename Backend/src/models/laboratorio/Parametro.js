@@ -1,8 +1,8 @@
 ﻿/**
- * Modelo Mongoose: Parametro (dominio: laboratorio).
+ * Modelo Mongoose: Parámetro (dominio: laboratorio).
  *
- * Catalogo de parametros que puede medir un analisis (pH, turbidez, etc.).
- * Referenciado por Analisis (que parametros mide) y por ResultadoParametro.
+ * Catálogo de parámetros que puede medir un análisis (pH, turbidez, etc.).
+ * Referenciado por Análisis (que parámetros mide) y por ResultadoParametro.
  */
 import mongoose from 'mongoose';
 

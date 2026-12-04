@@ -1,14 +1,14 @@
 /**
- * Util: resolucion y validacion de tipologias (RF-01 / cotizacion).
+ * Util: resolucion y validación de tipologías (RF-01 / cotización).
  *
- * El catalogo vigente tiene 16 categorias comerciales. Las 4 marcadas con
+ * El catálogo vigente tiene 16 categorias comerciales. Las 4 marcadas con
  * es_interno=true son clientes internos (tarifa 0); el resto son externos.
  *
  * Politica de registro:
- *  - Autorregistro (auth.registrar): la tipologia es OBLIGATORIA.
+ *  - Autorregistro (auth.registrar): la tipología es OBLIGATORIA.
  *  - Registro por tercero (clientes.crear): si no se conoce, se asigna
  *    "Persona natural" (externa).
- *  - Actualizacion: nunca se acepta null/vacio.
+ *  - Actualización: nunca se acepta null/vacío.
  */
 import ApiError from './ApiError.js';
 import TipologiaPoblacional from '../models/clientes/TipologiaPoblacional.js';
@@ -19,16 +19,16 @@ async function buscarTipologiaPorId(id) {
     return await TipologiaPoblacional.findById(id);
   } catch (err) {
     if (err && err.name === 'CastError') {
-      throw ApiError.badRequest('El identificador de tipologia no es valido');
+      throw ApiError.badRequest('El identificador de tipología no es válido');
     }
     throw err;
   }
 }
 
 /**
- * Determina INTERNO/EXTERNO a partir de la tipologia. No usa el correo.
+ * Determina INTERNO/EXTERNO a partir de la tipología. No usa el correo.
  *
- * @param {{ es_interno?: boolean }|null|undefined} tipologia
+ * @param {{ es_interno?: boolean }|null|undefined} tipología
  * @returns {'INTERNO'|'EXTERNO'}
  */
 function tipoClienteDeTipologia(tipologia) {
@@ -38,7 +38,7 @@ function tipoClienteDeTipologia(tipologia) {
 }
 
 /**
- * Devuelve el documento de tipologia solicitado.
+ * Devuelve el documento de tipología solicitado.
  *
  * @param {unknown} valor ObjectId recibido en el body.
  * @param {{ obligatoria?: boolean }} [opciones]
@@ -51,7 +51,7 @@ async function resolverTipologia(valor, { obligatoria = true } = {}) {
 
   if (falta) {
     if (obligatoria) {
-      throw ApiError.badRequest('tipologia es obligatoria');
+      throw ApiError.badRequest('tipología es obligatoria');
     }
 
     const personaNatural = await TipologiaPoblacional.findOne({
@@ -62,7 +62,7 @@ async function resolverTipologia(valor, { obligatoria = true } = {}) {
     if (!personaNatural) {
       throw new ApiError(
         500,
-        'La tipologia PERSONA NATURAL no esta sembrada. Ejecute npm run seed o la migracion de catalogos'
+        'La tipología PERSONA NATURAL no está sembrada. Ejecute npm run seed o la migracion de catálogos'
       );
     }
 
@@ -70,8 +70,8 @@ async function resolverTipologia(valor, { obligatoria = true } = {}) {
   }
 
   const doc = await buscarTipologiaPorId(valor);
-  if (!doc) throw ApiError.badRequest('La tipologia indicada no existe');
-  if (!doc.activo) throw ApiError.badRequest('La tipologia indicada esta inactiva');
+  if (!doc) throw ApiError.badRequest('La tipología indicada no existe');
+  if (!doc.activo) throw ApiError.badRequest('La tipología indicada está inactiva');
 
   return doc;
 }

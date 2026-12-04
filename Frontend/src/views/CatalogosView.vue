@@ -57,7 +57,7 @@ const UNIDADES_CANTIDAD = ["ml", "gr"];
 
 const columnasTipologias = [
   { name: "nombre", label: "Nombre", field: "nombre", align: "left", sortable: true },
-  { name: "codigo", label: "Codigo", field: (f) => f.codigo || "-", align: "left" },
+  { name: "codigo", label: "Código", field: (f) => f.codigo || "-", align: "left" },
   {
     name: "interno",
     label: "Tipo",
@@ -90,7 +90,7 @@ const columnasEtapas = [
 ];
 
 const columnasAnalisis = [
-  { name: "codigo", label: "Codigo", field: (f) => f.codigo ?? "-", align: "center" },
+  { name: "codigo", label: "Código", field: (f) => f.codigo ?? "-", align: "center" },
   { name: "nombre", label: "Ensayo", field: "nombre", align: "left", sortable: true },
   { name: "unidades", label: "Unidades", field: (f) => f.unidades || "-", align: "left" },
   {
@@ -126,7 +126,7 @@ const columnasConfiguracion = [
   { name: "valor", label: "Valor", field: "valor", align: "left" },
   {
     name: "descripcion",
-    label: "Descripcion",
+    label: "Descripción",
     field: (f) => f.descripcion || "-",
     align: "left",
   },
@@ -291,7 +291,7 @@ function validarFormulario() {
       errores.push("El valor no puede superar los 200 caracteres");
     }
     if (String(f.descripcion ?? "").trim().length > LONGITUDES.configuracion.descripcion) {
-      errores.push("La descripcion no puede superar los 200 caracteres");
+      errores.push("La descripción no puede superar los 200 caracteres");
     }
     return errores;
   }
@@ -302,7 +302,7 @@ function validarFormulario() {
 
   if (tipo.value === "tipologia") {
     if (String(f.descripcion ?? "").trim().length > LONGITUDES.tipologia.descripcion) {
-      errores.push("La descripcion no puede superar los 200 caracteres");
+      errores.push("La descripción no puede superar los 200 caracteres");
     }
   }
 
@@ -326,19 +326,19 @@ function validarFormulario() {
   if (tipo.value === "analisis") {
     const tarifa = Number(f.tarifa_externo);
     if (!Number.isFinite(tarifa) || tarifa < 0) {
-      errores.push("La tarifa externa debe ser un numero mayor o igual a 0");
+      errores.push("La tarifa externa debe ser un número mayor o igual a 0");
     }
 
     if (f.codigo !== "" && f.codigo !== null && f.codigo !== undefined) {
       const codigo = Number(f.codigo);
       if (!Number.isInteger(codigo) || codigo < 1) {
-        errores.push("El codigo debe ser un entero mayor o igual a 1");
+        errores.push("El código debe ser un entero mayor o igual a 1");
       }
     }
 
     const cantidadMinima = Number(f.cantidad_minima);
     if (!Number.isFinite(cantidadMinima) || cantidadMinima < 0) {
-      errores.push("La cantidad minima debe ser un numero mayor o igual a 0");
+      errores.push("La cantidad mínima debe ser un número mayor o igual a 0");
     }
 
     if (
@@ -350,7 +350,7 @@ function validarFormulario() {
     }
 
     if (String(f.descripcion ?? "").trim().length > LONGITUDES.analisis.descripcion) {
-      errores.push("La descripcion no puede superar los 200 caracteres");
+      errores.push("La descripción no puede superar los 200 caracteres");
     }
     if (String(f.unidades ?? "").trim().length > LONGITUDES.analisis.unidades) {
       errores.push("Las unidades no pueden superar los 50 caracteres");
@@ -444,7 +444,7 @@ async function guardar() {
     }
 
     dialogo.value = false;
-    notificarOk("Catalogo actualizado.");
+    notificarOk("Catálogo actualizado.");
   } catch (err) {
     notificarError(err);
   } finally {
@@ -456,12 +456,11 @@ async function guardar() {
 <template>
   <q-page class="contenedor-app">
     <EncabezadoPagina
-      titulo="Catalogos y configuracion"
+      titulo="Catálogos y configuración"
       subtitulo="Parametrizacion del laboratorio"
-      icono="tune"
     />
 
-    <LoadingBlock v-if="cargando" mensaje="Cargando catalogos..." />
+    <LoadingBlock v-if="cargando" mensaje="Cargando catálogos..." />
 
     <template v-else>
       <q-tabs
@@ -472,11 +471,11 @@ async function guardar() {
         outside-arrows
         mobile-arrows
       >
-        <q-tab name="tipologias" icon="category" label="Tipologias" />
+        <q-tab name="tipologias" icon="category" label="Tipologías" />
         <q-tab name="tipos" icon="science" label="Tipos de muestra" />
         <q-tab name="parametros" icon="straighten" label="Parametros" />
         <q-tab name="etapas" icon="route" label="Etapas" />
-        <q-tab name="analisis" icon="biotech" label="Analisis" />
+        <q-tab name="analisis" icon="biotech" label="Análisis" />
         <q-tab name="configuracion" icon="settings" label="Configuracion" />
       </q-tabs>
 
@@ -488,7 +487,7 @@ async function guardar() {
               no-caps
               color="primary"
               icon="add"
-              label="Nueva tipologia"
+              label="Nueva tipología"
               @click="abrirNuevo('tipologia')"
             />
           </div>
@@ -496,7 +495,7 @@ async function guardar() {
           <TablaDatos
             :filas="listas.tipologias"
             :columnas="columnasTipologias"
-            mensaje-vacio="No hay tipologias"
+            mensaje-vacio="No hay tipologías"
           >
             <template #body-cell-interno="{ value }">
               <q-td class="text-center">
@@ -657,7 +656,7 @@ async function guardar() {
               no-caps
               color="primary"
               icon="add"
-              label="Nuevo analisis"
+              label="Nuevo análisis"
               @click="abrirNuevo('analisis')"
             />
           </div>
@@ -665,7 +664,7 @@ async function guardar() {
           <TablaDatos
             :filas="listas.analisis"
             :columnas="columnasAnalisis"
-            mensaje-vacio="No hay analisis"
+            mensaje-vacio="No hay análisis"
           >
             <template #body-cell-codigo="{ value }">
               <q-td class="text-center">{{ value }}</q-td>
@@ -763,7 +762,7 @@ async function guardar() {
               v-model="formulario.descripcion"
               outlined
               type="textarea"
-              label="Descripcion"
+               label="Descripción"
               counter
               autogrow
               :maxlength="LONGITUDES.configuracion.descripcion"
@@ -783,13 +782,13 @@ async function guardar() {
                 v-model="formulario.descripcion"
                 outlined
                 type="textarea"
-                label="Descripcion"
+               label="Descripción"
                 counter
                 autogrow
                 :maxlength="LONGITUDES.tipologia.descripcion"
               />
               <div class="text-caption texto-suave">
-                El codigo es un identificador estable y no se edita por API.
+                El código es un identificador estable y no se edita por API.
               </div>
             </template>
 
@@ -828,7 +827,7 @@ async function guardar() {
                     v-model.number="formulario.codigo"
                     type="number"
                     outlined
-                    label="Codigo"
+                    label="Código"
                     min="1"
                   />
                 </div>
@@ -845,7 +844,7 @@ async function guardar() {
                     v-model="formulario.descripcion"
                     outlined
                     type="textarea"
-                    label="Descripcion"
+                    label="Descripción"
                     counter
                     autogrow
                     :maxlength="LONGITUDES.analisis.descripcion"

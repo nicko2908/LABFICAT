@@ -20,7 +20,7 @@ const { filas, cargando, paginacion, filtros, cargar, onRequest } = usePaginacio
 );
 
 const columnas = [
-  { name: "codigo", label: "Reclamacion", field: "codigo_soporte", align: "left" },
+  { name: "codigo", label: "Reclamación", field: "codigo_soporte", align: "left" },
   {
     name: "solicitud",
     label: "Solicitud",
@@ -58,7 +58,6 @@ function ver(fila) {
     <EncabezadoPagina
       titulo="Reclamaciones"
       subtitulo="Reclamaciones de los clientes del laboratorio"
-      icono="report_problem"
     />
 
     <div class="row q-col-gutter-md q-mb-md">

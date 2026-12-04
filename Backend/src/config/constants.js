@@ -1,6 +1,6 @@
 ﻿/**
  * Constantes del sistema: enums y estados alineados al modelo de datos.
- * Se usan para no escribir "strings magicos" en el codigo.
+ * Se usan para no escribir "strings magicos" en el código.
  */
 
 const ROLES = {
@@ -24,7 +24,7 @@ const TIPOS_DOCUMENTO = {
 
 const TIPOS_DOCUMENTO_LISTA = Object.values(TIPOS_DOCUMENTO);
 
-// Modulos de la plataforma (usados dentro de los permisos de un rol).
+// Módulos de la plataforma (usados dentro de los permisos de un rol).
 const MODULOS = {
   CLIENTES: 'clientes',
   TIPOLOGIAS: 'tipologias',
@@ -44,7 +44,7 @@ const MODULOS = {
   PARAMETRIZACION: 'parametrizacion',
 };
 
-// Catalogo de codigos de permiso validos. Evita typos al construir un rol.
+// Catálogo de codigos de permiso validos. Evita typos al construir un rol.
 const PERMISOS = {
   // Cliente
   CREAR_SOLICITUD: 'crear_solicitud',
@@ -78,7 +78,7 @@ const PERMISOS = {
 };
 
 // Claves de la coleccion ConfiguracionSistema (parametrizacion, RF-24).
-// Produccion de Centro (Opcion A) se guarda aqui como destinatario configurable.
+// Producción de Centro (Opción A) se guarda aquí como destinatario configurable.
 const CONFIGURACION_CLAVES = {
   PRODUCCION_CENTRO_EMAIL: 'PRODUCCION_CENTRO_EMAIL',
   PRODUCCION_CENTRO_NOMBRE: 'PRODUCCION_CENTRO_NOMBRE',
@@ -87,7 +87,7 @@ const CONFIGURACION_CLAVES = {
   RESPONSABLE_LABORATORIO: 'RESPONSABLE_LABORATORIO',
 };
 
-// Parametros de seguridad de la cuenta (RF-27).
+// Parámetros de seguridad de la cuenta (RF-27).
 const SEGURIDAD = {
   MAX_INTENTOS_FALLIDOS: 5,
 };
@@ -97,24 +97,24 @@ const TIPO_CLIENTE = {
   EXTERNO: 'EXTERNO',
 };
 
-// Codigo estable de la tipologia "Ninguna de las anteriores" (RF-01).
+// Código estable de la tipología "Ninguna de las anteriores" (RF-01).
 // No se identifica por el nombre visible: el nombre puede cambiar.
 const TIPOLOGIA_CODIGO = {
-  // Codigo legado del RF-01 anterior. Se conserva para migraciones; el
-  // catalogo vigente usa 16 categorias comerciales (ver seeds/catalogos.js).
+  // Código legado del RF-01 anterior. Se conserva para migraciones; el
+  // catálogo vigente usa 16 categorias comerciales (ver seeds/catalogos.js).
   NINGUNA: 'NINGUNA',
-  // Fallback para registros por tercero cuando no se conoce la tipologia.
+  // Fallback para registros por tercero cuando no se conoce la tipología.
   PERSONA_NATURAL: 'PERSONA_NATURAL',
 };
 
 const TIPOLOGIA_NINGUNA_NOMBRE = 'Ninguna de las anteriores';
 
-// Observaciones preestablecidas de la Recepcion de muestras
-// CAT-ST-MI-F-002 v2. El indice + 1 es el numero que se imprime en el acta.
+// Observaciones preestablecidas de la Recepción de muestras
+// CAT-ST-MI-F-002 v2. El indice + 1 es el número que se imprime en el acta.
 const OBSERVACIONES_RECEPCION = [
   'Recipientes de recolección inadecuados.',
   'Envase roto, abierto o agujereado.',
-  'Evidencias visibles de microrganismos.',
+  'Evidencias visibles de microorganismos.',
   'Evidencias de fermentación.',
   'Cantidad de muestra sea insuficiente.',
   'Falta de información o incongruencias en la identificación de los recipientes.',
@@ -137,6 +137,15 @@ const ESTADO_SOLICITUD = {
 
 // Estados validos de una solicitud (enum de Mongoose).
 const ESTADO_SOLICITUD_LISTA = Object.values(ESTADO_SOLICITUD);
+
+// Grupos usados por la vista del cliente. Una solicitud entra en historial
+// cuando ya no requiere ninguna accion del cliente ni del laboratorio.
+const ESTADOS_SOLICITUD_HISTORIAL = [
+  ESTADO_SOLICITUD.FINALIZADA,
+  ESTADO_SOLICITUD.CERRADA,
+  ESTADO_SOLICITUD.DESISTIDA,
+];
+const GRUPOS_SOLICITUD = ['en-curso', 'historial'];
 
 const ESTADO_COTIZACION = {
   PENDIENTE: 'PENDIENTE',
@@ -191,7 +200,7 @@ const ESTADO_RECLAMACION = {
 
 const ESTADO_RECLAMACION_LISTA = Object.values(ESTADO_RECLAMACION);
 
-// Decisiones de validacion de resultados (RF-13).
+// Decisiones de validación de resultados (RF-13).
 const DECISION_VALIDACION = ['APROBADO', 'RECHAZADO'];
 
 const FORMATOS_SOPORTE = ['PDF', 'JPG', 'PNG'];
@@ -203,7 +212,7 @@ const LIMITES = {
   EVIDENCIA_MAX_ARCHIVOS: 5,
   RECLAMACION_DIAS_HABILES: 5,
   CANTIDAD_MINIMA_MUESTRA: 300, // gr o ml (RF-09)
-  // La vigencia del cupon se configura con CUPON_VIGENCIA_DIAS (config/env.js).
+  // La vigencia del cupón se configura con CUPON_VIGENCIA_DIAS (config/env.js).
 };
 
 export {
@@ -221,6 +230,8 @@ export {
   OBSERVACIONES_RECEPCION,
   ESTADO_SOLICITUD,
   ESTADO_SOLICITUD_LISTA,
+  ESTADOS_SOLICITUD_HISTORIAL,
+  GRUPOS_SOLICITUD,
   ESTADO_COTIZACION,
   ESTADO_COTIZACION_LISTA,
   ESTADO_CUPON,

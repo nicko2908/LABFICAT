@@ -49,3 +49,8 @@ export const actualizarConfiguracion = (clave, datos) =>
     `/catalogos/configuracion/${clave}`,
     datos && typeof datos === "object" ? datos : { valor: datos }
   );
+
+// --- Ubicaciones (DIVIPOLA) ---------------------------------------------------
+export const listarDepartamentos = () => get("/catalogos/departamentos");
+export const listarMunicipios = (departamentoCodigo) =>
+  get(`/catalogos/departamentos/${departamentoCodigo}/municipios`);

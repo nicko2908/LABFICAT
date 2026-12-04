@@ -5,7 +5,7 @@
  *  - new RegExp('[', 'i') lanza SyntaxError y termina en un 500.
  *  - Un patron malicioso puede provocar ReDoS.
  *
- * La solucion escapa los metacaracteres y limita la longitud del termino.
+ * La solucion escapa los metacaracteres y limita la longitud del término.
  */
 import ApiError from './ApiError.js';
 
@@ -22,12 +22,12 @@ function escaparRegex(texto) {
 
 /**
  * Crea una expresion regular "contiene" e insensible a mayusculas.
- * Devuelve null si el termino esta vacio (para omitir el filtro).
+ * Devuelve null si el término está vacío (para omitir el filtro).
  *
- * @param {unknown} valor Termino recibido por query string.
+ * @param {unknown} valor Término recibido por query string.
  * @param {{ maxLongitud?: number }} [opciones]
  * @returns {RegExp|null}
- * @throws {ApiError} 400 si el termino supera la longitud maxima.
+ * @throws {ApiError} 400 si el término supera la longitud maxima.
  */
 function crearRegexBusqueda(valor, { maxLongitud = MAX_LONGITUD_BUSQUEDA } = {}) {
   const texto = String(valor ?? '').trim();

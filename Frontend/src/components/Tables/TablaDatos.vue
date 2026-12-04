@@ -17,6 +17,8 @@ const props = defineProps({
   filtro: { type: String, default: "" },
   /** Oculta la caja de busqueda cuando el endpoint no soporta `search`. */
   buscable: { type: Boolean, default: true },
+  placeholderBusqueda: { type: String, default: "Buscar..." },
+  etiquetaBusqueda: { type: String, default: "Buscar registros" },
 });
 
 const emit = defineEmits(["request", "buscar"]);
@@ -43,6 +45,13 @@ watch(busqueda, (valor) => {
     emit("buscar", String(valor ?? "").trim().slice(0, LIMITES.busqueda));
   }, 350);
 });
+
+watch(
+  () => props.filtro,
+  (valor) => {
+    busqueda.value = valor ?? "";
+  }
+);
 
 function alSolicitar(request) {
   emit("request", request);
@@ -77,7 +86,8 @@ function alSolicitar(request) {
             clearable
             debounce="300"
             :maxlength="LIMITES.busqueda"
-            placeholder="Buscar..."
+            :placeholder="placeholderBusqueda"
+            :aria-label="etiquetaBusqueda"
           >
             <template #prepend>
               <q-icon name="search" />

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 
 import EncabezadoPagina from "@/components/Encabezados/EncabezadoPagina.vue";
 import LoadingBlock from "@/components/Common/LoadingBlock.vue";
+import CampoContrasena from "@/components/Forms/CampoContrasena.vue";
 import { useNotificar } from "@/composables/useNotificar";
 import { cambiarContrasena, obtenerPerfil } from "@/services/auth.service";
 import { useAuthStore } from "@/store/Auth";
@@ -25,6 +26,9 @@ const rol = computed(() => {
 });
 
 const tipoCliente = computed(() => perfil.value.cliente?.tipo_cliente || "-");
+const cambioObligatorio = computed(
+  () => perfil.value.usuario?.debe_cambiar_contrasena === true
+);
 
 onMounted(cargar);
 
@@ -48,7 +52,9 @@ async function actualizarContrasena() {
       actual: formulario.value.actual,
       nueva: formulario.value.nueva,
     });
-    notificarOk("Contrasena actualizada correctamente");
+    perfil.value.usuario.debe_cambiar_contrasena = false;
+    auth.actualizarPerfil({ usuario: perfil.value.usuario });
+    notificarOk("Contraseña actualizada correctamente");
     formulario.value = { actual: "", nueva: "", confirmacion: "" };
   } catch (error) {
     notificarError(error);
@@ -63,7 +69,6 @@ async function actualizarContrasena() {
     <EncabezadoPagina
       titulo="Mi perfil"
       subtitulo="Datos de la cuenta y seguridad"
-      icono="account_circle"
     />
 
     <LoadingBlock v-if="cargando" />
@@ -72,7 +77,6 @@ async function actualizarContrasena() {
       <div class="col-12 col-lg-7">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="badge" size="18px" class="q-mr-sm" />
             Datos de la cuenta
           </div>
 
@@ -140,39 +144,36 @@ async function actualizarContrasena() {
       <div class="col-12 col-lg-5">
         <q-card flat class="tarjeta">
           <div class="section-box__title">
-            <q-icon name="lock_reset" size="18px" class="q-mr-sm" />
-            Cambiar contrasena
+            Cambiar contraseña
           </div>
 
-          <q-form greedy class="q-pa-md" @submit.prevent="actualizarContrasena">
-            <q-input
+          <q-banner v-if="cambioObligatorio" class="q-ma-md" rounded type="warning">
+            Debes reemplazar la contraseña temporal para continuar usando el sistema.
+          </q-banner>
+
+          <q-form greedy novalidate class="q-pa-md" @submit.prevent="actualizarContrasena">
+            <CampoContrasena
               v-model="formulario.actual"
-              outlined
-              type="password"
-              label="Contrasena actual *"
+              label="Contraseña actual *"
+              name="current-password"
               autocomplete="current-password"
-              :rules="[requerido('La contrasena actual')]"
-              lazy-rules
+              :rules="[requerido('La contraseña actual')]"
             />
-            <q-input
+            <CampoContrasena
               v-model="formulario.nueva"
-              outlined
-              type="password"
-              label="Nueva contrasena *"
+              label="Nueva contraseña *"
+              name="new-password"
               autocomplete="new-password"
               class="q-mt-md"
-              :rules="[requerido('La nueva contrasena'), minimo(LIMITES.contrasenaMinima, 'La nueva contrasena')]"
-              lazy-rules
+              :rules="[requerido('La nueva contraseña'), minimo(LIMITES.contrasenaMinima, 'La nueva contraseña')]"
             />
-            <q-input
+            <CampoContrasena
               v-model="formulario.confirmacion"
-              outlined
-              type="password"
-              label="Confirmar nueva contrasena *"
+              label="Confirmar nueva contraseña *"
+              name="confirm-new-password"
               autocomplete="new-password"
               class="q-mt-md"
-              :rules="[requerido('La confirmacion'), igualA(() => formulario.nueva)]"
-              lazy-rules
+              :rules="[requerido('La confirmación'), igualA(() => formulario.nueva)]"
             />
 
             <q-btn
@@ -181,7 +182,7 @@ async function actualizarContrasena() {
               type="submit"
               color="primary"
               class="full-width q-mt-lg"
-              label="Actualizar contrasena"
+              label="Actualizar contraseña"
               :loading="guardando"
             />
           </q-form>

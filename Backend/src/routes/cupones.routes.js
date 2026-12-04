@@ -1,10 +1,10 @@
 ﻿/**
- * Rutas del modulo: cupones (capa de enrutado).
+ * Rutas del módulo: cupones (capa de enrutado).
  * RF-06 / RF-24.
  *
- * - El coordinador gestiona el cupon.
+ * - El coordinador gestiona el cupón.
  * - El cliente consulta los suyos.
- * - La generacion/vencimiento automaticos los ejecutan los jobs, no HTTP.
+ * - La generación/vencimiento automaticos los ejecutan los jobs, no HTTP.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';

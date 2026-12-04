@@ -1,7 +1,7 @@
 ﻿/**
- * Generador: codigo de muestra NNNN-AAAA (RF-10).
+ * Generador: código de muestra NNNN-AAAA (RF-10).
  *
- * La implementacion real vive en services/codigo.service.js para reutilizar
+ * La implementacion real vive en services/código.service.js para reutilizar
  * los contadores atomicos. Se acepta el formato legado LAB-AAAA-NNNN en el
  * validador del modelo Muestra.
  */

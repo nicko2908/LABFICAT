@@ -1,5 +1,5 @@
 ﻿/**
- * Rutas del modulo: informes (capa de enrutado).
+ * Rutas del módulo: informes (capa de enrutado).
  * RF-15 / RF-16 / RF-17.
  *
  * - El coordinador genera, lista y registra el envio.

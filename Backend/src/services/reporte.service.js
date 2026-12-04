@@ -1,8 +1,8 @@
 ﻿/**
- * Service del modulo: reportes (RF-20 / RF-24).
+ * Service del módulo: reportes (RF-20 / RF-24).
  *
  * Sin modelo propio: agrega Solicitud, Muestra, Informe, Encuesta,
- * Reclamacion y OrdenAnalisis.
+ * Reclamación y OrdenAnalisis.
  */
 import ApiError from '../utils/ApiError.js';
 import Solicitud from '../models/servicios/Solicitud.js';
@@ -33,7 +33,7 @@ async function resumenSolicitudes(query = {}) {
   return { items, total: items.reduce((acc, r) => acc + r.total, 0) };
 }
 
-/** GET /reportes/muestras — recepcion y cola por prioridad. */
+/** GET /reportes/muestras — recepción y cola por prioridad. */
 async function resumenMuestras(query = {}) {
   const match = filtroFechas(query, 'fecha_recepcion');
   const [porRecepcion, porPrioridad] = await Promise.all([
@@ -47,7 +47,7 @@ async function resumenMuestras(query = {}) {
   return { porRecepcion, porPrioridad };
 }
 
-/** GET /reportes/operacion — ordenes, informes y reclamaciones. */
+/** GET /reportes/operación — órdenes, informes y reclamaciones. */
 async function resumenOperacion() {
   const [ordenes, informes, reclamaciones] = await Promise.all([
     OrdenAnalisis.aggregate([{ $group: { _id: '$estado', total: { $sum: 1 } } }]),
@@ -57,7 +57,7 @@ async function resumenOperacion() {
   return { ordenes, informesGenerados: informes, reclamaciones };
 }
 
-/** GET /reportes/satisfaccion — promedios de encuesta. */
+/** GET /reportes/satisfacción — promedios de encuesta. */
 async function resumenSatisfaccion(query = {}) {
   const match = {};
   if (query.desde || query.hasta) {

@@ -10,9 +10,7 @@ const props = defineProps({
 
 const color = computed(() => colorEstado(props.estado));
 const etiqueta = computed(() => etiquetaEstado(props.estado));
-const texto = computed(() =>
-  ["warning", "info"].includes(color.value) ? "black" : "white"
-);
+const texto = computed(() => (color.value === "warning" ? "black" : "white"));
 </script>
 
 <template>

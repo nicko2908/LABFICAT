@@ -1,6 +1,6 @@
 ﻿/**
- * Rutas del modulo: auth.
- * Registro y login son PUBLICOS; perfil y cambio de contrasena exigen sesion.
+ * Rutas del módulo: auth.
+ * Registro y login son PUBLICOS; perfil y cambio de contraseña exigen sesión.
  */
 import { Router } from 'express';
 import autenticar from '../middlewares/auth.middleware.js';
@@ -16,7 +16,7 @@ const router = Router();
 router.post('/registro', registroLimiter, ctrl.registrar);
 router.post('/login', loginLimiter, ctrl.login);
 
-// Requieren sesion
+// Requieren sesión
 router.get('/perfil', autenticar, ctrl.obtenerPerfil);
 router.patch('/contrasena', autenticar, ctrl.cambiarContrasena);
 

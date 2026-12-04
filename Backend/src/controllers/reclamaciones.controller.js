@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: reclamaciones (capa C de MVC).
+ * Controlador del módulo: reclamaciones (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/reclamacion.service.js.
+ * services/reclamación.service.js.
  */
 import ApiResponse from '../utils/ApiResponse.js';
 import { traducirErrorMongoose } from '../utils/erroresMongoose.js';
@@ -39,7 +39,7 @@ async function listarMias(req, res, next) {
 async function obtenerPorId(req, res, next) {
   try {
     const doc = await obtenerReclamacion(req.params.id, req.usuario);
-    res.json(new ApiResponse(doc, 'Reclamacion obtenida'));
+    res.json(new ApiResponse(doc, 'Reclamación obtenida'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'reclamacion', femenino: true }));
   }
@@ -48,7 +48,7 @@ async function obtenerPorId(req, res, next) {
 async function crear(req, res, next) {
   try {
     const doc = await crearReclamacion(req.body || {}, req.usuario);
-    res.status(201).json(new ApiResponse(doc, 'Reclamacion registrada'));
+    res.status(201).json(new ApiResponse(doc, 'Reclamación registrada'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'reclamacion', femenino: true }));
   }

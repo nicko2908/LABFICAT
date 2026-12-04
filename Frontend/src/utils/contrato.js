@@ -109,6 +109,15 @@ export const LONGITUDES = {
   informe: {
     ruta_pdf: 255,
   },
+  // DIVIPOLA: códigos DANE
+  divipola: {
+    departamento: 2,  // 2 dígitos: "05" para Antioquia
+    municipio: 5,     // 5 dígitos: "68001" para Bucaramanga
+  },
+  // Código de recuperación
+  recuperacion: {
+    codigo: 8,  // Entre 6 y 8 dígitos numéricos
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -122,6 +131,11 @@ export const LIMITES = {
   cantidadMinimaMuestra: 300,
   /** Contrasena: minimo exigido por auth.service / auditoria.service. */
   contrasenaMinima: 8,
+  /**
+   * RF-27: vigencia del token de recuperación.
+   * Espejo de `TOKEN_RECUPERACION_MINUTOS` en Backend/src/config/env.js (default 30).
+   */
+  recuperacionTokenMinutos: 30,
   prioridad: { min: 1, max: 10 },
   observacionesRecepcion: { min: 1, max: 7 },
   puntajeEncuesta: { min: 1, max: 5 },

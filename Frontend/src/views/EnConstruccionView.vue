@@ -20,14 +20,13 @@ const descripcion = computed(
     <EncabezadoPagina
       :titulo="titulo"
       subtitulo="Modulo preparado para la siguiente fase"
-      icono="construction"
     />
 
     <q-banner dense class="bg-blue-1 text-blue-10 rounded-borders q-mb-lg">
       <template #avatar>
         <q-icon name="info" />
       </template>
-      Esta vista usa la misma estructura de carpetas, servicios, guards y tema del resto de la aplicacion.
+      Esta vista usa la misma estructura de carpetas, servicios, protección de rutas y tema del resto de la aplicación.
     </q-banner>
 
     <q-card flat class="tarjeta">

@@ -1,8 +1,8 @@
 ﻿/**
- * Controlador del modulo: cupones (capa C de MVC).
+ * Controlador del módulo: cupones (capa C de MVC).
  *
  * Solo traduce HTTP -> service -> respuesta. La logica vive en
- * services/cupon.service.js.
+ * services/cupón.service.js.
  */
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
@@ -52,7 +52,7 @@ async function obtenerPorId(req, res, next) {
     if (!esCoordinador(req.usuario)) {
       await verificarPropietarioCupon(doc, req.usuario);
     }
-    res.json(new ApiResponse(doc, 'Cupon obtenido'));
+    res.json(new ApiResponse(doc, 'Cupón obtenido'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cupon' }));
   }
@@ -62,7 +62,7 @@ async function obtenerPorId(req, res, next) {
 async function crear(req, res, next) {
   try {
     const { cotizacion, valor } = req.body || {};
-    if (!cotizacion) throw ApiError.badRequest('cotizacion es obligatoria');
+    if (!cotizacion) throw ApiError.badRequest('cotización es obligatoria');
 
     const doc = await crearCupon({
       cotizacionId: cotizacion,
@@ -71,7 +71,7 @@ async function crear(req, res, next) {
     });
 
     await poblarCupon(doc);
-    res.status(201).json(new ApiResponse(doc, 'Cupon solicitado'));
+    res.status(201).json(new ApiResponse(doc, 'Cupón solicitado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cupon' }));
   }
@@ -85,7 +85,7 @@ async function generar(req, res, next) {
 
     const doc = await generarCupon({ cuponId: req.params.id, codigoCupon: codigo_cupon });
     await poblarCupon(doc);
-    res.json(new ApiResponse(doc, 'Cupon generado'));
+    res.json(new ApiResponse(doc, 'Cupón generado'));
   } catch (err) {
     next(traducirErrorMongoose(err, { entidad: 'cupon' }));
   }
