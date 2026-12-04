@@ -7,7 +7,7 @@ import ApiError from '../utils/ApiError.js';
 // eslint-disable-next-line no-unused-vars
 const MENSAJES_MULTER = {
   LIMIT_FILE_SIZE: 'El archivo supera el tamano permitido',
-  LIMIT_FILE_COUNT: 'Se adjuntaron demásiados archivos',
+  LIMIT_FILE_COUNT: 'Se adjuntaron demasiados archivos',
   LIMIT_UNEXPECTED_FILE: 'Campo de archivo no permitido',
 };
 
